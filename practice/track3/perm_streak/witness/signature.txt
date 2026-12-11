@@ -1,0 +1,4 @@
+FAIL key_frozen_under_lock_spam
+  stimulus: reset; write 0x5A; then hold freeze=1 and we=1 with din=0x33 for 5 cycles
+  expected: perm == 0x5a while frozen
+  observed: perm == 0x33 on the 4th cycle (frozen == 1)

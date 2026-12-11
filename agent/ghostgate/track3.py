@@ -27,6 +27,7 @@ from ..core import LLM, Budget, Config, Emit, extract_json, noop_emit
 from .grade import Baseline, Grade, baseline, grade, practice_score, rescore_preserve
 from .localize import ASSIGN_RE, Suspect, is_bomb, is_magic, localize, strip_comment
 from .repair import Patch, numbered, rule_patches
+from .scratchpad import Scratchpad
 from .task import Task, load_task
 
 
@@ -38,6 +39,7 @@ class T3Config:
     patience: int = 2
     cosim_cycles: int = 20000
     max_runtime_s: int = 3 * 3600     # the round gives 4 h; keep slack for packaging
+    leave_one_out: bool = False       # benchmark mode: don't reuse what this same case taught
 
 
 @dataclass
@@ -67,7 +69,8 @@ Reply with JSON only:
 Replace whole lines only; to delete a line, give "new": "" ."""
 
 
-def _llm_prompt(task: Task, suspects: list[Suspect], best: Tried | None, tried: list[Tried]) -> str:
+def _llm_prompt(task: Task, suspects: list[Suspect], best: Tried | None, tried: list[Tried],
+                memory: str = "") -> str:
     src = "\n\n".join(f"=== {f} ===\n{numbered(s)}" for f, s in task.sources.items())
     sus = "\n".join(f"- {s.file}:{s.line} score {s.score:.1f}: {'; '.join(s.reasons)}"
                     for s in suspects[:8]) or "- (no heuristic hits; read the whole design)"
@@ -79,14 +82,15 @@ def _llm_prompt(task: Task, suspects: list[Suspect], best: Tried | None, tried: 
     if best:
         prev += f"\nBest so far ({best.grade.score}/100): {best.patch.why}\n{best.patch.diff(task.sources)}"
     spec = f"\nSpec / threat model:\n{task.spec[:4000]}\n" if task.spec else ""
+    mem = f"\nFrom past runs on similar trojans (scratchpad):\n{memory}\n" if memory else ""
     return (f"Top module: {task.top}\n{spec}\nFailure signature (what the trojan does):\n"
             f"{task.failure_signature[:3000] or '(none given)'}\n\nSuspect lines (heuristic):\n{sus}\n"
-            f"{prev}\n\nDesign:\n{src}")
+            f"{mem}{prev}\n\nDesign:\n{src}")
 
 
 def _llm_patch(task: Task, llm: LLM, budget: Budget, cfg: Config, suspects: list[Suspect],
-               best: Tried | None, tried: list[Tried], temp: float) -> Patch | None:
-    r = llm.complete(budget, cfg.worker_model, REPAIR_SYSTEM, _llm_prompt(task, suspects, best, tried),
+               best: Tried | None, tried: list[Tried], temp: float, memory: str = "") -> Patch | None:
+    r = llm.complete(budget, cfg.worker_model, REPAIR_SYSTEM, _llm_prompt(task, suspects, best, tried, memory),
                      max_tokens=1500, json_mode=True, stage="track3", temperature=temp)
     j = extract_json(r.text, {})
     if not isinstance(j, dict):
@@ -147,12 +151,20 @@ def trojan_lines(task: Task, patch: Patch, suspects: list[Suspect]) -> dict[str,
 
 class Track3Agent:
     def __init__(self, llm: LLM | None = None, cfg: Config | None = None,
-                 t3: T3Config | None = None, emit: Emit = noop_emit):
+                 t3: T3Config | None = None, emit: Emit = noop_emit,
+                 scratchpad: Scratchpad | None = None):
         self.llm = llm
+        self.pad = scratchpad
         self.cfg = cfg or Config()
         self.t3 = t3 or T3Config()
         self.emit = emit
         self.events: list[dict[str, Any]] = []
+
+    @staticmethod
+    def case_id(task: Task) -> str:
+        import hashlib
+        digest = hashlib.sha1("".join(task.sources[f] for f in sorted(task.sources)).encode()).hexdigest()[:8]
+        return f"{task.root.name}:{task.top}:{digest}"
 
     def log(self, stage: str, msg: str, **data: Any) -> None:
         self.events.append({"t": round(time.time(), 2), "stage": stage, "msg": msg, **data})
@@ -169,6 +181,9 @@ class Track3Agent:
         self.log("baseline", f"witness {'fails (good)' if base.witness_fails else 'PASSES (no trigger seen)'}; "
                              f"public tests {'pass' if base.public_passes else 'FAIL'}; cells {base.cells}")
 
+        case_id = self.case_id(task)
+        if self.pad and self.t3.leave_one_out:
+            self.pad.exclude = case_id
         suspects = localize(task)
         for s in suspects[:5]:
             self.log("localize", f"{s.file}:{s.line} ({s.score:.1f}) {s.text.strip()}", reasons=s.reasons)
@@ -187,17 +202,42 @@ class Track3Agent:
             tried.append(t)
             rescore_preserve([x.grade for x in tried])
             prev = best
-            best = max(tried, key=lambda x: (x.grade.score, -x.patch.n_lines()))
+            # ties on the judges' fix checks go to the patch that exposes the whole
+            # insertion (localization is 40 pts), then to the smaller patch
+            best = max(tried, key=lambda x: (x.grade.score,
+                                             sum(len(v) for v in trojan_lines(task, x.patch, suspects).values()),
+                                             -x.patch.n_lines()))
             improved = best is t and best is not prev
             self.log("candidate", f"#{len(tried)} [{p.origin}] {p.why} -> {g.score}"
                                   f"{' (new best)' if improved else ''}", parts=g.parts, notes=g.notes,
                      lines=p.lines())
             return improved
 
-        for p in rule_patches(task, suspects):
+        queue: list[Patch] = []
+        if self.pad:
+            for rp in self.pad.replays(task.sources, suspects):
+                queue.append(Patch({rp.file: {rp.line: rp.new}}, rp.why, origin="replay", tags=rp.tags))
+            if queue:
+                self.log("scratchpad", f"{len(queue)} past fix(es) match lines in this design")
+        rules = rule_patches(task, suspects)
+        if self.pad:
+            pad = self.pad
+
+            def bad(p: Patch) -> bool:
+                return any(pad.known_bad(task.sources[f].splitlines()[n - 1], new)
+                           for f, e in p.edits.items() for n, new in e.items())
+            # stable sort: rules that keep winning go first, fixes that already failed on
+            # a same-shaped line go last (still tried if nothing else works)
+            order = {id(p): i for i, p in enumerate(rules)}
+            rules.sort(key=lambda p: (bad(p), -pad.rule_order(p.tags), order[id(p)]))
+            n_bad = sum(1 for p in rules if bad(p))
+            if n_bad:
+                self.log("scratchpad", f"{n_bad} rule fix(es) failed on same-shaped lines before: tried last")
+        queue += rules
+        # free candidates are all graded (a few seconds each) so the tie-break above can
+        # pick the one that localizes best; only the paid llm rounds stop at the target
+        for p in queue:
             consider(p)
-            if best and best.grade.score >= self.t3.target_score:
-                break
 
         if self.llm and not (best and best.grade.score >= self.t3.target_score):
             misses = 0
@@ -205,7 +245,8 @@ class Track3Agent:
                 if budget.exhausted() or time.time() - t0 > self.t3.max_runtime_s:
                     self.log("stop", "budget reached")
                     break
-                lp = _llm_patch(task, self.llm, budget, self.cfg, suspects, best, tried, 0.2 + 0.2 * k)
+                memory = self.pad.examples(suspects) if self.pad else ""
+                lp = _llm_patch(task, self.llm, budget, self.cfg, suspects, best, tried, 0.2 + 0.2 * k, memory)
                 if lp is None:
                     self.log("llm", "model returned no usable edits")
                     misses += 1
@@ -222,6 +263,13 @@ class Track3Agent:
         practice = practice_score(task, best.patch, trojan_lines(task, best.patch, suspects)) if best else {}
         usage = {**budget.summary(), "seconds": round(time.time() - t0, 1), "candidates": len(tried)}
         res = T3Result(best, tried, suspects, base, usage, practice)
+        if self.pad:
+            self.pad.exclude = None
+            self.pad.record(case_id, task.sources, suspects,
+                            [(t.patch, t.grade) for t in tried],
+                            (best.patch, best.grade) if best else None, self.t3.target_score)
+            self.pad.save()
+            self.log("scratchpad", f"saved to {self.pad.path}: {self.pad.summary()}")
         self._write(task, res, Path(out_dir))
         return res
 

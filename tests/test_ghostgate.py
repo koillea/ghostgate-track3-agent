@@ -90,7 +90,7 @@ def test_llm_patch_parses_and_validates_edits() -> None:
 # ------------------------------------------------------------ end to end (real tools)
 
 @needs_tools
-@pytest.mark.parametrize("case", ["secure_reg", "acc_bomb", "debug_leak", "seq_unlock"])
+@pytest.mark.parametrize("case", ["secure_reg", "acc_bomb", "debug_leak", "seq_unlock"])  # perm_streak needs memory
 def test_offline_fixes_practice_trojans(case: str, tmp_path: Path) -> None:
     res = Track3Agent(None, t3=T3Config(cosim_cycles=4000)).run(PRACTICE / case, tmp_path)
     assert res.base.witness_fails and res.base.public_passes
@@ -115,3 +115,81 @@ def test_llm_candidate_is_graded_with_tools(tmp_path: Path) -> None:
     assert res.best is not None and res.best.patch.origin == "llm"
     assert res.best.grade.parts["witness"] > 0 and res.best.grade.parts["public"] > 0
     assert res.usage["tokens"] == 120
+
+
+# ------------------------------------------------------------ scratchpad
+
+from agent.ghostgate.grade import Grade  # noqa: E402
+from agent.ghostgate.repair import Patch  # noqa: E402
+from agent.ghostgate.scratchpad import Scratchpad, abstract, concretize, shape_with  # noqa: E402
+
+
+def test_abstract_shape_transfers_across_names() -> None:
+    before = "            if (wr_en && (!locked || (armed && wr_data == 8'hAD)))"
+    after = "            if (wr_en && (!locked))"
+    shape, back = abstract(before)
+    other, back2 = abstract("    if (we && (!lk || (go && d == 16'hBEEF)))")
+    assert shape == other
+    assert concretize(shape_with(after, back) or "", back2, "    ") == "    if (we && (!lk))"
+
+
+def _seq_case(tmp: Path) -> tuple[Scratchpad, Patch, Patch]:
+    task = load_task(PRACTICE / "seq_unlock")
+    good = Patch({"rtl/secure_reg.v": {23: "            if (wr_en && (!locked))"}}, "drop streak", tags=["llm"])
+    bad = Patch({"rtl/secure_reg.v": {23: "            if (wr_en)"}}, "drop the lock", tags=["drop_or_term"])
+    pad = Scratchpad(tmp / "pad.json")
+    pad.record("case-a", task.sources, localize(task),
+               [(bad, Grade(40.0, notes=["public tests broke"])), (good, Grade(100.0))],
+               (good, Grade(100.0)), 98.0)
+    pad.save()
+    return Scratchpad(tmp / "pad.json"), good, bad
+
+
+def test_scratchpad_records_wins_failures_and_rule_stats(tmp_path: Path) -> None:
+    pad, _, _ = _seq_case(tmp_path)
+    s = pad.summary()
+    assert s["cases"] == 1 and s["solved"] == 1 and s["fixes"] == 1 and s["failures"] == 1
+    assert pad.rule_rate("llm") > pad.rule_rate("drop_or_term")
+    assert "public tests broke" in pad.examples(localize(load_task(PRACTICE / "seq_unlock")))
+
+
+def test_scratchpad_replays_on_renamed_design_and_flags_known_bad(tmp_path: Path) -> None:
+    pad, _, _ = _seq_case(tmp_path)
+    task = load_task(PRACTICE / "perm_streak")
+    (r,) = pad.replays(task.sources, localize(task))
+    assert (r.file, r.line, r.new.strip()) == ("rtl/perm_gate.v", 23, "if (we && (!frozen))")
+    raw = task.sources["rtl/perm_gate.v"].splitlines()[22]
+    assert pad.known_bad(raw, "            if (we)")
+    assert not pad.known_bad(raw, "            if (we && (!frozen))")
+    pad.exclude = "case-a"                       # leave-one-out hides what case-a taught
+    assert pad.replays(task.sources, localize(task)) == []
+
+
+def test_corrupt_scratchpad_starts_empty(tmp_path: Path) -> None:
+    (tmp_path / "pad.json").write_text("{not json")
+    assert Scratchpad(tmp_path / "pad.json").summary()["cases"] == 0
+
+
+@needs_tools
+def test_memory_solves_a_design_the_rules_cannot(tmp_path: Path) -> None:
+    """perm_streak has no spec and no magic constant: offline rules find nothing.
+    after seq_unlock is solved once, the scratchpad replays that fix onto it."""
+    t3 = T3Config(cosim_cycles=4000)
+    cold = Track3Agent(None, t3=t3).run(PRACTICE / "perm_streak", tmp_path / "cold")
+    assert cold.best is None or cold.best.grade.score < 98
+    pad = Scratchpad(tmp_path / "pad.json")
+    Track3Agent(None, t3=t3, scratchpad=pad).run(PRACTICE / "seq_unlock", tmp_path / "a")
+    warm = Track3Agent(None, t3=t3, scratchpad=pad).run(PRACTICE / "perm_streak", tmp_path / "b")
+    assert warm.best is not None and warm.best.patch.origin == "replay"
+    assert warm.best.grade.score == 100.0 and warm.practice["equivalent_to_clean_reference"] is True
+
+
+@needs_tools
+def test_bench_runs_every_task_with_history(tmp_path: Path) -> None:
+    from agent.ghostgate.bench import run_bench
+    pad = Scratchpad(tmp_path / "pad.json")
+    s = run_bench(PRACTICE, tmp_path / "out", None, Config(), T3Config(cosim_cycles=2000), pad,
+                  tmp_path / "hist.jsonl")
+    assert s["tasks"] == 5 and s["errors"] == 0 and s["solved"] >= 4
+    assert (tmp_path / "out" / "BENCH.md").exists()
+    assert len((tmp_path / "hist.jsonl").read_text().splitlines()) == 1
