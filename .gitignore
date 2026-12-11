@@ -13,3 +13,4 @@ raw-trusthub/
 arena_out/
 scratchpad/arena/findings.jsonl
 scratchpad/arena/*.tmp
+arena_designs/

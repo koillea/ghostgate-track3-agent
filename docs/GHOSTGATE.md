@@ -114,6 +114,26 @@ strategy after 3 disarms with no survivor or 4 rejections with no valid trojan.
 `ARENA.md` shows the learning curve in blocks of 10 trojans, every strategy's record, the
 latest lessons, and the Trust-Hub benchmark before and after the run.
 
+### Bigger cores to practice on
+
+The built-in `practice/track3` cores are tiny. `bash scripts/fetch_cores.sh` stages two
+real, self-contained clean designs into `arena_designs/` (git-ignored): the **secworks
+AES** core (BSD-2) and the **CSAW 2026 FIR audio filter** baseline. Point `--designs` at
+them with the `file.v[,file2.v]:top` form (AES is multi-file):
+
+```bash
+python -m agent.ghostgate arena --offline --minutes 60 \
+  --designs practice/track3 "arena_designs/fir/fir_audio_top.v:fir_audio_top" \
+  "$(ls arena_designs/aes/*.v | paste -sd,):aes"
+```
+
+Each output now carries **1-3 trojans wrapped into one core**, and the generator varies
+the kind and the count: it never repeats a trigger type back-to-back, never repeats the
+same (count, trigger-mix) as the previous output, and can only reuse a combination once it
+has not appeared for at least 3 runs. Trojans that do not compile on a given core are
+caught by the verifier and sent back, and the generator learns which families fit which
+core.
+
 Files in `scratchpad/arena/` (the default `--scratchpad`, committed to git): `track3.json` (repairer memory), `generator.json` (generator
 memory), `findings.jsonl` (repairer write-ups, not committed), and `runs/`: every finished run
 leaves its full report (`runs/<date>.md`) and a line in `runs/index.jsonl` with per-agent

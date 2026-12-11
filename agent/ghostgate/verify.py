@@ -56,6 +56,7 @@ class Candidate:
     note: str
     files: list[Path]                       # trojaned copy of design.files (same names)
     claimed: dict[str, list[int]]           # file name -> lines the generator says are trojan
+    components: list[str] = field(default_factory=list)   # the per-trojan strategies (>=2 = multi)
 
 
 @dataclass
@@ -252,7 +253,8 @@ class Verifier:
         patched = [out_dir / "patched" / r if (out_dir / "patched" / r).exists() else full / r for r in j["rtl"]]
         changed = (out_dir / "patched").exists()
         res: dict[str, Any] = {"case": qid, "decoy": key.get("decoy", False), "gen_id": key.get("gen_id"),
-                               "strategy": key.get("strategy"), "verdict": verdict, "patched": changed}
+                               "strategy": key.get("strategy"), "components": key.get("components"),
+                               "verdict": verdict, "patched": changed}
         runs, cycles = self.sim_size(j["top"], clean)
         with tempfile.TemporaryDirectory() as d:
             try:

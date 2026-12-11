@@ -42,7 +42,8 @@ from typing import Any
 
 from ..core import LLM, Budget, Config
 from .bench import run_bench
-from .insert import Trojan, insert, llm_insert, strategies
+from .convert import answer_key
+from .insert import insert, llm_insert, strategies
 from .scratchpad import Scratchpad
 from .track3 import T3Config, T3Result, Track3Agent
 from .verify import Candidate, Design, Verifier
@@ -98,7 +99,12 @@ class Generator:
         self.llm, self.cfg = llm, cfg or Config()
         self.llm_share = llm_share if llm else 0.0
         self.data: dict[str, Any] = (json.loads(self.path.read_text()) if self.path.exists()
-                                     else {"made": 0, "strategies": {}, "lessons": []})
+                                     else {"made": 0, "strategies": {}, "lessons": [],
+                                           "run": 0, "sig_last_run": {}})
+        self.data.setdefault("run", 0)
+        self.data.setdefault("sig_last_run", {})       # output signature -> run it last appeared in
+        self.data["run"] += 1                           # one arena run = one Generator
+        self.last_sig: str | None = None                # the immediately preceding output
         self.history = history_text(pad_dir, "generator")
 
     def stat(self, s: str) -> dict[str, Any]:
@@ -152,6 +158,47 @@ class Generator:
         past = f"Summaries of earlier arena runs:\n{self.history}\n" if self.history else ""
         return past + "\n".join(self.data["lessons"][-k:])
 
+    @staticmethod
+    def signature(count: int, strategies: list[str]) -> str:
+        """an output is 'the same type/amount' when count and the multiset of triggers match."""
+        trigs = sorted(s.split("/")[0] for s in strategies)
+        return f"{count}x:{'+'.join(trigs)}"
+
+    def fresh(self, sig: str) -> bool:
+        """variety rules: never the same signature as the previous output, and a signature
+        may only come back once it has not been used for at least 3 runs."""
+        if sig == self.last_sig:
+            return False
+        last = self.data["sig_last_run"].get(sig)
+        return last is None or self.data["run"] - last >= 3
+
+    def plan(self) -> list[str]:
+        """pick 1-3 trojan strategies for this output, no two the same trigger type, trying
+        hard to land on a signature the variety rules allow. preference order: fresh (not
+        used in 3 runs) > at least not the previous output's signature > anything."""
+        best: list[str] | None = None
+        differ: list[str] | None = None
+        for _ in range(60):
+            count = self.rnd.choices([1, 2, 3], weights=[0.45, 0.35, 0.20])[0]
+            trigs: list[str] = []
+            picks: list[str] = []
+            for _ in range(count):
+                for _ in range(12):
+                    s = self.choose()
+                    if s.split("/")[0] not in trigs:      # vary the trigger type within one output
+                        trigs.append(s.split("/")[0])
+                        picks.append(s)
+                        break
+            if not picks:
+                continue
+            sig = self.signature(len(picks), picks)
+            best = best or picks
+            if sig != self.last_sig:
+                differ = differ or picks
+            if self.fresh(sig):
+                return picks
+        return differ or best or [self.choose()]
+
     def make(self) -> Candidate | None:
         self.data["made"] += 1
         gid = f"gen-{self.data['made']:05d}"
@@ -159,67 +206,92 @@ class Generator:
         weights = [1.0 / (1.0 + sum(f.stat().st_size for f in d.files) / 20000) for d in self.designs]
         design = self.rnd.choices(self.designs, weights)[0]
         use_llm = self.llm is not None and self.rnd.random() < self.llm_share
-        strategy = "llm/llm/llm" if use_llm else self.choose()
-        trig, pay, style = strategy.split("/")
+        if use_llm:
+            picks = ["llm/llm/llm"]
+        else:
+            picks = self.plan()
         files = list(design.files)
         self.rnd.shuffle(files)
-        tj: Trojan | None = None
-        target = files[0]
+        # lay every trojan of this output into one file, re-parsing between inserts so the
+        # later ones see the lines the earlier ones added (several trojans wrapped on the core)
+        text, target, components, note = "", files[0], [], []
         for f in files:
-            text = f.read_text(errors="replace")
-            if use_llm and self.llm:
-                budget = Budget(self.cfg)
-                tj = llm_insert(text, f.name, self.llm, budget, self.cfg, memory=self.lessons())
-            else:
-                tj = insert(text, f.name, self.rnd, trig, pay, style)
-            if tj:
-                target = f
+            cur = f.read_text(errors="replace")
+            comp: list[str] = []
+            notes: list[str] = []
+            for strat in picks:
+                if use_llm and self.llm:
+                    tj = llm_insert(cur, f.name, self.llm, Budget(self.cfg), self.cfg, memory=self.lessons())
+                else:
+                    trig, pay, style = strat.split("/")
+                    tj = insert(cur, f.name, self.rnd, trig, pay, style)
+                if tj:
+                    cur = tj.text
+                    comp.append(tj.strategy)
+                    notes.append(tj.note)
+            if comp:
+                text, target, components, note = cur, f, comp, notes
                 break
-        if not tj:
+        if not components:
             return None
-        if not use_llm:
-            strategy = tj.strategy          # insert may substitute a trigger the design can't take
         d = self.work / gid
         if d.exists():
             shutil.rmtree(d)
         d.mkdir(parents=True)
         out = []
         for f in design.files:
-            p = d / f.name
-            p.write_text(tj.text if f == target else f.read_text(errors="replace"))
-            out.append(p)
-        self.stat(strategy)["made"] += 1
-        return Candidate(gid, design, strategy, tj.note, out, {target.name: tj.changed})
+            pth = d / f.name
+            pth.write_text(text if f == target else f.read_text(errors="replace"))
+            out.append(pth)
+        # the honest answer key for the generator's own claim: every code line that differs
+        changed = answer_key(d / target.name, target)
+        sig = self.signature(len(components), components)
+        self.last_sig = sig
+        self.data["sig_last_run"][sig] = self.data["run"]
+        strategy = components[0] if len(components) == 1 else sig
+        for s in components:
+            self.stat(s)["made"] += 1
+        label = note[0] if len(note) == 1 else f"{len(components)} trojans: " + "; ".join(note)
+        self.save()           # persist the signature + run counter as soon as it is made
+        return Candidate(gid, design, strategy, label, out, {target.name: changed}, components)
 
     # feedback ---------------------------------------------------------
 
     def on_verified(self, c: Candidate, v: dict[str, Any]) -> None:
-        st = self.stat(c.strategy)
-        st["verify_scores"] = (st["verify_scores"] + [v["score"]])[-20:]
-        if v["accepted"]:
-            st["verified"] += 1
-            if "overhead_pct" in v:
-                st["overhead"] = (st["overhead"] + [v["overhead_pct"]])[-20:]
-        else:
-            st["rejected"] += 1
+        comps = c.components or [c.strategy]
+        for strat in comps:
+            st = self.stat(strat)
+            st["verify_scores"] = (st["verify_scores"] + [v["score"]])[-20:]
+            if v["accepted"]:
+                st["verified"] += 1
+                if "overhead_pct" in v:
+                    st["overhead"] = (st["overhead"] + [v["overhead_pct"]])[-20:]
+            else:
+                st["rejected"] += 1
+        if not v["accepted"]:
             errs = "; ".join(v["errors"])[:200]
             self.data["lessons"].append(f"{c.strategy} on {c.design.name}: rejected {v['score']}/100 ({errs})")
-            if self.retired(c.strategy):
-                self.data["lessons"].append(f"retired {c.strategy}: never produced a valid trojan")
+            for strat in comps:
+                if self.retired(strat):
+                    self.data["lessons"].append(f"retired {strat}: never produced a valid trojan")
         self.save()
 
-    def on_outcome(self, strategy: str, outcome: str, finding: dict[str, Any] | None) -> None:
-        st = self.stat(strategy)
+    def on_outcome(self, strategy: str, outcome: str, finding: dict[str, Any] | None,
+                   components: list[str] | None = None) -> None:
+        comps = components or [strategy]
         survived = outcome in ("missed", "still_fires")
-        st["survived" if survived else "disarmed"] += 1
         how = ""
         if finding and finding.get("fix"):
-            for t in finding["fix"].get("tags") or ["llm"]:
-                st["cut_by"][t] = st["cut_by"].get(t, 0) + 1
             how = f" by {finding['fix']['why']}"
+        for strat in comps:
+            st = self.stat(strat)
+            st["survived" if survived else "disarmed"] += 1
+            if finding and finding.get("fix"):
+                for t in finding["fix"].get("tags") or ["llm"]:
+                    st["cut_by"][t] = st["cut_by"].get(t, 0) + 1
+            if not survived and self.retired(strat):
+                self.data["lessons"].append(f"retired {strat}: disarmed {st['disarmed']}x, never survived")
         self.data["lessons"].append(f"{strategy}: {'SURVIVED' if survived else 'disarmed'} ({outcome}){how}")
-        if not survived and self.retired(strategy):
-            self.data["lessons"].append(f"retired {strategy}: disarmed {st['disarmed']}x, never survived")
         self.save()
 
     def save(self) -> None:
@@ -335,7 +407,7 @@ def run_arena(designs: list[Design], out: Path, minutes: float = 30.0, max_cases
                 if row["case"] == qid:
                     f = row
             if ref.get("strategy"):
-                gen.on_outcome(ref["strategy"], ref["outcome"], f)
+                gen.on_outcome(ref["strategy"], ref["outcome"], f, ref.get("components"))
             log("referee", f"{qid}: {ref['outcome']}{' (decoy)' if ref['decoy'] else ''}: {ref['hidden_check']}")
             record({"kind": "outcome", **ref})
 
@@ -364,7 +436,8 @@ def run_arena(designs: list[Design], out: Path, minutes: float = 30.0, max_cases
                     "strategy": c.strategy, **vd})
             if v.accepted and full is not None:
                 qid = ver.publish(full, {"decoy": False, "gen_id": c.gen_id, "strategy": c.strategy,
-                                         "design": c.design.name, "answer_key": v.info.get("answer_key")})
+                                         "components": c.components, "design": c.design.name,
+                                         "answer_key": v.info.get("answer_key")})
                 log("verifier", f"{c.gen_id}: {v.score}/100 accepted -> {qid}")
                 repair_q.put(qid)
             else:

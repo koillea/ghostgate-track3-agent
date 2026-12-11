@@ -241,6 +241,33 @@ def test_inserter_covers_every_strategy_and_reports_its_lines(tmp_path: Path) ->
     assert len(seen) >= 70     # leak/freeze are swapped out where the site can't take them
 
 
+def test_generator_varies_type_and_count_across_outputs(tmp_path: Path) -> None:
+    from agent.ghostgate.arena import Generator, load_designs
+    gen = Generator(tmp_path, tmp_path / "gen", load_designs([str(PRACTICE)]), seed=1)
+    sigs, counts, multi = [], set(), 0
+    made = 0
+    for _ in range(60):
+        c = gen.make()
+        if c is None:
+            continue
+        made += 1
+        # no two trojans in one output share a trigger type
+        trigs = [x.split("/")[0] for x in c.components]
+        assert len(trigs) == len(set(trigs))
+        multi += len(c.components) > 1
+        sigs.append(gen.signature(len(c.components), c.components))
+        counts.add(len(c.components))
+        if made >= 16:
+            break
+    assert made >= 8
+    # never the same signature on consecutive outputs
+    assert all(sigs[i] != sigs[i + 1] for i in range(len(sigs) - 1))
+    assert len(counts) > 1 and multi > 0          # varies the amount; wraps several on a core
+    # a signature used this run is blocked for the next two runs (3-run rule)
+    g2 = Generator(tmp_path, tmp_path / "gen", gen.designs, seed=2)
+    assert g2.data["run"] == 2 and any(not g2.fresh(sg) for sg in sigs)
+
+
 def test_generator_retires_strategies_that_keep_getting_cut(tmp_path: Path) -> None:
     from agent.ghostgate.arena import Generator, load_designs
     gen = Generator(tmp_path, tmp_path / "gen", load_designs([str(PRACTICE)]), seed=1)

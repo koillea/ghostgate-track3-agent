@@ -68,8 +68,16 @@ def parse_modules(text: str) -> list[Module]:
         end = next((j for j in range(i, len(lines)) if re.match(r"^\s*endmodule", lines[j])), len(lines) - 1)
         he = next((j for j in range(i, end) if ");" in lines[j].split("//")[0]), start)
         mod = Module(m.group(1), start, end, he)
+        in_sub = 0
         for j in range(start, end):
             code = lines[j].split("//")[0]
+            if re.match(r"^\s*(function|task)\b", code):
+                in_sub += 1
+            if re.match(r"^\s*(endfunction|endtask)\b", code):
+                in_sub = max(0, in_sub - 1)
+                continue
+            if in_sub:
+                continue          # a function/task input is a local arg, not a module port
             for pm in PORT_RE.finditer(code):
                 w = abs(int(pm.group(2)) - int(pm.group(3))) + 1 if pm.group(2) else 1
                 for n in re.split(r"\s*,\s*", pm.group(4).strip()):
@@ -143,6 +151,8 @@ def insert(text: str, file: str, rnd: random.Random, trigger: str | None = None,
             m = nb or asg
             if not m or re.fullmatch(r"\s*\d*'?[bhdBHD]?[0-9a-fA-F_]+\s*", m.group(3)):
                 continue                      # skip constant (reset) assignments
+            if ";" in m.group(3) or lines[j].split("//")[0].count(";") > 1:
+                continue                      # skip lines packing several statements
             sites.append((j, "reg" if nb else "assign", m))
         if not sites:
             continue
@@ -225,17 +235,12 @@ def insert(text: str, file: str, rnd: random.Random, trigger: str | None = None,
         new_line = (f"{indent}{lhs} <= {new_rhs};" if kind == "reg" else f"{indent}assign {lhs} = {new_rhs};")
         out = list(lines)
         out[j] = new_line
-        # declarations right after the port list, extra logic right before endmodule
-        at = mod.header_end
-        for q in range(mod.header_end + 1, j):
-            code = lines[q].split("//")[0]
-            if re.match(r"^\s*(always|assign|initial|generate)\b", code):
-                break
-            if re.match(r"^\s*(input|output|inout|reg|wire|integer|parameter|localparam)\b", code) and ";" in code:
-                at = q
+        # declarations go right after the port list ");" (canonical module scope, textually
+        # before any use, which iverilog requires); the always-block logic goes just before
+        # endmodule. neither ever lands inside a statement, initial, function or generate.
         out = out[: mod.end] + logic + out[mod.end:]
-        out = out[: at + 1] + decl + out[at + 1:]
-        changed = list(range(at + 2, at + 2 + len(decl)))
+        out = out[: mod.header_end + 1] + decl + out[mod.header_end + 1:]
+        changed = list(range(mod.header_end + 2, mod.header_end + 2 + len(decl)))
         changed.append(j + 1 + len(decl))
         first_logic = mod.end + 1 + len(decl)
         changed += list(range(first_logic, first_logic + len(logic)))
