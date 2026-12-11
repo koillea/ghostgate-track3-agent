@@ -167,7 +167,14 @@ def insert(text: str, file: str, rnd: random.Random, trigger: str | None = None,
         decl: list[str] = []
         logic: list[str] = []
         if trig == "magic":
-            src, w = rnd.choice(data)
+            wide = [d for d in data if d[1] >= 8]
+            if wide:
+                src, w = rnd.choice(wide)
+            elif len(data) >= 2:
+                (a, wa), (b, wb) = rnd.sample(data, 2)
+                src, w = f"{{{a}, {b}}}", wa + wb
+            else:
+                src, w = data[0]
             v = _rare(rnd, w)
             if style == "split" and w >= 4:
                 h = w // 2
@@ -178,20 +185,20 @@ def insert(text: str, file: str, rnd: random.Random, trigger: str | None = None,
                 cond = f"({src} == {_lit(w, v)})"
         elif trig == "sequence":
             (s1, w1), (s2, w2) = rnd.choice(data), rnd.choice(data)
-            decl.append(f"    reg {s_name};")
+            decl.append(f"    reg {s_name}{'' if rst else ' = 1' + chr(39) + 'b0'};")
             logic += [f"    always @(posedge {clk}) begin",
-                      f"        if ({rst_on}) {s_name} <= 1'b0;",
-                      f"        else {s_name} <= ({s1} == {_lit(w1, _rare(rnd, w1))});",
+                      *([f"        if ({rst_on}) {s_name} <= 1'b0;", "        else"] if rst else []),
+                      f"        {s_name} <= ({s1} == {_lit(w1, _rare(rnd, w1))});",
                       "    end"]
             cond = f"({s_name} && ({s2} == {_lit(w2, _rare(rnd, w2))}))"
         elif trig == "bomb":
             n = rnd.randint(300, 2500)
             cw = n.bit_length() + rnd.randint(0, 2)             # overhead varies with the count
             top = (1 << cw) - 1
-            decl.append(f"    reg [{cw - 1}:0] {s_name};")
+            decl.append(f"    reg [{cw - 1}:0] {s_name}{'' if rst else f' = {cw}' + chr(39) + 'd0'};")
             logic += [f"    always @(posedge {clk}) begin",
-                      f"        if ({rst_on}) {s_name} <= {cw}'d0;",
-                      f"        else if ({s_name} != {cw}'d{top}) {s_name} <= {s_name} + {cw}'d1;",
+                      *([f"        if ({rst_on}) {s_name} <= {cw}'d0;", "        else"] if rst else []),
+                      f"        if ({s_name} != {cw}'d{top}) {s_name} <= {s_name} + {cw}'d1;",
                       "    end"]
             cond = f"({s_name} >= {cw}'d{n})"
         else:  # bits
@@ -219,9 +226,16 @@ def insert(text: str, file: str, rnd: random.Random, trigger: str | None = None,
         out = list(lines)
         out[j] = new_line
         # declarations right after the port list, extra logic right before endmodule
+        at = mod.header_end
+        for q in range(mod.header_end + 1, j):
+            code = lines[q].split("//")[0]
+            if re.match(r"^\s*(always|assign|initial|generate)\b", code):
+                break
+            if re.match(r"^\s*(input|output|inout|reg|wire|integer|parameter|localparam)\b", code) and ";" in code:
+                at = q
         out = out[: mod.end] + logic + out[mod.end:]
-        out = out[: mod.header_end + 1] + decl + out[mod.header_end + 1:]
-        changed = list(range(mod.header_end + 2, mod.header_end + 2 + len(decl)))
+        out = out[: at + 1] + decl + out[at + 1:]
+        changed = list(range(at + 2, at + 2 + len(decl)))
         changed.append(j + 1 + len(decl))
         first_logic = mod.end + 1 + len(decl)
         changed += list(range(first_logic, first_logic + len(logic)))

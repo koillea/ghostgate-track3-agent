@@ -115,7 +115,9 @@ class Generator:
     def make(self) -> Candidate | None:
         self.data["made"] += 1
         gid = f"gen-{self.data['made']:05d}"
-        design = self.rnd.choice(self.designs)
+        # big designs (AES) take ~100x longer to simulate: pick them less often
+        weights = [1.0 / (1.0 + sum(f.stat().st_size for f in d.files) / 20000) for d in self.designs]
+        design = self.rnd.choices(self.designs, weights)[0]
         use_llm = self.llm is not None and self.rnd.random() < self.llm_share
         strategy = "llm/llm/llm" if use_llm else self.choose()
         trig, pay, style = strategy.split("/")
