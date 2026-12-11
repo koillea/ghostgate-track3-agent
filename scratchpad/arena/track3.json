@@ -929,6 +929,25 @@
     "file": "rtl/perm_gate.v",
     "line": 20
    }
+  },
+  {
+   "id": "case-0004:fir_audio_top:d6842c91",
+   "when": "2026-12-11 21:17",
+   "features": [
+    "bomb_cmp",
+    "guard",
+    "magic_cmp"
+   ],
+   "solved": true,
+   "best_score": 100.0,
+   "failed": [],
+   "fix": {
+    "why": "replay past fix: disable the compare `r > 40'sd32767`",
+    "before_text": "if (r > 40'sd32767)       round_sat = 16'sd32767;",
+    "after_text": "if (1'b0) round_sat = 16'sd32767;",
+    "file": "rtl/fir_audio_top.v",
+    "line": 128
+   }
   }
  ],
  "fixes": [
@@ -1112,8 +1131,8 @@
  ],
  "rules": {
   "false_compare": {
-   "tried": 65,
-   "won": 17
+   "tried": 67,
+   "won": 18
   },
   "tie_trigger": {
    "tried": 18,
@@ -1124,8 +1143,8 @@
    "won": 0
   },
   "replay": {
-   "tried": 21,
-   "won": 15
+   "tried": 22,
+   "won": 16
   }
  }
 }
