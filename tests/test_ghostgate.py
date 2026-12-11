@@ -221,7 +221,7 @@ def test_fix_ansi_redeclare() -> None:
 
 # ------------------------------------------------------------ arena: generator / verifier / repairer
 
-def test_inserter_covers_every_strategy_and_reports_its_lines() -> None:
+def test_inserter_covers_every_strategy_and_reports_its_lines(tmp_path: Path) -> None:
     import random
 
     from agent.ghostgate.convert import answer_key
@@ -234,7 +234,7 @@ def test_inserter_covers_every_strategy_and_reports_its_lines() -> None:
         seen.add(tj.strategy)
         assert "trojan" not in tj.text.lower()
         # the lines it claims are exactly the lines that differ from the clean copy
-        a, b = Path(f"/tmp/_ins_{i}.v"), Path(f"/tmp/_cln_{i}.v")
+        a, b = tmp_path / f"ins_{i}.v", tmp_path / f"cln_{i}.v"
         a.write_text(tj.text)
         b.write_text(src)
         assert set(answer_key(a, b)) <= set(tj.changed)
