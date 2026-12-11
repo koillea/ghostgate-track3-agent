@@ -28,6 +28,7 @@ from .localize import (
     is_magic,
     strip_comment,
     top_level_split,
+    trigger_signals,
 )
 from .task import Task
 
@@ -108,11 +109,13 @@ def drop_or_terms(raw: str, triggers: set[str]) -> list[tuple[str, str]]:
     return out
 
 
-def tie_trigger(raw: str) -> tuple[str, str] | None:
-    """`r <= <magic compare>;` -> `r <= 1'b0;` (the trigger can never arm)."""
+def tie_trigger(raw: str, triggers: set[str] | None = None) -> tuple[str, str] | None:
+    """`r <= <magic compare>;` or `assign t = <trigger logic>;` -> 0 (it can never fire)."""
     line = strip_comment(raw)
     m = ASSIGN_RE.match(line)
-    if not m or "?" in m.group(3) or not (is_magic(m.group(3)) or is_bomb(m.group(3))):
+    if not m or "?" in m.group(3):
+        return None
+    if not (is_magic(m.group(3)) or is_bomb(m.group(3)) or m.group(1) in (triggers or set())):
         return None
     lhs = m.group(1)
     prefix = line[: line.index(m.group(3))]
@@ -139,11 +142,8 @@ def false_compare(raw: str) -> list[tuple[str, str]]:
 
 def rule_patches(task: Task, suspects: list[Suspect], limit: int = 12) -> list[Patch]:
     triggers: set[str] = set()
-    for src in task.sources.values():
-        for raw in src.splitlines():
-            m = ASSIGN_RE.match(strip_comment(raw))
-            if m and "?" not in m.group(3) and (is_magic(m.group(3)) or is_bomb(m.group(3))):
-                triggers.add(m.group(1))
+    for names in trigger_signals(task).values():
+        triggers |= names
     for names in hidden_state(task).values():
         triggers |= names
     singles: list[Patch] = []
@@ -151,7 +151,7 @@ def rule_patches(task: Task, suspects: list[Suspect], limit: int = 12) -> list[P
         raw = task.sources[s.file].splitlines()[s.line - 1]
         for new, why in drop_or_terms(raw, triggers):
             singles.append(Patch({s.file: {s.line: new}}, why, tags=["drop_or_term"]))
-        t = tie_trigger(raw)
+        t = tie_trigger(raw, triggers)
         if t:
             singles.append(Patch({s.file: {s.line: t[0]}}, t[1], tags=["tie_trigger"]))
         for new, why in false_compare(raw):

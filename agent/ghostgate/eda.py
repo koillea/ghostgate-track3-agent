@@ -107,7 +107,7 @@ def equiv(gold: Sequence[str | Path], gate: Sequence[str | Path], top: str, seq:
     return _yosys(s, timeout=600)
 
 
-CLK_RE = re.compile(r"^(clk|clock|i_clk|clk_i|aclk|hclk|pclk)$", re.I)
+CLK_RE = re.compile(r"^(i_)?(\w*_)?(clk|clock)(_i|_in)?$", re.I)
 RST_RE = re.compile(r"(rst|reset)", re.I)
 
 
@@ -122,7 +122,7 @@ class CosimResult:
 
 def cosim(a_files: Sequence[str | Path], b_files: Sequence[str | Path], top: str,
           cycles: int = 20000, seed: int = 1, hold: dict[str, int] | None = None,
-          runs: int = 20) -> CosimResult:
+          runs: int = 20, timeout: int = 120) -> CosimResult:
     """drive both versions with the same random inputs and compare every output each
     cycle. random stimulus almost never fires a trojan trigger, so a correct patch
     should match the original here: this is the free proxy for "equivalent outside
@@ -138,7 +138,8 @@ def cosim(a_files: Sequence[str | Path], b_files: Sequence[str | Path], top: str
     with tempfile.TemporaryDirectory() as d:
         dd = Path(d)
         for tag, files in (("A", a_files), ("B", b_files)):
-            r = _yosys(f"{_reads(files)}; hierarchy -top {top}; proc; opt_clean; "
+            # flatten so both copies can share one simulation without module name clashes
+            r = _yosys(f"{_reads(files)}; hierarchy -top {top}; proc; flatten; opt_clean; "
                        f"rename {top} dut_{tag}; write_verilog -noattr {dd / (tag + '.v')}", timeout=300)
             if not r.ok:
                 return CosimResult(False, 0, 0, log=r.out)
@@ -196,6 +197,7 @@ module tb;
         mism = mism + 1;
       end
     end
+    $display("RUNDONE %0d %0d", r + 1, mism); $fflush;
     end
     $display("MISMATCHES %0d", mism);
     $finish;

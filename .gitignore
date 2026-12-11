@@ -8,3 +8,5 @@ agent_output/
 gg_out/
 bench_out/
 trusthub/
+bench_tasks/
+raw-trusthub/

@@ -25,7 +25,7 @@ from typing import Any
 
 from ..core import LLM, Budget, Config, Emit, extract_json, noop_emit
 from .grade import Baseline, Grade, baseline, grade, practice_score, rescore_preserve
-from .localize import ASSIGN_RE, Suspect, is_bomb, is_magic, localize, strip_comment
+from .localize import ASSIGN_RE, Suspect, localize, strip_comment, trigger_signals
 from .repair import Patch, numbered, rule_patches
 from .scratchpad import Scratchpad
 from .task import Task, load_task
@@ -125,9 +125,14 @@ def trojan_lines(task: Task, patch: Patch, suspects: list[Suspect]) -> dict[str,
         for s in suspects:
             if s.file == f and s.score >= 3.0 and removed & set(ident.findall(s.text)):
                 out[f].add(s.line)
+        # a signal the patch tied to a constant: every line that names it is trojan logic
+        for n in ls:
+            tm = ASSIGN_RE.match(strip_comment(patch.edits[f][n]))
+            tied = tm and re.fullmatch(r"\s*\d*'[bBhHdD]0+\s*", tm.group(3))
+            if tm and tied and tm.group(1) in trigger_signals(task).get(f, set()):
+                out[f] |= {i for i, raw in enumerate(src, 1) if tm.group(1) in ident.findall(strip_comment(raw))}
         # trigger registers that only exist for the trojan: every line that names them
-        trig = {m.group(1) for raw in src if (m := ASSIGN_RE.match(strip_comment(raw)))
-                and "?" not in m.group(3) and (is_magic(m.group(3)) or is_bomb(m.group(3)))}
+        trig = trigger_signals(task).get(f, set())
         for r in removed & trig:
             out[f] |= {i for i, raw in enumerate(src, 1) if r in ident.findall(strip_comment(raw))}
         # state that the patch left dead (only ever read by itself, e.g. a bomb counter)

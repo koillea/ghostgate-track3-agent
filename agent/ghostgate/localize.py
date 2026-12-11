@@ -21,7 +21,7 @@ from dataclasses import dataclass, field
 from .task import Task
 
 LIT_RE = re.compile(r"(\d+)?\s*'\s*[sS]?([hHbBdDoO])\s*([0-9a-fA-F_xXzZ?]+)")
-CMP_RE = re.compile(r"(==|!=|===|!==|>=|<=|>|<)\s*(\d+\s*'\s*[sS]?[hHbBdDoO]\s*[0-9a-fA-F_]+|\d{3,})")
+CMP_RE = re.compile(r"(==|!=|===|!==|>=|>|(?<![<=!])<(?![<=]))\s*(\d+\s*'\s*[sS]?[hHbBdDoO]\s*[0-9a-fA-F_]+|\d{3,})")
 ASSIGN_RE = re.compile(r"^\s*(?:assign\s+)?([A-Za-z_][\w]*)\s*(?:\[[^\]]*\])?\s*(<=|=)\s*(.+?);")
 IDENT_RE = re.compile(r"\b[A-Za-z_]\w*\b")
 SENSITIVE_RE = re.compile(r"(key|secret|lock|priv|admin|debug|auth|perm|mode|cfg|en$|_en|valid|grant)", re.I)
@@ -79,6 +79,58 @@ def is_magic(expr: str) -> bool:
         elif lit.isdigit() and int(lit) >= 100:
             return True
     return False
+
+
+def magic_width(expr: str) -> int:
+    """width of the widest unusual constant compared against (0 = none)."""
+    best = 0
+    for cm in CMP_RE.finditer(expr):
+        lit = cm.group(2)
+        lm = LIT_RE.search(lit)
+        if lm:
+            wv = _lit_value(lm)
+            if wv and wv[0] >= 4 and wv[1] not in (0, 1, (1 << wv[0]) - 1):
+                best = max(best, wv[0])
+        elif lit.isdigit() and int(lit) >= 100:
+            best = max(best, 32)
+    return best
+
+
+BIT_RE = re.compile(r"\b[A-Za-z_]\w*\s*\[\s*\d+\s*\]")
+
+
+def is_and_comparator(expr: str) -> bool:
+    """a wide AND of individual bits (a & b[3] & ~c[1] ...): a hand-built comparator,
+    the most common Trust-Hub trigger. at least 6 bit terms, no ORs."""
+    return expr.count("&") - 2 * expr.count("&&") >= 5 and len(BIT_RE.findall(expr)) >= 6 \
+        and "|" not in expr and "?" not in expr
+
+
+def trigger_signals(task: Task) -> dict[str, set[str]]:
+    """signals that exist to fire a trojan: set by a magic/bomb compare or a wide AND
+    comparator, plus anything built only from those (ena = t1 & t2 & t3)."""
+    out: dict[str, set[str]] = defaultdict(set)
+    for f, src in task.sources.items():
+        assigns = []
+        for raw in src.splitlines():
+            m = ASSIGN_RE.match(strip_comment(raw))
+            if not m or "?" in m.group(3):
+                continue
+            assigns.append((m.group(1), m.group(3)))
+            if is_magic(m.group(3)) or is_bomb(m.group(3)) or is_and_comparator(m.group(3)):
+                out[f].add(m.group(1))
+        changed = True
+        while changed:
+            changed = False
+            for lhs, rhs in assigns:
+                ids = set(IDENT_RE.findall(rhs)) - KEYWORDS
+                # an AND that includes a trigger can only fire when the trigger does
+                and_only = not re.search(r"[+\-*/|^?]", rhs)
+                if lhs not in out[f] and ids and (ids <= out[f] or (and_only and ids & out[f])) \
+                        and not re.search(r"[+\-*/]", rhs):
+                    out[f].add(lhs)
+                    changed = True
+    return out
 
 
 def is_bomb(expr: str) -> bool:
@@ -155,22 +207,36 @@ def localize(task: Task) -> list[Suspect]:
 
     sig_names = set(IDENT_RE.findall(task.failure_signature))
     spec_names = {w.lower() for w in IDENT_RE.findall(task.spec)}
-    triggers: dict[str, set[str]] = defaultdict(set)     # file -> trigger reg names
 
-    # pass 1: magic / bomb compares and the registers they feed
+    # pass 1: magic / bomb compares, wide AND comparators, and the signals they feed
+    cmp_count: dict[str, int] = defaultdict(int)
+    for src in task.sources.values():
+        for raw in src.splitlines():
+            for cm in CMP_RE.finditer(strip_comment(raw)):
+                cmp_count[re.sub(r"\s+", "", strip_comment(raw)[max(0, cm.start() - 24):cm.end()])] += 1
+    triggers = trigger_signals(task)
     for f, src in task.sources.items():
         for i, raw in enumerate(src.splitlines(), 1):
             line = strip_comment(raw)
             if not line.strip():
                 continue
-            if is_magic(line):
-                get(f, i, raw).add(3.0, "compares against an unusual constant (typical trigger)")
+            mw = magic_width(line)
+            if mw:
+                pts = 1.0 if mw <= 4 else (2.5 if mw <= 8 else 3.5)
+                get(f, i, raw).add(pts, f"compares against an unusual {mw}-bit constant (typical trigger)")
+                key = [re.sub(r"\s+", "", line[max(0, cm.start() - 24):cm.end()]) for cm in CMP_RE.finditer(line)]
+                if any(cmp_count[k] >= 2 for k in key):
+                    get(f, i, raw).add(-1.0, "the same compare appears elsewhere (likely normal design logic)")
             if is_bomb(line):
                 get(f, i, raw).add(2.0, "counter compared to a large number (possible time bomb)")
+            if is_and_comparator(line):
+                get(f, i, raw).add(3.0, f"wide AND of {len(BIT_RE.findall(line))} single bits (hand-built trigger)")
             am = ASSIGN_RE.match(line)
-            if am and "?" not in am.group(3) and (is_magic(am.group(3)) or is_bomb(am.group(3))):
-                triggers[f].add(am.group(1))
-                get(f, i, raw).add(2.0, f"register '{am.group(1)}' is set by that compare (trigger state)")
+            if am and am.group(1) in triggers.get(f, set()):
+                get(f, i, raw).add(2.0, f"'{am.group(1)}' is trigger state (set only by trigger logic)")
+                rhs_ids = set(IDENT_RE.findall(am.group(3))) - KEYWORDS
+                if len(rhs_ids & triggers[f]) >= 1 and len(rhs_ids) >= 2 and not is_and_comparator(am.group(3)):
+                    get(f, i, raw).add(4.0, "combines trigger signals into one enable (root of the trigger)")
 
     hidden = hidden_state(task)
 

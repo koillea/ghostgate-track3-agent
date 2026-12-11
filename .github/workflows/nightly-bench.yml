@@ -1,0 +1,59 @@
+name: nightly-bench
+
+# runs the Track 3 agent on every practice task (and the Trust-Hub tasks when the
+# private trusthub-benchmarks repo is reachable), updates the scratchpad memory and
+# the score history, and commits both back so the next run starts smarter.
+on:
+  schedule:
+    - cron: "0 11 * * *"        # 3 AM Pacific
+  workflow_dispatch:
+
+permissions:
+  contents: write
+
+concurrency:
+  group: nightly-bench
+  cancel-in-progress: false
+
+jobs:
+  bench:
+    runs-on: ubuntu-latest
+    timeout-minutes: 90
+    env:
+      OSS_CAD: "2026-12-05"
+    steps:
+      - uses: actions/checkout@v4
+      - uses: actions/setup-python@v5
+        with:
+          python-version: "3.12"
+      - name: install OSS CAD Suite
+        run: |
+          tag="${OSS_CAD//-/}"
+          curl -sSL -o oss.tgz "https://github.com/YosysHQ/oss-cad-suite-build/releases/download/${OSS_CAD}/oss-cad-suite-linux-x64-${tag}.tgz"
+          tar -xzf oss.tgz -C "$HOME"
+          echo "$HOME/oss-cad-suite/bin" >> "$GITHUB_PATH"
+      - run: pip install cocotb
+      - name: fetch Trust-Hub downloads (private repo, optional)
+        env:
+          TRUSTHUB_TOKEN: ${{ secrets.TRUSTHUB_TOKEN }}
+        run: |
+          if [ -n "$TRUSTHUB_TOKEN" ]; then
+            git clone --depth 1 "https://x-access-token:${TRUSTHUB_TOKEN}@github.com/${{ github.repository_owner }}/trusthub-benchmarks.git" raw-trusthub
+            python scripts/build_trusthub.py raw-trusthub --out bench_tasks/trusthub
+          else
+            echo "TRUSTHUB_TOKEN not set: practice tasks only"
+          fi
+          mkdir -p bench_tasks && cp -r practice/track3 bench_tasks/practice
+      - name: benchmark (rules + scratchpad, no model)
+        run: python -m agent.ghostgate bench bench_tasks --offline --out bench_out
+      - uses: actions/upload-artifact@v4
+        with:
+          name: bench-report
+          path: bench_out/BENCH.md
+      - name: commit scratchpad + history
+        run: |
+          git config user.name "ghostgate-bench"
+          git config user.email "actions@users.noreply.github.com"
+          git add scratchpad/track3.json scratchpad/bench_history.jsonl
+          git diff --cached --quiet || git commit -m "nightly bench: update scratchpad [skip ci]"
+          git push

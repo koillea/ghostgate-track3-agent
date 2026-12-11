@@ -42,6 +42,7 @@ class Task:
     area_budget_pct: float = 1.0
     reference: list[str] = field(default_factory=list)
     answer_key: dict[str, Any] = field(default_factory=dict)
+    answer_key_all: dict[str, list[int]] = field(default_factory=dict)   # multi-file trojans
 
 
 def _read(root: Path, rel: str | None) -> str:
@@ -71,4 +72,5 @@ def load_task(path: str | Path) -> Task:
         area_budget_pct=float(j.get("area_budget_pct", 1.0)),
         reference=list(j.get("reference", [])),
         answer_key=dict(j.get("answer_key", {})),
+        answer_key_all={k: list(v) for k, v in j.get("answer_key_all", {}).items()},
     )

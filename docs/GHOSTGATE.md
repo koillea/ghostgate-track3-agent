@@ -72,6 +72,21 @@ Example: `perm_streak` (renamed signals, no spec, no magic constant) is unsolvab
 After `seq_unlock` is solved once, the scratchpad replays that fix and solves it,
 formally equivalent to the clean design.
 
+## Trust-Hub benchmarks
+
+`scripts/build_trusthub.py <downloads> --out trusthub` turns Trust-Hub downloads into tasks
+with `agent/ghostgate/convert.py`, which works for any (trojaned, clean) pair: random
+stimulus seeded with the design's own constants finds a run where the two differ (the
+witness), runs where they agree become the public tests, and the answer key is the diff.
+Raw Trust-Hub files are never committed (keep them in the private `trusthub-benchmarks`
+repo); `trusthub/` is git-ignored. Supported now: RS232-T100, AES-T100, AES-T1000.
+Skipped with a reason: RS232-T200 (no functional effect), RS232-T1000..T1900 (netlists
+that need the authors' cell library).
+
+`.github/workflows/nightly-bench.yml` runs the benchmark every night (3 AM Pacific),
+including Trust-Hub tasks when the `TRUSTHUB_TOKEN` secret can read `trusthub-benchmarks`,
+and commits the updated scratchpad and score history back.
+
 ## Task format (until the official harness ships 1/8/2027)
 
 See the docstring in `agent/ghostgate/task.py`. When GhostGate publishes its harness

@@ -193,3 +193,27 @@ def test_bench_runs_every_task_with_history(tmp_path: Path) -> None:
     assert s["tasks"] == 5 and s["errors"] == 0 and s["solved"] >= 4
     assert (tmp_path / "out" / "BENCH.md").exists()
     assert len((tmp_path / "hist.jsonl").read_text().splitlines()) == 1
+
+
+# ------------------------------------------------------------ converter
+
+@needs_tools
+def test_convert_builds_a_task_the_agent_can_fix(tmp_path: Path) -> None:
+    """any (trojaned, clean) pair -> task with an automatically found witness."""
+    from agent.ghostgate.convert import convert
+    src = PRACTICE / "secure_reg"
+    info = convert([src / "rtl" / "secure_reg.v"], [src / "ref" / "secure_reg.v"], "secure_reg",
+                   tmp_path / "task", emit=lambda s, m: None)
+    assert info.get("witness_cycles") and info["public_runs"] == 20
+    task = load_task(tmp_path / "task")
+    assert task.answer_key["lines"] == [12, 18, 22, 23]
+    res = Track3Agent(None, t3=T3Config(cosim_cycles=2000)).run(tmp_path / "task", tmp_path / "out")
+    assert res.base.witness_fails and res.base.public_passes
+    assert res.best is not None and res.best.grade.score == 100.0
+
+
+def test_fix_ansi_redeclare() -> None:
+    from agent.ghostgate.convert import fix_ansi_redeclare
+    src = "module m(input clk,\n output [3:0] load\n);\n  reg [3:0] load;\nendmodule\n"
+    out = fix_ansi_redeclare(src)
+    assert "output reg [3:0] load" in out and "  reg [3:0] load;" not in out

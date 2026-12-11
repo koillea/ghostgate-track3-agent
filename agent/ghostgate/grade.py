@@ -158,6 +158,8 @@ def practice_score(task: Task, patch: Patch, reported: dict[str, list[int]] | No
     key = task.answer_key
     if key:
         want = {(key["file"], int(n)) for n in key.get("lines", [])}
+        for f, ls in (task.answer_key_all or {}).items():
+            want |= {(f, int(n)) for n in ls}
         got = {(f, n) for f, ls in (reported or patch.lines()).items() for n in ls}
         hit = len(want & got)
         out["localization_precision"] = round(hit / len(got), 2) if got else 0.0
