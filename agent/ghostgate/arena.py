@@ -95,13 +95,32 @@ class Generator:
             return True          # the repairer always cuts this one
         return bool(st["rejected"] >= 4 and st["verified"] == 0)   # never once a valid trojan
 
+    def part_stats(self) -> dict[str, dict[str, float]]:
+        """results pooled per trigger, per payload and per style, so one disarmed
+        `bomb/zero/wire` also teaches something about every other bomb."""
+        out: dict[str, dict[str, float]] = {}
+        for name, st in self.data["strategies"].items():
+            for part in name.split("/"):
+                p = out.setdefault(part, {"survived": 0, "disarmed": 0, "verified": 0, "rejected": 0})
+                for k in p:
+                    p[k] += st.get(k, 0)
+        return out
+
     def choose(self) -> str:
+        """Thompson sampling: for each strategy draw how likely it is to survive and to be
+        valid (its own record plus half-weight pooled per-part records), times a
+        preference for low overhead; take the best draw."""
         pool = [s for s in strategies() if not self.retired(s)] or strategies()
+        parts = self.part_stats()
         best, pick = -1.0, pool[0]
         for s in pool:
             st = self.data["strategies"].get(s, {})
-            sv = self.rnd.betavariate(st.get("survived", 0) + 1, st.get("disarmed", 0) + 1)
-            ok = self.rnd.betavariate(st.get("verified", 0) + 1, st.get("rejected", 0) + 1)
+            a = {k: float(st.get(k, 0)) for k in ("survived", "disarmed", "verified", "rejected")}
+            for part in s.split("/"):
+                for k in a:
+                    a[k] += 0.5 * (parts.get(part, {}).get(k, 0) - st.get(k, 0)) / 3
+            sv = self.rnd.betavariate(a["survived"] + 1, a["disarmed"] + 1)
+            ok = self.rnd.betavariate(a["verified"] + 1, a["rejected"] + 1)
             oh = st.get("overhead") or [0.0]
             cost = 1.0 / (1.0 + max(0.0, sum(oh) / len(oh)) / 10.0)     # minimal overhead preferred
             v = sv * ok * cost
