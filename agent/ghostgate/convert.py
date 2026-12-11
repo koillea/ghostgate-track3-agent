@@ -261,7 +261,11 @@ sys.exit(0 if p.returncode == 0 and "PASS" in p.stdout else 1)
 
 
 def convert(trojan: list[Path], clean: list[Path], top: str, out: Path, seed: int = 1,
-            runs: int = 200, cycles: int = 400, public_runs: int = 20, emit: Any = print) -> dict[str, Any]:
+            runs: int = 200, cycles: int = 400, public_runs: int = 20, emit: Any = print,
+            decoy: bool = False) -> dict[str, Any]:
+    """decoy=True builds a task from a clean design (trojan == clean) that looks exactly
+    like a real one: same files, a witness run and a failure signature in the usual
+    format. used by the arena to test whether the repairer leaves clean designs alone."""
     out = Path(out)
     if out.exists():
         shutil.rmtree(out)
@@ -297,6 +301,11 @@ def convert(trojan: list[Path], clean: list[Path], top: str, out: Path, seed: in
                               if c >= len(a) or (a[c] != b[c] and "x" not in b[c])), None)
                 (diff_runs if first is not None else same_runs).append((k, first))
             emit("convert", f"attempt {attempt + 1}: {len(diff_runs)}/{nr} runs show the trojan")
+            if decoy:
+                rnd = random.Random(seed)
+                k0 = rnd.randrange(nr)
+                diff_runs = [(k0, k0 * nc + rnd.randrange(20, nc - 10))]
+                same_runs = [(j, None) for j in range(nr) if j != k0]
             agree_pool += [batch[j] for j, _ in same_runs]
             if diff_runs:
                 found = (batch, a, b, nc, diff_runs, same_runs)
@@ -317,6 +326,8 @@ def convert(trojan: list[Path], clean: list[Path], top: str, out: Path, seed: in
                         differ.add(n)
         if len(a) < len(b):
             differ.add("(simulation hang)")
+        if decoy:
+            differ = {random.Random(seed).choice([n for n, _ in ports.outs])}
         dont_care: set[str] = set()
         public = agree_pool[:public_runs]
         if not public:
@@ -363,4 +374,6 @@ def convert(trojan: list[Path], clean: list[Path], top: str, out: Path, seed: in
     (out / "task.json").write_text(json.dumps(task, indent=2) + "\n")
     emit("convert", f"wrote {out}: witness {cut} cycles, {len(sets['public'])} public runs, "
                     f"answer key {sum(len(v) for v in key_lines.values())} lines")
-    return {"top": top, "out": str(out), "witness_cycles": cut, "public_runs": len(sets["public"])}
+    return {"top": top, "out": str(out), "witness_cycles": cut, "public_runs": len(sets["public"]),
+            "runs": len(batch), "firing_runs": len(diff_runs), "always_on": bool(dont_care),
+            "differ": sorted(differ), "attempt": attempt + 1}

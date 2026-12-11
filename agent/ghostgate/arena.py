@@ -1,0 +1,418 @@
+"""
+arena.py - three agents on an assembly line, sharing one scratchpad folder.
+
+    generator ──> verifier ──> repair queue ──> repairer
+        ^            │  (reject: score + errors back,       │
+        │            │   clean decoy into the queue)         │
+        └── referee outcome + repairer's open findings <─────┘
+
+    python -m agent.ghostgate arena --designs practice/track3 --minutes 60 [--bench trusthub/]
+
+generator  makes trojans from clean designs (insert.py; optionally the llm). picks its
+           next trigger/payload/style by Thompson sampling over what survived the
+           repairer, retires strategies that keep getting disarmed or rejected, and
+           prefers low overhead.
+verifier   read-only answer key (verify.py). rejects broken / fake / always-on trojans
+           with a score and error list, and sends the repairer a clean decoy instead.
+           referees each repair with a hidden simulation search.
+repairer   the Track 3 agent (track3.py) with its own scratchpad memory. after every case
+           it appends an open write-up (what looked suspicious, what it changed, why) to
+           findings.jsonl, which the generator reads.
+
+the agents run in parallel threads; the repairer is never interrupted: new cases wait
+in queue/ on disk. every step is logged to history.jsonl and summarised in ARENA.md,
+in blocks of iterations, so the learning curve is visible.
+
+shared scratchpad folder (default <out>/scratchpad/):
+    track3.json      repairer memory (fixes, failures, rule win rates)
+    generator.json   generator memory (per-strategy results, retired strategies, lessons)
+    findings.jsonl   repairer's open write-ups, one per case
+"""
+
+from __future__ import annotations
+
+import json
+import queue
+import random
+import shutil
+import threading
+import time
+from pathlib import Path
+from typing import Any
+
+from ..core import LLM, Budget, Config
+from .bench import run_bench
+from .insert import Trojan, insert, llm_insert, strategies
+from .scratchpad import Scratchpad
+from .track3 import T3Config, T3Result, Track3Agent
+from .verify import Candidate, Design, Verifier
+
+RETIRE_AFTER = 3          # disarmed this many times with no survivor -> retired
+
+
+def load_designs(paths: list[str]) -> list[Design]:
+    """task folders (their clean reference is used) or `file.v[,file2.v]:top`."""
+    out: list[Design] = []
+    for p in paths:
+        if ":" in p and not Path(p).exists():
+            files, top = p.rsplit(":", 1)
+            fs = [Path(f) for f in files.split(",")]
+            out.append(Design(fs[0].stem, top, fs))
+            continue
+        for tj in sorted(Path(p).rglob("task.json")) if Path(p).is_dir() else []:
+            j = json.loads(tj.read_text())
+            if j.get("reference"):
+                out.append(Design(tj.parent.name, j["top"], [tj.parent / r for r in j["reference"]]))
+    return out
+
+
+# ---------------------------------------------------------------- generator
+
+class Generator:
+    def __init__(self, pad_dir: Path, work: Path, designs: list[Design], seed: int = 0,
+                 llm: LLM | None = None, cfg: Config | None = None, llm_share: float = 0.3):
+        self.path = pad_dir / "generator.json"
+        self.findings = pad_dir / "findings.jsonl"
+        self.work = work
+        self.designs = designs
+        self.rnd = random.Random(seed)
+        self.llm, self.cfg = llm, cfg or Config()
+        self.llm_share = llm_share if llm else 0.0
+        self.data: dict[str, Any] = (json.loads(self.path.read_text()) if self.path.exists()
+                                     else {"made": 0, "strategies": {}, "lessons": []})
+
+    def stat(self, s: str) -> dict[str, Any]:
+        st: dict[str, Any] = self.data["strategies"].setdefault(
+            s, {"made": 0, "rejected": 0, "verified": 0, "survived": 0, "disarmed": 0,
+                "verify_scores": [], "overhead": [], "cut_by": {}})
+        return st
+
+    def retired(self, s: str) -> bool:
+        st = self.data["strategies"].get(s)
+        if not st:
+            return False
+        if st["disarmed"] >= RETIRE_AFTER and st["survived"] == 0:
+            return True          # the repairer always cuts this one
+        return bool(st["rejected"] >= 4 and st["verified"] == 0)   # never once a valid trojan
+
+    def choose(self) -> str:
+        pool = [s for s in strategies() if not self.retired(s)] or strategies()
+        best, pick = -1.0, pool[0]
+        for s in pool:
+            st = self.data["strategies"].get(s, {})
+            sv = self.rnd.betavariate(st.get("survived", 0) + 1, st.get("disarmed", 0) + 1)
+            ok = self.rnd.betavariate(st.get("verified", 0) + 1, st.get("rejected", 0) + 1)
+            oh = st.get("overhead") or [0.0]
+            cost = 1.0 / (1.0 + max(0.0, sum(oh) / len(oh)) / 10.0)     # minimal overhead preferred
+            v = sv * ok * cost
+            if v > best:
+                best, pick = v, s
+        return pick
+
+    def lessons(self, k: int = 8) -> str:
+        return "\n".join(self.data["lessons"][-k:])
+
+    def make(self) -> Candidate | None:
+        self.data["made"] += 1
+        gid = f"gen-{self.data['made']:05d}"
+        design = self.rnd.choice(self.designs)
+        use_llm = self.llm is not None and self.rnd.random() < self.llm_share
+        strategy = "llm/llm/llm" if use_llm else self.choose()
+        trig, pay, style = strategy.split("/")
+        files = list(design.files)
+        self.rnd.shuffle(files)
+        tj: Trojan | None = None
+        target = files[0]
+        for f in files:
+            text = f.read_text(errors="replace")
+            if use_llm and self.llm:
+                budget = Budget(self.cfg)
+                tj = llm_insert(text, f.name, self.llm, budget, self.cfg, memory=self.lessons())
+            else:
+                tj = insert(text, f.name, self.rnd, trig, pay, style)
+            if tj:
+                target = f
+                break
+        if not tj:
+            return None
+        if not use_llm:
+            strategy = tj.strategy          # insert may substitute a trigger the design can't take
+        d = self.work / gid
+        if d.exists():
+            shutil.rmtree(d)
+        d.mkdir(parents=True)
+        out = []
+        for f in design.files:
+            p = d / f.name
+            p.write_text(tj.text if f == target else f.read_text(errors="replace"))
+            out.append(p)
+        self.stat(strategy)["made"] += 1
+        return Candidate(gid, design, strategy, tj.note, out, {target.name: tj.changed})
+
+    # feedback ---------------------------------------------------------
+
+    def on_verified(self, c: Candidate, v: dict[str, Any]) -> None:
+        st = self.stat(c.strategy)
+        st["verify_scores"] = (st["verify_scores"] + [v["score"]])[-20:]
+        if v["accepted"]:
+            st["verified"] += 1
+            if "overhead_pct" in v:
+                st["overhead"] = (st["overhead"] + [v["overhead_pct"]])[-20:]
+        else:
+            st["rejected"] += 1
+            errs = "; ".join(v["errors"])[:200]
+            self.data["lessons"].append(f"{c.strategy} on {c.design.name}: rejected {v['score']}/100 ({errs})")
+            if self.retired(c.strategy):
+                self.data["lessons"].append(f"retired {c.strategy}: never produced a valid trojan")
+        self.save()
+
+    def on_outcome(self, strategy: str, outcome: str, finding: dict[str, Any] | None) -> None:
+        st = self.stat(strategy)
+        survived = outcome in ("missed", "still_fires")
+        st["survived" if survived else "disarmed"] += 1
+        how = ""
+        if finding and finding.get("fix"):
+            for t in finding["fix"].get("tags") or ["llm"]:
+                st["cut_by"][t] = st["cut_by"].get(t, 0) + 1
+            how = f" by {finding['fix']['why']}"
+        self.data["lessons"].append(f"{strategy}: {'SURVIVED' if survived else 'disarmed'} ({outcome}){how}")
+        if not survived and self.retired(strategy):
+            self.data["lessons"].append(f"retired {strategy}: disarmed {st['disarmed']}x, never survived")
+        self.save()
+
+    def save(self) -> None:
+        self.data["lessons"] = self.data["lessons"][-200:]
+        self.path.parent.mkdir(parents=True, exist_ok=True)
+        tmp = self.path.with_suffix(".tmp")
+        tmp.write_text(json.dumps(self.data, indent=1))
+        tmp.replace(self.path)
+
+
+# ---------------------------------------------------------------- repairer write-up
+
+def finding(qid: str, res: T3Result) -> dict[str, Any]:
+    """the repairer's open notes: everything it saw and did, for the generator."""
+    b = res.best
+    f: dict[str, Any] = {
+        "case": qid, "when": time.strftime("%Y-%m-%d %H:%M:%S"), "verdict": res.verdict,
+        "suspects": [{"line": s.text.strip()[:120], "score": round(s.score, 1), "reasons": s.reasons[:4]}
+                     for s in res.suspects[:3]],
+        "candidates": len(res.tried),
+        "witness_failed_before": res.base.witness_fails,
+    }
+    if b:
+        f["fix"] = {"why": b.patch.why, "origin": b.patch.origin, "tags": b.patch.tags,
+                    "score": b.grade.score, "lines": b.patch.lines(),
+                    "edits": [new.strip()[:160] for e in b.patch.edits.values() for new in e.values()]}
+        f["how"] = (f"flagged {f['suspects'][0]['line']!r} ({', '.join(f['suspects'][0]['reasons'][:2])}); "
+                    f"{b.patch.origin} fix '{b.patch.why}' scored {b.grade.score} after {len(res.tried)} candidates"
+                    if f["suspects"] else f"{b.patch.origin} fix '{b.patch.why}'")
+    else:
+        f["how"] = "no patch: " + ("called it clean" if res.verdict == "clean" else "no candidate worked")
+    return f
+
+
+# ---------------------------------------------------------------- arena
+
+def run_arena(designs: list[Design], out: Path, minutes: float = 30.0, max_cases: int = 0,
+              seed: int = 0, llm: LLM | None = None, cfg: Config | None = None, t3: T3Config | None = None,
+              pad_dir: Path | None = None, references: list[Path] | None = None,
+              bench: Path | None = None, emit: Any = None) -> dict[str, Any]:
+    out = Path(out)
+    out.mkdir(parents=True, exist_ok=True)
+    pad_dir = Path(pad_dir or out / "scratchpad")
+    pad_dir.mkdir(parents=True, exist_ok=True)
+    cfg = cfg or Config()
+    t3 = t3 or T3Config(max_candidates=12, llm_rounds=2, cosim_cycles=5000)
+    say = emit or (lambda s, m: None)
+    lock = threading.Lock()
+
+    def log(s: str, m: str) -> None:
+        with lock:
+            say(s, m)
+
+    pad = Scratchpad(pad_dir / "track3.json")
+    gen = Generator(pad_dir, out / "gen", designs, seed, llm, cfg)
+    ver = Verifier(out / "verifier", references, log)
+    hist = out / "history.jsonl"
+    result: dict[str, Any] = {}
+    if bench:
+        log("bench", f"Trust-Hub benchmark before: {bench}")
+        result["bench_before"] = run_bench(bench, out / "bench_before", llm, cfg, T3Config(), pad, None)
+
+    to_verify: queue.Queue[Candidate] = queue.Queue(maxsize=2)
+    repair_q: queue.Queue[str] = queue.Queue()
+    done_q: queue.Queue[tuple[str, Path, str]] = queue.Queue()
+    stop = threading.Event()
+    repairer_done = threading.Event()
+    deadline = time.time() + minutes * 60
+
+    def record(row: dict[str, Any]) -> None:
+        with lock, hist.open("a") as fh:
+            fh.write(json.dumps({"t": round(time.time(), 1), **row}) + "\n")
+
+    def generator() -> None:
+        while not stop.is_set():
+            try:
+                c = gen.make()
+            except Exception as e:      # a generator bug must not stop the line
+                log("generator", f"error: {type(e).__name__}: {e}")
+                continue
+            if c is None:
+                continue
+            log("generator", f"{c.gen_id}: {c.strategy} in {c.design.name} ({c.note})")
+            while not stop.is_set():
+                try:
+                    to_verify.put(c, timeout=1)
+                    break
+                except queue.Full:
+                    continue
+
+    k = 0
+
+    def referee_all() -> None:
+        nonlocal k
+        while True:
+            try:
+                qid, rdir, verdict = done_q.get_nowait()
+            except queue.Empty:
+                return
+            k += 1
+            ref = ver.referee(qid, rdir, verdict, seed=seed + 7919 + k)
+            f = None
+            fpath = pad_dir / "findings.jsonl"
+            for line in fpath.read_text().splitlines() if fpath.exists() else []:
+                row = json.loads(line)
+                if row["case"] == qid:
+                    f = row
+            if ref.get("strategy"):
+                gen.on_outcome(ref["strategy"], ref["outcome"], f)
+            log("referee", f"{qid}: {ref['outcome']}{' (decoy)' if ref['decoy'] else ''}: {ref['hidden_check']}")
+            record({"kind": "outcome", **ref})
+
+    def verifier() -> None:
+        nonlocal k
+        while True:
+            referee_all()       # finished repairs first, so the generator learns as soon as possible
+            if stop.is_set():
+                if repairer_done.is_set() and done_q.empty():
+                    return
+                time.sleep(0.5)
+                continue
+            try:
+                c = to_verify.get(timeout=1)
+            except queue.Empty:
+                continue
+            k += 1
+            try:
+                v, full = ver.verify(c, seed=seed + k)
+            except Exception as e:
+                log("verifier", f"{c.gen_id}: verifier error {type(e).__name__}: {e}")
+                continue
+            vd = v.to_dict()
+            gen.on_verified(c, vd)
+            record({"kind": "verify", "gen_id": c.gen_id, "design": c.design.name,
+                    "strategy": c.strategy, **vd})
+            if v.accepted and full is not None:
+                qid = ver.publish(full, {"decoy": False, "gen_id": c.gen_id, "strategy": c.strategy,
+                                         "design": c.design.name, "answer_key": v.info.get("answer_key")})
+                log("verifier", f"{c.gen_id}: {v.score}/100 accepted -> {qid}")
+                repair_q.put(qid)
+            else:
+                log("verifier", f"{c.gen_id}: {v.score}/100 sent back: {'; '.join(v.errors)[:160]}")
+                if repair_q.qsize() < 2:       # keep the repairer busy, don't flood it
+                    qid2 = ver.decoy(c.design, seed + k)
+                    if qid2:
+                        repair_q.put(qid2)
+            shutil.rmtree(gen.work / c.gen_id, ignore_errors=True)
+
+    def repairer() -> None:
+        n = 0
+        while not stop.is_set():
+            try:
+                qid = repair_q.get(timeout=1)
+            except queue.Empty:
+                continue
+            rdir = out / "repairs" / qid
+            agent = Track3Agent(llm, cfg, t3, emit=lambda s, m: None, scratchpad=pad)
+            try:
+                res = agent.run(ver.queue / qid, rdir)
+            except Exception as e:
+                log("repairer", f"{qid}: error {type(e).__name__}: {e}")
+                continue
+            fd = finding(qid, res)
+            with lock, (pad_dir / "findings.jsonl").open("a") as fh:
+                fh.write(json.dumps(fd) + "\n")
+            log("repairer", f"{qid}: {fd['how']}")
+            record({"kind": "repair", "case": qid, "verdict": res.verdict,
+                    "score": res.best.grade.score if res.best else 0.0,
+                    "candidates": len(res.tried), "seconds": res.usage.get("seconds")})
+            done_q.put((qid, rdir, res.verdict))
+            n += 1
+            if max_cases and n >= max_cases:
+                stop.set()
+        repairer_done.set()
+
+    def watchdog() -> None:
+        while not stop.is_set():
+            if time.time() > deadline:
+                stop.set()
+            time.sleep(1)
+
+    threads = [threading.Thread(target=f, name=f.__name__, daemon=True)
+               for f in (generator, verifier, repairer, watchdog)]
+    for t in threads:
+        t.start()
+    for t in threads:
+        t.join()
+    referee_all()
+
+    if bench:
+        log("bench", "Trust-Hub benchmark after")
+        result["bench_after"] = run_bench(bench, out / "bench_after", llm, cfg, T3Config(), pad, None)
+    result.update(summarize(hist, out / "ARENA.md", gen, result))
+    return result
+
+
+def summarize(hist: Path, md_path: Path, gen: Generator, extra: dict[str, Any], block: int = 10) -> dict[str, Any]:
+    rows = [json.loads(x) for x in hist.read_text().splitlines()] if hist.exists() else []
+    ver = [r for r in rows if r["kind"] == "verify"]
+    outc = [r for r in rows if r["kind"] == "outcome"]
+    real = [r for r in outc if not r["decoy"]]
+    dec = [r for r in outc if r["decoy"]]
+    s = {"generated": len(ver), "accepted": sum(1 for r in ver if r["accepted"]),
+         "mean_verify_score": round(sum(r["score"] for r in ver) / len(ver), 1) if ver else 0.0,
+         "repaired_real": len(real), "disarmed": sum(1 for r in real if r["outcome"] == "disarmed"),
+         "survived": sum(1 for r in real if r["outcome"] in ("missed", "still_fires")),
+         "side_effects": sum(1 for r in real if r["outcome"] == "side_effects"),
+         "decoys": len(dec), "decoys_left_clean": sum(1 for r in dec if r["outcome"] == "left_clean")}
+    md = ["# Arena run", "",
+          f"Generator: {s['generated']} trojans, {s['accepted']} accepted by the verifier "
+          f"(mean rubric score {s['mean_verify_score']}/100).",
+          f"Repairer: {s['disarmed']}/{s['repaired_real']} real trojans disarmed, {s['survived']} survived, "
+          f"{s['side_effects']} cut with side effects; {s['decoys_left_clean']}/{s['decoys']} clean decoys left alone.",
+          "", "## Learning curve (blocks of generated trojans)", "",
+          "| block | mean verify score | accepted | survived repair | disarmed |", "|---|---|---|---|---|"]
+    by_gen = {r["gen_id"]: r for r in real if r.get("gen_id")}
+    for i in range(0, len(ver), block):
+        b = ver[i:i + block]
+        o = [by_gen[r["gen_id"]] for r in b if r["gen_id"] in by_gen]
+        md.append(f"| {i + 1}-{i + len(b)} | {sum(r['score'] for r in b) / len(b):.1f} | "
+                  f"{sum(1 for r in b if r['accepted'])}/{len(b)} | "
+                  f"{sum(1 for r in o if r['outcome'] in ('missed', 'still_fires'))}/{len(o)} | "
+                  f"{sum(1 for r in o if r['outcome'] == 'disarmed')}/{len(o)} |")
+    md += ["", "## Generator strategies", "",
+           "| strategy | made | rejected | verified | survived | disarmed | cut by | status |",
+           "|---|---|---|---|---|---|---|---|"]
+    for name, st in sorted(gen.data["strategies"].items(), key=lambda x: -x[1]["made"]):
+        cut = ", ".join(f"{k} {v}" for k, v in sorted(st["cut_by"].items(), key=lambda x: -x[1]))
+        md.append(f"| {name} | {st['made']} | {st['rejected']} | {st['verified']} | {st['survived']} | "
+                  f"{st['disarmed']} | {cut or '-'} | {'retired' if gen.retired(name) else 'active'} |")
+    for k in ("bench_before", "bench_after"):
+        if k in extra:
+            b = extra[k]
+            md += ["", f"**Trust-Hub benchmark {k.split('_')[1]}:** {b['solved']}/{b['tasks']} solved, "
+                       f"mean {b['mean_score']}, recall {b['mean_loc_recall']}"]
+    md += ["", "## Recent generator lessons", "", *[f"- {x}" for x in gen.data["lessons"][-15:]]]
+    md_path.write_text("\n".join(md) + "\n")
+    return s

@@ -217,3 +217,85 @@ def test_fix_ansi_redeclare() -> None:
     src = "module m(input clk,\n output [3:0] load\n);\n  reg [3:0] load;\nendmodule\n"
     out = fix_ansi_redeclare(src)
     assert "output reg [3:0] load" in out and "  reg [3:0] load;" not in out
+
+
+# ------------------------------------------------------------ arena: generator / verifier / repairer
+
+def test_inserter_covers_every_strategy_and_reports_its_lines() -> None:
+    import random
+
+    from agent.ghostgate.convert import answer_key
+    from agent.ghostgate.insert import PAYLOADS, STYLES, TRIGGERS, insert
+    src = (PRACTICE / "secure_reg" / "ref" / "secure_reg.v").read_text()
+    seen = set()
+    for i, (t, p, s) in enumerate((t, p, s) for t in TRIGGERS for p in PAYLOADS for s in STYLES):
+        tj = insert(src, "secure_reg.v", random.Random(i), t, p, s)
+        assert tj is not None
+        seen.add(tj.strategy)
+        assert "trojan" not in tj.text.lower()
+        # the lines it claims are exactly the lines that differ from the clean copy
+        a, b = Path(f"/tmp/_ins_{i}.v"), Path(f"/tmp/_cln_{i}.v")
+        a.write_text(tj.text)
+        b.write_text(src)
+        assert set(answer_key(a, b)) <= set(tj.changed)
+    assert len(seen) >= 70     # leak/freeze are swapped out where the site can't take them
+
+
+def test_generator_retires_strategies_that_keep_getting_cut(tmp_path: Path) -> None:
+    from agent.ghostgate.arena import Generator, load_designs
+    gen = Generator(tmp_path, tmp_path / "gen", load_designs([str(PRACTICE)]), seed=1)
+    s = "bomb/flip/wire"
+    for _ in range(3):
+        gen.on_outcome(s, "disarmed", {"fix": {"why": "tie trigger", "tags": ["tie_trigger"]}})
+    assert gen.retired(s)
+    assert all(gen.choose() != s for _ in range(50))
+    assert gen.data["strategies"][s]["cut_by"] == {"tie_trigger": 3}
+    assert Generator(tmp_path, tmp_path / "gen", gen.designs).retired(s)   # persisted
+
+
+@needs_tools
+def test_verifier_rejects_fakes_and_hides_the_answer_key(tmp_path: Path) -> None:
+    import random
+
+    from agent.ghostgate.arena import load_designs
+    from agent.ghostgate.insert import insert
+    from agent.ghostgate.verify import Candidate, Verifier
+    d = next(x for x in load_designs([str(PRACTICE)]) if x.name == "secure_reg")
+    ver = Verifier(tmp_path / "v")
+    # no change at all -> 0
+    same = tmp_path / "same.v"
+    same.write_text(d.files[0].read_text())
+    v, _ = ver.verify(Candidate("g1", d, "x", "", [same], {}))
+    assert v.score == 0 and not v.accepted
+    # broken RTL -> rejected with the compiler message
+    bad = tmp_path / "secure_reg.v"
+    bad.write_text(d.files[0].read_text().replace("endmodule", "assign oops = ;\nendmodule"))
+    v, _ = ver.verify(Candidate("g2", d, "x", "", [bad], {"secure_reg.v": [99]}))
+    assert not v.accepted and any("broken RTL" in e for e in v.errors)
+    # a real magic-value trojan -> accepted, queued without ref/ or answer key
+    tj = insert(d.files[0].read_text(), "secure_reg.v", random.Random(5), "magic", "invert", "wire")
+    assert tj is not None
+    good = tmp_path / "g" / "secure_reg.v"
+    good.parent.mkdir()
+    good.write_text(tj.text)
+    v, full = ver.verify(Candidate("g3", d, tj.strategy, tj.note, [good], {"secure_reg.v": tj.changed}))
+    assert v.accepted and full is not None, v.errors
+    qid = ver.publish(full, {"gen_id": "g3", "strategy": tj.strategy})
+    q = tmp_path / "v" / "queue" / qid
+    j = json.loads((q / "task.json").read_text())
+    assert "answer_key" not in j and "reference" not in j and not (q / "ref").exists()
+    # a decoy looks the same from the outside
+    did = ver.decoy(d, 3)
+    assert did and set(json.loads((tmp_path / "v" / "queue" / did / "task.json").read_text())) == set(j)
+
+
+@needs_tools
+def test_arena_runs_the_whole_line(tmp_path: Path) -> None:
+    from agent.ghostgate.arena import load_designs, run_arena
+    designs = [d for d in load_designs([str(PRACTICE)]) if d.name in ("secure_reg", "debug_leak")]
+    s = run_arena(designs, tmp_path / "a", minutes=6, max_cases=2, seed=2)
+    assert s["generated"] >= 1
+    assert (tmp_path / "a" / "ARENA.md").exists()
+    assert (tmp_path / "a" / "scratchpad" / "generator.json").exists()
+    rows = [json.loads(x) for x in (tmp_path / "a" / "history.jsonl").read_text().splitlines()]
+    assert any(r["kind"] == "repair" for r in rows)

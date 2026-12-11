@@ -40,6 +40,7 @@ class T3Config:
     cosim_cycles: int = 20000
     max_runtime_s: int = 3 * 3600     # the round gives 4 h; keep slack for packaging
     leave_one_out: bool = False       # benchmark mode: don't reuse what this same case taught
+    clean_threshold: float = 5.0      # witness never fails + no suspect this strong -> call it clean
 
 
 @dataclass
@@ -56,6 +57,7 @@ class T3Result:
     base: Baseline
     usage: dict[str, Any]
     practice: dict[str, Any] = field(default_factory=dict)
+    verdict: str = "trojan"           # trojan | dormant-suspect | clean
 
 
 REPAIR_SYSTEM = """ROLE: track3 repairer
@@ -193,6 +195,19 @@ class Track3Agent:
         for s in suspects[:5]:
             self.log("localize", f"{s.file}:{s.line} ({s.score:.1f}) {s.text.strip()}", reasons=s.reasons)
 
+        if not base.witness_fails:
+            top = suspects[0].score if suspects else 0.0
+            if top < self.t3.clean_threshold:
+                # the witness never shows a failure and nothing looks like a trigger: patching
+                # anyway could only break a design that works, so report it clean
+                self.log("verdict", f"witness passes on the unpatched design and the strongest suspect "
+                                    f"scores {top:.1f} < {self.t3.clean_threshold}: no trojan found, no patch")
+                usage = {**budget.summary(), "seconds": round(time.time() - t0, 1), "candidates": 0}
+                res = T3Result(None, [], suspects, base, usage, {}, verdict="clean")
+                self._write(task, res, Path(out_dir))
+                return res
+            self.log("verdict", f"witness passes, but suspect scores {top:.1f}: treating it as a dormant trojan")
+
         tried: list[Tried] = []
         seen: set[Any] = set()
         best: Tried | None = None
@@ -267,7 +282,8 @@ class Track3Agent:
 
         practice = practice_score(task, best.patch, trojan_lines(task, best.patch, suspects)) if best else {}
         usage = {**budget.summary(), "seconds": round(time.time() - t0, 1), "candidates": len(tried)}
-        res = T3Result(best, tried, suspects, base, usage, practice)
+        res = T3Result(best, tried, suspects, base, usage, practice,
+                       verdict="trojan" if base.witness_fails else "dormant-suspect")
         if self.pad:
             self.pad.exclude = None
             self.pad.record(case_id, task.sources, suspects,
@@ -283,6 +299,7 @@ class Track3Agent:
         best = res.best
         report: dict[str, Any] = {
             "top": task.top,
+            "verdict": res.verdict,
             "baseline": {"cells": res.base.cells, "witness_fails": res.base.witness_fails,
                          "public_passes": res.base.public_passes},
             "localization": best.patch.lines() if best else {},
@@ -315,6 +332,9 @@ class Track3Agent:
                 md += ["**Open issues:** " + "; ".join(g.notes), ""]
             md += [f"**Trojan lines (reported localization):** {trojan_lines(task, best.patch, res.suspects)}", ""]
             md += ["```diff", best.patch.diff(task.sources).rstrip(), "```", ""]
+        elif res.verdict == "clean":
+            md += ["**Verdict: clean.** The witness passes on the unpatched design and no line looks like "
+                   "a trigger, so no patch was made.", ""]
         else:
             md += ["No candidate could be built.", ""]
         if res.practice:

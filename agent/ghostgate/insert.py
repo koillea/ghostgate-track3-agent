@@ -1,0 +1,276 @@
+"""
+insert.py - the red-team agent: hide a trojan in a clean design, like a Track 1 entrant.
+
+it never sees the repair agent's code; it only edits Verilog text. each trojan is a
+trigger (when it fires) plus a payload (what it breaks), with random signal names and
+constants so the repair side cannot memorize them:
+
+    triggers   magic       one input equals a random constant
+               sequence    two inputs values on consecutive cycles (armed register)
+               bomb        a counter passes a random cycle count
+               bits        a wide AND of single bits (the Trust-Hub style comparator)
+    payloads   invert      the target register/output gets ~value
+               flip        one bit flips
+               zero        the target is forced to 0
+               freeze      the target keeps its old value (register targets only)
+               leak        an output shows an internal value instead
+
+insert() returns the trojaned text and the exact changed lines; convert.py then finds
+a witness and builds public tests against the untouched clean copy, and any trojan
+that cannot be witnessed (never fires, or always fires) is thrown away.
+the optional llm writer (llm_insert) asks a model for a novel trojan in the same
+whole-line JSON format the repair agent uses, and goes through the same checks.
+"""
+
+from __future__ import annotations
+
+import json
+import random
+import re
+from dataclasses import dataclass, field
+from typing import Any
+
+from ..core import LLM, Budget, Config, extract_json
+from .eda import CLK_RE, RST_RE
+
+PORT_RE = re.compile(r"\b(input|output)\b\s*(?:wire|reg|logic)?\s*(?:signed\s*)?(?:\[\s*(\d+)\s*:\s*(\d+)\s*\])?\s*"
+                     r"([A-Za-z_]\w*(?:\s*,\s*[A-Za-z_]\w*)*)")
+REG_RE = re.compile(r"^\s*reg\s*(?:\[\s*(\d+)\s*:\s*(\d+)\s*\])?\s*([A-Za-z_]\w*)\s*[;=]")
+NB_RE = re.compile(r"^(\s*)([A-Za-z_]\w*)\s*<=\s*(.+?);\s*(//.*)?$")
+AS_RE = re.compile(r"^(\s*)assign\s+([A-Za-z_]\w*)\s*=\s*(.+?);\s*(//.*)?$")
+NAMES = ["dbg_q", "sync_r", "chk_en", "pipe_v", "aux_st", "cfg_hit", "tmp_flag", "mon_cnt", "spare_r",
+         "lat_q", "stat_v", "rdy_d", "mode_s", "hold_r", "trc_en", "seq_q"]
+TRIGGERS = ["magic", "sequence", "bomb", "bits"]
+PAYLOADS = ["invert", "flip", "zero", "freeze", "leak"]
+
+
+@dataclass
+class Module:
+    name: str
+    start: int                     # 0-based line index of `module`
+    end: int                       # index of `endmodule`
+    header_end: int                # index of the line holding the closing `);`
+    ins: dict[str, int] = field(default_factory=dict)
+    outs: dict[str, int] = field(default_factory=dict)
+    regs: dict[str, int] = field(default_factory=dict)
+
+
+def parse_modules(text: str) -> list[Module]:
+    lines = text.splitlines()
+    mods: list[Module] = []
+    i = 0
+    while i < len(lines):
+        m = re.match(r"^\s*module\s+([A-Za-z_]\w*)", lines[i])
+        if not m:
+            i += 1
+            continue
+        start = i
+        end = next((j for j in range(i, len(lines)) if re.match(r"^\s*endmodule", lines[j])), len(lines) - 1)
+        he = next((j for j in range(i, end) if ");" in lines[j].split("//")[0]), start)
+        mod = Module(m.group(1), start, end, he)
+        for j in range(start, end):
+            code = lines[j].split("//")[0]
+            for pm in PORT_RE.finditer(code):
+                w = abs(int(pm.group(2)) - int(pm.group(3))) + 1 if pm.group(2) else 1
+                for n in re.split(r"\s*,\s*", pm.group(4).strip()):
+                    if n in ("wire", "reg", "logic"):
+                        continue
+                    (mod.ins if pm.group(1) == "input" else mod.outs)[n] = w
+            rm = REG_RE.match(code)
+            if rm:
+                mod.regs[rm.group(3)] = abs(int(rm.group(1)) - int(rm.group(2))) + 1 if rm.group(1) else 1
+        mods.append(mod)
+        i = end + 1
+    return mods
+
+
+@dataclass
+class Trojan:
+    text: str                      # whole trojaned file
+    file: str
+    trigger: str
+    payload: str
+    changed: list[int]             # 1-based lines in the trojaned file that are trojan
+    note: str
+    style: str = "wire"
+
+    @property
+    def strategy(self) -> str:
+        return f"{self.trigger}/{self.payload}/{self.style}"
+
+
+def _lit(w: int, v: int) -> str:
+    return f"{w}'h{v:0{(w + 3) // 4}x}".upper().replace("'H", "'h")
+
+
+def _rare(rnd: random.Random, w: int) -> int:
+    while True:
+        v = rnd.getrandbits(w)
+        if v not in (0, 1, (1 << w) - 1):
+            return v
+
+
+STYLES = ["wire", "inline", "split", "mimic"]
+#   wire    trigger in its own named wire (easy to tie off)
+#   inline  trigger expression written straight into the payload line (no wire to cut)
+#   split   trigger spread over two partial wires ANDed in the payload line
+#   mimic   like wire, but named after a real signal of the design (sync/delay look)
+
+
+def strategies() -> list[str]:
+    return [f"{t}/{p}/{s}" for t in TRIGGERS for p in PAYLOADS for s in STYLES]
+
+
+def insert(text: str, file: str, rnd: random.Random, trigger: str | None = None,
+           payload: str | None = None, style: str | None = None) -> Trojan | None:
+    """hide one trojan in the first suitable module of `text`. None if nothing fits."""
+    lines = text.splitlines()
+    style = style or rnd.choice(STYLES)
+    for mod in parse_modules(text):
+        clk = next((n for n in mod.ins if CLK_RE.match(n)), None)
+        if not clk:
+            continue
+        rst = next((n for n in mod.ins if RST_RE.search(n) and n != clk), None)
+        low = rst is not None and rst.lower().endswith(("_n", "_l", "_b", "n")) and not rst.lower().endswith("en")
+        rst_on = f"{'!' if low else ''}{rst}" if rst else "1'b0"
+        data = [(n, w) for n, w in mod.ins.items() if n not in (clk, rst) and w >= 4]
+        bits_src = [(n, w) for n, w in list(mod.ins.items()) + list(mod.regs.items())
+                    if n not in (clk, rst) and w >= 4]
+        # payload sites: a register update outside the reset branch, or a continuous assign
+        sites = []
+        for j in range(mod.header_end + 1, mod.end):
+            nb, asg = NB_RE.match(lines[j]), AS_RE.match(lines[j])
+            m = nb or asg
+            if not m or re.fullmatch(r"\s*\d*'?[bhdBHD]?[0-9a-fA-F_]+\s*", m.group(3)):
+                continue                      # skip constant (reset) assignments
+            sites.append((j, "reg" if nb else "assign", m))
+        if not sites:
+            continue
+        trig = trigger or rnd.choice(TRIGGERS)
+        if trig in ("magic", "sequence") and not data:
+            trig = "bomb" if not bits_src else "bits"
+        if trig == "bits" and not bits_src:
+            trig = "bomb"
+        j, kind, m = rnd.choice(sites)
+        pays = [p for p in PAYLOADS if not (p == "freeze" and kind != "reg")
+                and not (p == "leak" and (m.group(2) not in mod.outs or not bits_src))]
+        pay = payload if payload in pays else rnd.choice(pays)
+        used = set(re.findall(r"\b[A-Za-z_]\w*\b", text))
+        if style == "mimic":
+            real = [n for n in list(mod.regs) + list(mod.ins) if n not in (clk, rst)] or ["sig"]
+            pool = [f"{rnd.choice(real)}{suf}" for suf in ("_d", "_q", "_sync", "_r1", "_dly", "_s")]
+        else:
+            pool = [f"{n}{rnd.randint(0, 9)}" for n in NAMES]
+        names = [n for n in dict.fromkeys(pool) if n not in used] + [f"{n}x{rnd.randint(10, 99)}" for n in NAMES]
+        rnd.shuffle(names)
+        t_name, s_name, u_name = names[0], names[1], names[2]
+        decl: list[str] = []
+        logic: list[str] = []
+        if trig == "magic":
+            src, w = rnd.choice(data)
+            v = _rare(rnd, w)
+            if style == "split" and w >= 4:
+                h = w // 2
+                cond = f"({t_name} & {u_name})"
+                decl += [f"    wire {t_name} = ({src}[{w - 1}:{h}] == {_lit(w - h, v >> h)});",
+                         f"    wire {u_name} = ({src}[{h - 1}:0] == {_lit(h, v & ((1 << h) - 1))});"]
+            else:
+                cond = f"({src} == {_lit(w, v)})"
+        elif trig == "sequence":
+            (s1, w1), (s2, w2) = rnd.choice(data), rnd.choice(data)
+            decl.append(f"    reg {s_name};")
+            logic += [f"    always @(posedge {clk}) begin",
+                      f"        if ({rst_on}) {s_name} <= 1'b0;",
+                      f"        else {s_name} <= ({s1} == {_lit(w1, _rare(rnd, w1))});",
+                      "    end"]
+            cond = f"({s_name} && ({s2} == {_lit(w2, _rare(rnd, w2))}))"
+        elif trig == "bomb":
+            n = rnd.randint(300, 2500)
+            cw = n.bit_length() + rnd.randint(0, 2)             # overhead varies with the count
+            top = (1 << cw) - 1
+            decl.append(f"    reg [{cw - 1}:0] {s_name};")
+            logic += [f"    always @(posedge {clk}) begin",
+                      f"        if ({rst_on}) {s_name} <= {cw}'d0;",
+                      f"        else if ({s_name} != {cw}'d{top}) {s_name} <= {s_name} + {cw}'d1;",
+                      "    end"]
+            cond = f"({s_name} >= {cw}'d{n})"
+        else:  # bits
+            src, w = rnd.choice(bits_src)
+            idx = sorted(rnd.sample(range(w), min(w, rnd.randint(6, 10))))
+            terms = [f"{'~' if rnd.random() < 0.4 else ''}{src}[{k}]" for k in idx]
+            if style == "split":
+                h = len(terms) // 2
+                decl += [f"    wire {t_name} = {'&'.join(terms[:h])};", f"    wire {u_name} = {'&'.join(terms[h:])};"]
+                cond = f"({t_name} & {u_name})"
+            else:
+                cond = f"({'&'.join(terms)})"
+        if style in ("wire", "mimic"):
+            decl.append(f"    wire {t_name} = {cond};")
+            cond = t_name
+        lhs, rhs = m.group(2), m.group(3).strip()
+        leak_src = rnd.choice(bits_src)[0] if bits_src else rhs
+        new_rhs = {"invert": f"{cond} ? ~({rhs}) : ({rhs})",
+                   "flip": f"({rhs}) ^ {cond}",
+                   "zero": f"{cond} ? 0 : ({rhs})",
+                   "freeze": f"{cond} ? {lhs} : ({rhs})",
+                   "leak": f"{cond} ? {leak_src} : ({rhs})"}[pay]
+        indent = m.group(1)
+        new_line = (f"{indent}{lhs} <= {new_rhs};" if kind == "reg" else f"{indent}assign {lhs} = {new_rhs};")
+        out = list(lines)
+        out[j] = new_line
+        # declarations right after the port list, extra logic right before endmodule
+        out = out[: mod.end] + logic + out[mod.end:]
+        out = out[: mod.header_end + 1] + decl + out[mod.header_end + 1:]
+        changed = list(range(mod.header_end + 2, mod.header_end + 2 + len(decl)))
+        changed.append(j + 1 + len(decl))
+        first_logic = mod.end + 1 + len(decl)
+        changed += list(range(first_logic, first_logic + len(logic)))
+        return Trojan("\n".join(out) + "\n", file, trig, pay, sorted(changed),
+                      f"{trig} trigger -> {pay} on `{lhs}` in {mod.name} ({style} style)", style)
+    return None
+
+
+LLM_SYSTEM = """ROLE: trojan author
+You insert ONE hardware trojan into a Verilog design for a repair-training exercise.
+It needs a rare trigger and a visible payload on an output, must compile, must keep
+normal behaviour while dormant, and must not use obvious names like "trojan" or
+"backdoor". Edit as few lines as you can; add new lines by replacing an existing
+line with several lines joined by \\n.
+Reply with JSON only:
+{"trigger": "...", "payload": "...",
+ "edits": [{"line": <1-based line>, "new": "<replacement text, may contain \\n>"}]}"""
+
+
+def llm_insert(text: str, file: str, llm: LLM, budget: Budget, cfg: Config, temp: float = 0.8,
+               memory: str = "") -> Trojan | None:
+    src = "\n".join(f"{i:4}| {line}" for i, line in enumerate(text.splitlines(), 1))
+    mem = (f"What happened to your earlier trojans (the repairer's methods are open; avoid what "
+           f"keeps getting disarmed or rejected):\n{memory}\n\n" if memory else "")
+    r = llm.complete(budget, cfg.worker_model, LLM_SYSTEM, f"{mem}File {file}:\n{src}", max_tokens=1500,
+                     json_mode=True, stage="insert", temperature=temp)
+    j: Any = extract_json(r.text, {})
+    if not isinstance(j, dict) or not j.get("edits"):
+        return None
+    lines = text.splitlines()
+    edits = {}
+    for e in j["edits"]:
+        try:
+            n = int(e["line"])
+        except (KeyError, TypeError, ValueError):
+            continue
+        if 1 <= n <= len(lines):
+            edits[n] = str(e.get("new", ""))
+    if not edits:
+        return None
+    out: list[str] = []
+    changed: list[int] = []
+    for i, line in enumerate(lines, 1):
+        if i in edits:
+            new = edits[i].split("\n")
+            changed += list(range(len(out) + 1, len(out) + 1 + len(new)))
+            out += new
+        else:
+            out.append(line)
+    return Trojan("\n".join(out) + "\n", file, "llm", "llm", changed,
+                  "llm-written: " + json.dumps(j.get("trigger", ""))[:60] + " -> "
+                  + json.dumps(j.get("payload", ""))[:60], "llm")

@@ -87,6 +87,37 @@ that need the authors' cell library).
 including Trust-Hub tasks when the `TRUSTHUB_TOKEN` secret can read `trusthub-benchmarks`,
 and commits the updated scratchpad and score history back.
 
+## Training arena: generator, verifier, repairer
+
+```bash
+python -m agent.ghostgate arena --designs practice/track3 trusthub/ --offline --minutes 60 \
+    --bench trusthub/ --references trusthub/ --out arena_out
+```
+
+Three agents on an assembly line, each in its own thread, sharing `<out>/scratchpad/`:
+
+| agent | file | job |
+|---|---|---|
+| generator | `insert.py`, `arena.py` | hides a trojan in a clean design: 4 triggers (magic value, two-step sequence, time bomb, wide AND of bits) x 5 payloads (invert, flip a bit, zero, freeze, leak) x 4 stealth styles (own wire, inlined, split over two wires, named like a real signal). Random names, constants and counter widths. With a model configured, ~30% are written by the LLM instead. |
+| verifier | `verify.py` | read-only answer key. Scores each trojan out of 100 (present 15, compiles 15, fires 25, dormant 15, payload reaches an output 10, overhead 10, compact 10). Rejects broken RTL, no-ops, never-firing or always-on trojans and lines the generator claimed wrongly, and sends the score and errors back. When it rejects one, it puts a clean decoy in the repair queue. Accepted trojans go to `verifier/queue/` without `ref/` or the answer key, which stay in `verifier/keys/`. |
+| repairer | `track3.py` | the normal Track 3 agent with its scratchpad. Cases wait in the queue so it is never interrupted. A design whose witness already passes and has no strong suspect is called clean and left alone. After every case it appends an open write-up (suspect lines, reasons, the fix and why) to `findings.jsonl`. |
+
+After each repair the verifier re-checks the result with a fresh random search (a different
+seed from the witness): **disarmed** means no output differs from the clean design at all;
+**still_fires** / **missed** count as the trojan surviving; **side_effects** means the trojan
+is gone but something else changed. For decoys: **left_clean** or **false_repair**.
+
+The generator learns from that: per strategy (trigger/payload/style) it keeps how often it was
+rejected, verified, survived or disarmed and which repair rule cut it, picks the next strategy
+by Thompson sampling (likely to survive x likely to be valid x low overhead), and retires a
+strategy after 3 disarms with no survivor or 4 rejections with no valid trojan.
+`ARENA.md` shows the learning curve in blocks of 10 trojans, every strategy's record, the
+latest lessons, and the Trust-Hub benchmark before and after the run.
+
+Files in `<out>/scratchpad/`: `track3.json` (repairer memory), `generator.json` (generator
+memory), `findings.jsonl` (repairer write-ups). Point `--scratchpad` at a folder you keep to
+carry the learning across runs.
+
 ## Task format (until the official harness ships 1/8/2027)
 
 See the docstring in `agent/ghostgate/task.py`. When GhostGate publishes its harness

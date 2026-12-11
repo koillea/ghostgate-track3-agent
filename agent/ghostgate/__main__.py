@@ -17,9 +17,19 @@ from .track3 import T3Config, Track3Agent
 
 def main(argv: list[str] | None = None) -> None:
     ap = argparse.ArgumentParser(prog="agent.ghostgate")
-    ap.add_argument("track", choices=["track3", "bench"],
-                    help="track3: one task; bench: every task under a folder")
-    ap.add_argument("task", help="task folder containing task.json (bench: folder of task folders)")
+    ap.add_argument("track", choices=["track3", "bench", "arena"],
+                    help="track3: one task; bench: every task under a folder; "
+                         "arena: generator -> verifier -> repairer training loop")
+    ap.add_argument("task", nargs="?", default="",
+                    help="task folder containing task.json (bench: folder of task folders)")
+    ap.add_argument("--designs", nargs="*", default=["practice/track3"],
+                    help="arena: clean designs (task folders, uses their ref/) or file.v[,f2.v]:top")
+    ap.add_argument("--minutes", type=float, default=30.0, help="arena: how long to run")
+    ap.add_argument("--cases", type=int, default=0, help="arena: stop after this many repairs")
+    ap.add_argument("--bench", help="arena: benchmark folder (Trust-Hub) run before and after")
+    ap.add_argument("--references", nargs="*", default=[],
+                    help="arena: task folders the verifier compares trojan patterns against")
+    ap.add_argument("--seed", type=int, default=0)
     ap.add_argument("--history", default="scratchpad/bench_history.jsonl",
                     help="bench: append one summary line per run here")
     ap.add_argument("--out", default="gg_out")
@@ -41,6 +51,20 @@ def main(argv: list[str] | None = None) -> None:
         llm = OpenAICompatLLM(a.base_url, a.api_key) if a.base_url else OllamaLLM(cfg=cfg)
     t3 = T3Config(max_candidates=a.max_candidates, llm_rounds=a.llm_rounds)
     pad = None if a.no_scratchpad else Scratchpad(a.scratchpad)
+    if a.track == "arena":
+        from pathlib import Path
+
+        from .arena import load_designs, run_arena
+        s = run_arena(load_designs(a.designs), Path(a.out), a.minutes, a.cases, a.seed, llm, cfg,
+                      T3Config(max_candidates=min(a.max_candidates, 12), llm_rounds=min(a.llm_rounds, 2),
+                               cosim_cycles=5000),
+                      None if a.no_scratchpad or a.scratchpad == "scratchpad/track3.json"
+                      else Path(a.scratchpad).parent,
+                      [Path(r) for r in a.references], Path(a.bench) if a.bench else None,
+                      emit=lambda s, m: print(f"[{s}] {m}", flush=True))
+        print(json.dumps({k: v for k, v in s.items() if not k.startswith("bench")}, indent=1))
+        print(f"report: {a.out}/ARENA.md")
+        return
     if a.track == "bench":
         from .bench import run_bench
         summary = run_bench(a.task, a.out, llm, cfg, t3, pad, a.history,

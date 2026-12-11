@@ -272,4 +272,6 @@ No license has been chosen yet. Add one (for example MIT) if you want others to 
 `python -m agent.ghostgate track3 <task_dir>` finds and patches a hardware trojan,
 grading every candidate patch with the real chip tools (tests, witness, co-simulation,
 area, lines changed). See [docs/GHOSTGATE.md](docs/GHOSTGATE.md).
+`python -m agent.ghostgate arena` trains it against a trojan generator, with a verifier as
+the answer key in between.
 
