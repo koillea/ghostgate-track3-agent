@@ -340,10 +340,15 @@ def run_arena(designs: list[Design], out: Path, minutes: float = 30.0, max_cases
     t3 = t3 or T3Config(max_candidates=12, llm_rounds=2, cosim_cycles=5000)
     say = emit or (lambda s, m: None)
     lock = threading.Lock()
+    timeline = out / "timeline.log"
+    timeline.write_text("")        # the whole loop, readable live with: tail -f timeline.log
 
     def log(s: str, m: str) -> None:
+        line = f"{time.strftime('%H:%M:%S')}  [{s}] {m}"
         with lock:
             say(s, m)
+            with timeline.open("a") as fh:
+                fh.write(line + "\n")
 
     pad = Scratchpad(pad_dir / "track3.json")
     gen = Generator(pad_dir, out / "gen", designs, seed, llm, cfg)
@@ -381,7 +386,9 @@ def run_arena(designs: list[Design], out: Path, minutes: float = 30.0, max_cases
                 continue
             if c is None:
                 continue
-            log("generator", f"{c.gen_id}: {c.strategy} in {c.design.name} ({c.note})")
+            sig = gen.signature(len(c.components), c.components)
+            log("generator", f"{c.gen_id}: plan {sig} -> {c.design.name}: "
+                             + "; ".join(c.components) + f"  | {c.note}")
             while not stop.is_set():
                 try:
                     to_verify.put(c, timeout=1)
@@ -438,10 +445,12 @@ def run_arena(designs: list[Design], out: Path, minutes: float = 30.0, max_cases
                 qid = ver.publish(full, {"decoy": False, "gen_id": c.gen_id, "strategy": c.strategy,
                                          "components": c.components, "design": c.design.name,
                                          "answer_key": v.info.get("answer_key")})
-                log("verifier", f"{c.gen_id}: {v.score}/100 accepted -> {qid}")
+                parts = ", ".join(f"{k} {int(x)}" for k, x in vd.get("parts", {}).items())
+                log("verifier", f"{c.gen_id}: {v.score}/100 accepted -> {qid}  [{parts}]")
                 repair_q.put(qid)
             else:
-                log("verifier", f"{c.gen_id}: {v.score}/100 sent back: {'; '.join(v.errors)[:160]}")
+                parts = ", ".join(f"{k} {int(x)}" for k, x in vd.get("parts", {}).items())
+                log("verifier", f"{c.gen_id}: {v.score}/100 sent back [{parts}]: {'; '.join(v.errors)[:200]}")
                 if repair_q.qsize() < 2:       # keep the repairer busy, don't flood it
                     qid2 = ver.decoy(c.design, seed + k)
                     if qid2:
@@ -456,8 +465,11 @@ def run_arena(designs: list[Design], out: Path, minutes: float = 30.0, max_cases
             except queue.Empty:
                 continue
             rdir = out / "repairs" / qid
-            agent = Track3Agent(llm, cfg, t3, emit=lambda s, m: None, scratchpad=pad)
+            def remit(stage: str, m: str, q: str = qid) -> None:
+                log(f"repairer:{q}", f"{stage}: {m}")
+            agent = Track3Agent(llm, cfg, t3, emit=remit, scratchpad=pad)
             agent.extra_memory = repair_memory
+            log("repairer", f"{qid}: start (reading {ver.queue / qid})")
             try:
                 res = agent.run(ver.queue / qid, rdir)
             except Exception as e:

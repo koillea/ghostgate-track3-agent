@@ -114,6 +114,21 @@ strategy after 3 disarms with no survivor or 4 rejections with no valid trojan.
 `ARENA.md` shows the learning curve in blocks of 10 trojans, every strategy's record, the
 latest lessons, and the Trust-Hub benchmark before and after the run.
 
+### Watching the loop (every agent's thinking)
+
+A run writes `arena_out/timeline.log`: one timestamped line per step, tail it live with
+`tail -f arena_out/timeline.log`. It shows the generator's plan (signature + trigger mix),
+the verifier's full rubric breakdown and why it accepted or bounced each trojan, the
+repairer's step-by-step reasoning (baseline, every suspect it localized, each candidate
+patch and its score, its clean/dormant verdict), and every referee outcome.
+
+Each agent also keeps a durable trace: the repairer writes `arena_out/repairs/<case>/log.jsonl`
+and `REPORT.md` (its whole candidate search, with the model's responses when a model is
+used), the generator keeps `scratchpad/arena/generator.json`, and `history.jsonl` /
+`runs/` hold the structured record. In `--offline` mode there is no model text to show;
+the "thinking" is the rule-based reasoning in those lines. With a model configured, its
+replies flow through the same log.
+
 ### Bigger cores to practice on
 
 The built-in `practice/track3` cores are tiny. `bash scripts/fetch_cores.sh` stages two
