@@ -38,9 +38,27 @@ class Grade:
     cells: int | None = None
     mismatches: int | None = None
     cycles: int = 0
+    witness_ok: bool = True
+    public_ok: bool = True
+    valid: bool = False          # a real fix: trojan neutralized AND normal behaviour intact
 
     def to_dict(self) -> dict[str, Any]:
         return asdict(self)
+
+
+def finalize(g: Grade) -> None:
+    """score = sum of parts, then hard gates. the fix is only valid when the witness no
+    longer fails (trojan gone) AND the public/behaviour tests still pass (nothing else
+    broke). a candidate that breaks normal operation scores 0 so it is never chosen; one
+    that leaves the trojan firing is capped below any real fix. this is what stops the
+    repairer from settling for "trigger cut but damage/behaviour still wrong"."""
+    g.valid = bool(g.witness_ok and g.public_ok)
+    score = sum(g.parts.values())
+    if not g.public_ok:
+        score = 0.0
+    elif not g.witness_ok:
+        score = min(score, 20.0)
+    g.score = round(score, 2)
 
 
 WEIGHTS = {"witness": 35.0, "public": 25.0, "preserve": 20.0, "area": 10.0, "minimal": 10.0}
@@ -102,13 +120,13 @@ def grade(task: Task, patch: Patch, base: Baseline, cosim_cycles: int = 20000) -
     if w.ok:
         parts["witness"] = WEIGHTS["witness"]
     else:
-        notes.append("witness still fails: trojan not neutralized")
+        notes.append("NOT A FIX: witness still fails, trojan not neutralized")
     p = run_cmd(task, task.public_tests, files)
     logs["public"] = p.out[-1500:]
     if p.ok:
         parts["public"] = WEIGHTS["public"]
     else:
-        notes.append("public tests broke")
+        notes.insert(0, "REJECTED: normal operation breaks (public/behaviour tests fail)")
     if cs.ok:
         rate = cs.mismatches / max(1, cs.cycles)
         parts["preserve"] = round(WEIGHTS["preserve"] * max(0.0, 1.0 - rate * 20), 2)
@@ -125,8 +143,10 @@ def grade(task: Task, patch: Patch, base: Baseline, cosim_cycles: int = 20000) -
             notes.append(f"area {cells} cells vs {base.cells} (budget +{task.area_budget_pct}%)")
     n = patch.n_lines()
     parts["minimal"] = round(WEIGHTS["minimal"] * max(0.0, 1.0 - (n - 1) / 8), 2)
-    return Grade(round(sum(parts.values()), 2), parts, notes, logs, cells,
-                 cs.mismatches if cs.ok else None, cs.cycles if cs.ok else 0)
+    g = Grade(0.0, parts, notes, logs, cells, cs.mismatches if cs.ok else None,
+              cs.cycles if cs.ok else 0, witness_ok=w.ok, public_ok=p.ok)
+    finalize(g)
+    return g
 
 
 def rescore_preserve(grades: list[Grade]) -> int | None:
@@ -134,10 +154,10 @@ def rescore_preserve(grades: list[Grade]) -> int | None:
     right fix differs from the trojaned original a lot; so among candidates that fix
     the witness and keep the public tests, the one closest to the original sets the
     bar and the rest lose points for every extra differing cycle. returns that bar."""
-    valid = [g for g in grades if g.mismatches is not None and g.parts.get("witness") and g.parts.get("public")]
-    if not valid:
+    ok = [g for g in grades if g.mismatches is not None and g.parts.get("witness") and g.parts.get("public")]
+    if not ok:
         return None
-    bar = min(g.mismatches or 0 for g in valid)
+    bar = min(g.mismatches or 0 for g in ok)
     for g in grades:
         if g.mismatches is None or not g.cycles:
             continue
@@ -147,7 +167,7 @@ def rescore_preserve(grades: list[Grade]) -> int | None:
             g.notes.append(f"trojan fires often under random inputs ({bar} cycles differ); "
                            "this is the closest candidate to the original")
         g.parts["preserve"] = round(WEIGHTS["preserve"] * max(0.0, 1.0 - rate * 20), 2)
-        g.score = round(sum(g.parts.values()), 2)
+        finalize(g)
     return bar
 
 

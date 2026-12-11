@@ -333,3 +333,18 @@ def test_arena_runs_the_whole_line(tmp_path: Path) -> None:
     assert "earlier arena runs" in Generator(pad, tmp_path / "g", designs).lessons()
     rows = [json.loads(x) for x in (tmp_path / "a" / "history.jsonl").read_text().splitlines()]
     assert any(r["kind"] == "repair" for r in rows)
+
+
+@needs_tools
+def test_grade_rejects_a_fix_that_breaks_normal_behaviour(tmp_path: Path) -> None:
+    from agent.ghostgate.grade import baseline, grade
+    from agent.ghostgate.repair import Patch
+    task = load_task(PRACTICE / "secure_reg")
+    base = baseline(task)
+    f = next(iter(task.sources))
+    lines = task.sources[f].splitlines()
+    # break a real line of normal logic (not the trojan): behaviour must now fail the gate
+    wr = next(i for i, ln in enumerate(lines, 1) if "wr_en" in ln and "<=" in ln)
+    bad = grade(task, Patch({f: {wr: "            key_reg <= 8'hFF;"}}, "clobber", tags=["t"]), base)
+    assert not bad.valid and bad.score == 0.0
+    assert any("normal operation" in n.lower() or "public" in n.lower() for n in bad.notes)

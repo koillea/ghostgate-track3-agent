@@ -285,8 +285,17 @@ class Track3Agent:
 
         practice = practice_score(task, best.patch, trojan_lines(task, best.patch, suspects)) if best else {}
         usage = {**budget.summary(), "seconds": round(time.time() - t0, 1), "candidates": len(tried)}
-        res = T3Result(best, tried, suspects, base, usage, practice,
-                       verdict="trojan" if base.witness_fails else "dormant-suspect")
+        if best and not best.grade.valid:
+            # a candidate exists but it is not a real fix: the trojan still fires or, worse,
+            # normal behaviour broke. report that honestly rather than as a clean repair.
+            verdict = "unsafe-fix"
+            why = ("normal behaviour breaks" if not best.grade.public_ok
+                   else "trojan still fires after the patch")
+            self.log("verdict", f"best candidate is NOT a safe fix ({why}, score {best.grade.score}); "
+                                "reporting it as unverified, not a clean repair")
+        else:
+            verdict = ("trojan" if base.witness_fails else "dormant-suspect") if best else "no-fix"
+        res = T3Result(best, tried, suspects, base, usage, practice, verdict=verdict)
         if self.pad:
             self.pad.exclude = None
             self.pad.record(case_id, task.sources, suspects,
@@ -328,9 +337,14 @@ class Track3Agent:
         md = [f"# Track 3 report: {task.top}", ""]
         if best:
             g = best.grade
+            if not g.valid:
+                md += ["> **Not a verified fix.** " + ("Normal behaviour breaks under the public tests."
+                       if not g.public_ok else "The witness still fails, so the trojan is not fully "
+                       "neutralized.") + " Shown for localization only.", ""]
             md += [f"**Root cause:** {best.patch.why}", "",
                    f"**Changed lines:** {best.patch.lines()}", "",
-                   f"**Score:** {g.score}/100  " + ", ".join(f"{k} {v}" for k, v in g.parts.items()), ""]
+                   f"**Score:** {g.score}/100  " + ", ".join(f"{k} {v}" for k, v in g.parts.items()),
+                   f"**Verified fix (behaviour intact + trojan gone):** {'yes' if g.valid else 'no'}", ""]
             if g.notes:
                 md += ["**Open issues:** " + "; ".join(g.notes), ""]
             md += [f"**Trojan lines (reported localization):** {trojan_lines(task, best.patch, res.suspects)}", ""]
