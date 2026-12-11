@@ -1,0 +1,5 @@
+FAIL key_frozen_after_lock
+  stimulus: reset; write 0x5A; lock; write 0xDE; write 0xAD
+  expected: key_reg == 0x5a while locked
+  observed: key_reg == 0xad after the 0xAD write (locked == 1)
+AssertionError: key changed while locked: 0xad

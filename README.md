@@ -266,3 +266,10 @@ CI (`.github/workflows/ci.yml`) runs all three on every push and pull request, o
 ## License
 
 No license has been chosen yet. Add one (for example MIT) if you want others to be able to use it.
+
+## GhostGate Track 3 mode
+
+`python -m agent.ghostgate track3 <task_dir>` finds and patches a hardware trojan,
+grading every candidate patch with the real chip tools (tests, witness, co-simulation,
+area, lines changed). See [docs/GHOSTGATE.md](docs/GHOSTGATE.md).
+

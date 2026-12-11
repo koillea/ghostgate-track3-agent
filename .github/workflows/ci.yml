@@ -44,3 +44,24 @@ jobs:
         run: python -m pytest
       - name: offline smoke run (fake model, no network)
         run: python -m agent "write a packing list" --offline --out "${{ runner.temp }}/agent_output"
+
+  ghostgate-tools:
+    # end-to-end Track 3 tests with the real chip tools (same OSS CAD Suite build
+    # Kenneth's Docker image pins). the other jobs skip these tests.
+    runs-on: ubuntu-latest
+    env:
+      OSS_CAD: "2026-12-05"
+    steps:
+      - uses: actions/checkout@v4
+      - uses: actions/setup-python@v5
+        with:
+          python-version: "3.12"
+      - name: install OSS CAD Suite
+        run: |
+          tag="${OSS_CAD//-/}"
+          curl -sSL -o oss.tgz "https://github.com/YosysHQ/oss-cad-suite-build/releases/download/${OSS_CAD}/oss-cad-suite-linux-x64-${tag}.tgz"
+          tar -xzf oss.tgz -C "$HOME"
+          echo "$HOME/oss-cad-suite/bin" >> "$GITHUB_PATH"
+      - run: pip install pytest cocotb
+      - name: track 3 end-to-end
+        run: python -m pytest tests/test_ghostgate.py -rs

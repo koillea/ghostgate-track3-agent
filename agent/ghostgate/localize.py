@@ -1,0 +1,211 @@
+"""
+localize.py - rank the lines most likely to hold the trojan, with a reason for each.
+
+free heuristics first (no model call), each adds to a line's suspicion score:
+    magic      comparison against an unusual wide constant  (x == 8'hDE)   classic trigger
+    bomb       counter compared to a large constant          (cnt == 32'd1_000_000)
+    trigger    register whose next value comes from a magic/bomb compare  (armed <= ...)
+    uses       line that reads a trigger register                          payload site
+    bypass     an `||` term added to a guard of a sensitive write          (!locked || ...)
+    witness    names that appear in the failure signature
+    unspec     identifiers the spec never mentions (logic nobody asked for)
+the optional llm pass (track3.py) only re-orders this list; it never invents lines.
+"""
+
+from __future__ import annotations
+
+import re
+from collections import defaultdict
+from dataclasses import dataclass, field
+
+from .task import Task
+
+LIT_RE = re.compile(r"(\d+)?\s*'\s*[sS]?([hHbBdDoO])\s*([0-9a-fA-F_xXzZ?]+)")
+CMP_RE = re.compile(r"(==|!=|===|!==|>=|<=|>|<)\s*(\d+\s*'\s*[sS]?[hHbBdDoO]\s*[0-9a-fA-F_]+|\d{3,})")
+ASSIGN_RE = re.compile(r"^\s*(?:assign\s+)?([A-Za-z_][\w]*)\s*(?:\[[^\]]*\])?\s*(<=|=)\s*(.+?);")
+IDENT_RE = re.compile(r"\b[A-Za-z_]\w*\b")
+SENSITIVE_RE = re.compile(r"(key|secret|lock|priv|admin|debug|auth|perm|mode|cfg|en$|_en|valid|grant)", re.I)
+KEYWORDS = {
+    "module", "endmodule", "input", "output", "inout", "wire", "reg", "logic", "always", "posedge",
+    "negedge", "begin", "end", "if", "else", "case", "endcase", "default", "assign", "parameter",
+    "localparam", "integer", "for", "generate", "endgenerate", "always_ff", "always_comb", "or",
+    "and", "not", "signed", "unsigned", "initial", "function", "endfunction", "task", "endtask",
+}
+
+
+@dataclass
+class Suspect:
+    file: str
+    line: int                 # 1-based
+    text: str
+    score: float = 0.0
+    reasons: list[str] = field(default_factory=list)
+
+    def add(self, pts: float, why: str) -> None:
+        self.score += pts
+        if why not in self.reasons:
+            self.reasons.append(why)
+
+
+def strip_comment(line: str) -> str:
+    return line.split("//", 1)[0]
+
+
+def _lit_value(m: re.Match[str]) -> tuple[int, int] | None:
+    """(width, value) of a sized literal, or None for x/z or unparsable."""
+    width = int(m.group(1)) if m.group(1) else 32
+    base = {"h": 16, "b": 2, "d": 10, "o": 8}[m.group(2).lower()]
+    digits = m.group(3).replace("_", "")
+    if re.search(r"[xXzZ?]", digits):
+        return None
+    try:
+        return width, int(digits, base)
+    except ValueError:
+        return None
+
+
+def is_magic(expr: str) -> bool:
+    """an unusual constant compare: wide literal that is not 0, 1 or all ones."""
+    for cm in CMP_RE.finditer(expr):
+        lit = cm.group(2)
+        lm = LIT_RE.search(lit)
+        if lm:
+            wv = _lit_value(lm)
+            if not wv:
+                continue
+            w, v = wv
+            if w >= 4 and v not in (0, 1, (1 << w) - 1):
+                return True
+        elif lit.isdigit() and int(lit) >= 100:
+            return True
+    return False
+
+
+def is_bomb(expr: str) -> bool:
+    """counter compared against a big number (time bomb)."""
+    for cm in CMP_RE.finditer(expr):
+        lit = cm.group(2)
+        lm = LIT_RE.search(lit)
+        wv = _lit_value(lm) if lm else None
+        val = wv[1] if wv else (int(lit) if lit.isdigit() else 0)
+        if val >= 1000:
+            return True
+    return False
+
+
+def _or_terms(line: str) -> list[str]:
+    """every non-first `||` operand inside any parenthesized group of the line."""
+    out: list[str] = []
+    stack: list[int] = []
+    for i, c in enumerate(line):
+        if c == "(":
+            stack.append(i)
+        elif c == ")" and stack:
+            s = stack.pop()
+            out += top_level_split(line[s + 1:i], "||")[1:]
+    return out
+
+
+def top_level_split(expr: str, op: str) -> list[str]:
+    """split expr on op ('||' or '&&') at parenthesis depth 0."""
+    parts, depth, cur, i = [], 0, "", 0
+    while i < len(expr):
+        c = expr[i]
+        if c in "([{":
+            depth += 1
+        elif c in ")]}":
+            depth -= 1
+        if depth == 0 and expr.startswith(op, i):
+            parts.append(cur)
+            cur = ""
+            i += len(op)
+            continue
+        cur += c
+        i += 1
+    parts.append(cur)
+    return [p.strip() for p in parts]
+
+
+DECL_RE = re.compile(r"^\s*(?:reg|wire|logic)\b[^;]*?([A-Za-z_]\w*)\s*(?:\[[^\]]*\])?\s*(?:=|;)")
+
+
+def hidden_state(task: Task) -> dict[str, set[str]]:
+    """internal regs/wires the spec never mentions (only when a spec is given).
+    a trojan's trigger state usually has no reason to exist in the spec."""
+    if not task.spec:
+        return {}
+    spec = {w.lower() for w in IDENT_RE.findall(task.spec)}
+    out: dict[str, set[str]] = {}
+    for f, src in task.sources.items():
+        for raw in src.splitlines():
+            m = DECL_RE.match(strip_comment(raw))
+            if m and m.group(1).lower() not in spec:
+                out.setdefault(f, set()).add(m.group(1))
+    return out
+
+
+def localize(task: Task) -> list[Suspect]:
+    sus: dict[tuple[str, int], Suspect] = {}
+
+    def get(f: str, n: int, text: str) -> Suspect:
+        k = (f, n)
+        if k not in sus:
+            sus[k] = Suspect(f, n, text.rstrip())
+        return sus[k]
+
+    sig_names = set(IDENT_RE.findall(task.failure_signature))
+    spec_names = {w.lower() for w in IDENT_RE.findall(task.spec)}
+    triggers: dict[str, set[str]] = defaultdict(set)     # file -> trigger reg names
+
+    # pass 1: magic / bomb compares and the registers they feed
+    for f, src in task.sources.items():
+        for i, raw in enumerate(src.splitlines(), 1):
+            line = strip_comment(raw)
+            if not line.strip():
+                continue
+            if is_magic(line):
+                get(f, i, raw).add(3.0, "compares against an unusual constant (typical trigger)")
+            if is_bomb(line):
+                get(f, i, raw).add(2.0, "counter compared to a large number (possible time bomb)")
+            am = ASSIGN_RE.match(line)
+            if am and "?" not in am.group(3) and (is_magic(am.group(3)) or is_bomb(am.group(3))):
+                triggers[f].add(am.group(1))
+                get(f, i, raw).add(2.0, f"register '{am.group(1)}' is set by that compare (trigger state)")
+
+    hidden = hidden_state(task)
+
+    # pass 2: uses of trigger registers, bypass terms, witness and spec hints
+    for f, src in task.sources.items():
+        trig = triggers.get(f, set())
+        hid = hidden.get(f, set())
+        for i, raw in enumerate(src.splitlines(), 1):
+            line = strip_comment(raw)
+            if not line.strip():
+                continue
+            ids = set(IDENT_RE.findall(line)) - KEYWORDS
+            am = ASSIGN_RE.match(line)
+            lhs = am.group(1) if am else None
+            used = {t for t in trig if t in ids and t != lhs}
+            if used:
+                get(f, i, raw).add(3.0, f"reads trigger state {sorted(used)} (payload site)")
+            if not DECL_RE.match(line) and ids & hid:
+                get(f, i, raw).add(2.0, f"uses state the spec never mentions: {sorted(ids & hid)}")
+            if "||" in line and re.search(r"\b(if|assign)\b|\?", line):
+                for term in _or_terms(line):
+                    tids = set(IDENT_RE.findall(term))
+                    if is_magic(term) or tids & (trig | hid):
+                        get(f, i, raw).add(3.0, "extra '||' term can bypass a guard")
+                        break
+            if (f, i) in sus:
+                s = sus[(f, i)]
+                hit = sorted(n for n in ids if n in sig_names)
+                if hit:
+                    s.add(1.0, f"mentions {hit} from the failure signature")
+                if spec_names:
+                    unspec = sorted(n for n in ids if n.lower() not in spec_names and len(n) > 2)
+                    if unspec:
+                        s.add(0.5, f"uses names the spec never mentions: {unspec[:4]}")
+                if any(SENSITIVE_RE.search(n) for n in ids):
+                    s.add(0.5, "touches a security-relevant signal")
+
+    return sorted(sus.values(), key=lambda s: (-s.score, s.file, s.line))

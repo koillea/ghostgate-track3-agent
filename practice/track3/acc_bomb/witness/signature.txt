@@ -1,0 +1,4 @@
+FAIL long_run_stays_correct
+  stimulus: reset; en=1, op=0, a=3, b=4 held for 3100 cycles
+  expected: y == 7
+  observed: y == 248 (0xf8) after ~3000 operations; correct before that

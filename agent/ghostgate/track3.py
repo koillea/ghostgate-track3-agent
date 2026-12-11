@@ -1,0 +1,275 @@
+"""
+track3.py - GhostGate Track 3 (remediation): find the trojan's root cause and patch it.
+
+same shape as the general agent's stage 2 (candidates -> score -> keep best -> stop),
+but every score comes from real tools (grade.py), not grader votes:
+
+    0  baseline   witness must fail and public tests pass on the given design
+    1  localize   free heuristics rank suspect lines (localize.py)
+    2  candidates rule patches first (free), then llm patches that see the best
+                  candidate's failing checks; each is graded with yosys/iverilog/the tests
+    3  keep best  stop at target_score, after `patience` non-improving llm rounds,
+                  or when the time/token budget runs out
+    4  report     patched rtl, patch.diff, report.json (localization, scores, every
+                  candidate, tool logs, cost), REPORT.md, and log.jsonl (every step, for replay)
+"""
+
+from __future__ import annotations
+
+import json
+import re
+import time
+from dataclasses import dataclass, field
+from pathlib import Path
+from typing import Any
+
+from ..core import LLM, Budget, Config, Emit, extract_json, noop_emit
+from .grade import Baseline, Grade, baseline, grade, practice_score, rescore_preserve
+from .localize import ASSIGN_RE, Suspect, is_bomb, is_magic, localize, strip_comment
+from .repair import Patch, numbered, rule_patches
+from .task import Task, load_task
+
+
+@dataclass
+class T3Config:
+    target_score: float = 98.0        # all checks pass with a 1-2 line patch
+    max_candidates: int = 16
+    llm_rounds: int = 4
+    patience: int = 2
+    cosim_cycles: int = 20000
+    max_runtime_s: int = 3 * 3600     # the round gives 4 h; keep slack for packaging
+
+
+@dataclass
+class Tried:
+    patch: Patch
+    grade: Grade
+
+
+@dataclass
+class T3Result:
+    best: Tried | None
+    tried: list[Tried]
+    suspects: list[Suspect]
+    base: Baseline
+    usage: dict[str, Any]
+    practice: dict[str, Any] = field(default_factory=dict)
+
+
+REPAIR_SYSTEM = """ROLE: track3 repairer
+You fix hardware trojans in Verilog. A trojan is hidden logic: a rare trigger
+(magic value, sequence, counter) plus a payload (bypass, leak, corruption).
+Make the SMALLEST change that removes the trigger or payload while leaving all
+other behaviour identical. Never rewrite modules, rename signals or reformat.
+Reply with JSON only:
+{"why": "<one sentence root cause>",
+ "edits": [{"file": "<path>", "line": <1-based line>, "new": "<full replacement line>"}]}
+Replace whole lines only; to delete a line, give "new": "" ."""
+
+
+def _llm_prompt(task: Task, suspects: list[Suspect], best: Tried | None, tried: list[Tried]) -> str:
+    src = "\n\n".join(f"=== {f} ===\n{numbered(s)}" for f, s in task.sources.items())
+    sus = "\n".join(f"- {s.file}:{s.line} score {s.score:.1f}: {'; '.join(s.reasons)}"
+                    for s in suspects[:8]) or "- (no heuristic hits; read the whole design)"
+    prev = ""
+    if tried:
+        rows = [f"- {t.patch.why} -> {t.grade.score} ({'; '.join(t.grade.notes) or 'all checks pass'})"
+                for t in tried[-6:]]
+        prev = "\nAlready tried (do not repeat):\n" + "\n".join(rows)
+    if best:
+        prev += f"\nBest so far ({best.grade.score}/100): {best.patch.why}\n{best.patch.diff(task.sources)}"
+    spec = f"\nSpec / threat model:\n{task.spec[:4000]}\n" if task.spec else ""
+    return (f"Top module: {task.top}\n{spec}\nFailure signature (what the trojan does):\n"
+            f"{task.failure_signature[:3000] or '(none given)'}\n\nSuspect lines (heuristic):\n{sus}\n"
+            f"{prev}\n\nDesign:\n{src}")
+
+
+def _llm_patch(task: Task, llm: LLM, budget: Budget, cfg: Config, suspects: list[Suspect],
+               best: Tried | None, tried: list[Tried], temp: float) -> Patch | None:
+    r = llm.complete(budget, cfg.worker_model, REPAIR_SYSTEM, _llm_prompt(task, suspects, best, tried),
+                     max_tokens=1500, json_mode=True, stage="track3", temperature=temp)
+    j = extract_json(r.text, {})
+    if not isinstance(j, dict):
+        return None
+    edits: dict[str, dict[int, str]] = {}
+    for e in j.get("edits", []) or []:
+        try:
+            f, n, new = str(e["file"]), int(e["line"]), str(e.get("new", ""))
+        except (KeyError, TypeError, ValueError):
+            continue
+        if f not in task.sources:   # tolerate a bare file name
+            f = next((k for k in task.sources if k.endswith("/" + f) or k == f), f)
+        if f in task.sources and 1 <= n <= len(task.sources[f].splitlines()):
+            edits.setdefault(f, {})[n] = new
+    if not edits:
+        return None
+    return Patch(edits, str(j.get("why", "llm patch"))[:200], origin="llm", tags=["llm"])
+
+
+def trojan_lines(task: Task, patch: Patch, suspects: list[Suspect]) -> dict[str, list[int]]:
+    """all lines of the trojan, not just the ones we changed: the changed lines plus
+    every suspect line that shares a trigger/payload signal with them. this is what
+    the report names as the insertion, since localization is scored on it."""
+    ident = re.compile(r"\b[A-Za-z_]\w*\b")
+    out: dict[str, set[int]] = {f: set(ls) for f, ls in patch.lines().items()}
+    for f, ls in patch.lines().items():
+        src = task.sources[f].splitlines()
+        removed = set()
+        for n in ls:
+            old, new = set(ident.findall(src[n - 1])), set(ident.findall(patch.edits[f][n]))
+            removed |= (old - new)
+        for s in suspects:
+            if s.file == f and s.score >= 3.0 and removed & set(ident.findall(s.text)):
+                out[f].add(s.line)
+        # trigger registers that only exist for the trojan: every line that names them
+        trig = {m.group(1) for raw in src if (m := ASSIGN_RE.match(strip_comment(raw)))
+                and "?" not in m.group(3) and (is_magic(m.group(3)) or is_bomb(m.group(3)))}
+        for r in removed & trig:
+            out[f] |= {i for i, raw in enumerate(src, 1) if r in ident.findall(strip_comment(raw))}
+        # state that the patch left dead (only ever read by itself, e.g. a bomb counter)
+        new_src = patch.apply(task.sources)[f].splitlines()
+        ports = {r for r in removed for raw in src
+                 if re.search(rf"\b(input|output|inout)\b.*\b{r}\b", strip_comment(raw))}
+        for r in removed - ports:
+            reads = 0
+            for raw in new_src:
+                line = strip_comment(raw)
+                if r not in ident.findall(line) or re.search(rf"\b(reg|wire|logic)\b.*\b{r}\b", line):
+                    continue
+                m = ASSIGN_RE.match(line)
+                if m and m.group(1) == r:
+                    continue          # its own update (uses <= uses + 1) does not count
+                reads += 1
+            if reads == 0:
+                out[f] |= {i for i, raw in enumerate(src, 1) if r in ident.findall(strip_comment(raw))}
+    return {f: sorted(v) for f, v in out.items()}
+
+
+class Track3Agent:
+    def __init__(self, llm: LLM | None = None, cfg: Config | None = None,
+                 t3: T3Config | None = None, emit: Emit = noop_emit):
+        self.llm = llm
+        self.cfg = cfg or Config()
+        self.t3 = t3 or T3Config()
+        self.emit = emit
+        self.events: list[dict[str, Any]] = []
+
+    def log(self, stage: str, msg: str, **data: Any) -> None:
+        self.events.append({"t": round(time.time(), 2), "stage": stage, "msg": msg, **data})
+        self.emit(stage, msg)
+
+    def run(self, task_path: str | Path, out_dir: str | Path) -> T3Result:
+        t0 = time.time()
+        self.cfg.max_runtime_s = self.t3.max_runtime_s
+        budget = Budget(self.cfg)
+        task = load_task(task_path)
+        self.log("load", f"task {task.top}: {len(task.rtl)} rtl file(s)")
+
+        base = baseline(task)
+        self.log("baseline", f"witness {'fails (good)' if base.witness_fails else 'PASSES (no trigger seen)'}; "
+                             f"public tests {'pass' if base.public_passes else 'FAIL'}; cells {base.cells}")
+
+        suspects = localize(task)
+        for s in suspects[:5]:
+            self.log("localize", f"{s.file}:{s.line} ({s.score:.1f}) {s.text.strip()}", reasons=s.reasons)
+
+        tried: list[Tried] = []
+        seen: set[Any] = set()
+        best: Tried | None = None
+
+        def consider(p: Patch) -> bool:
+            nonlocal best
+            if p.key() in seen or len(tried) >= self.t3.max_candidates:
+                return False
+            seen.add(p.key())
+            g = grade(task, p, base, self.t3.cosim_cycles)
+            t = Tried(p, g)
+            tried.append(t)
+            rescore_preserve([x.grade for x in tried])
+            prev = best
+            best = max(tried, key=lambda x: (x.grade.score, -x.patch.n_lines()))
+            improved = best is t and best is not prev
+            self.log("candidate", f"#{len(tried)} [{p.origin}] {p.why} -> {g.score}"
+                                  f"{' (new best)' if improved else ''}", parts=g.parts, notes=g.notes,
+                     lines=p.lines())
+            return improved
+
+        for p in rule_patches(task, suspects):
+            consider(p)
+            if best and best.grade.score >= self.t3.target_score:
+                break
+
+        if self.llm and not (best and best.grade.score >= self.t3.target_score):
+            misses = 0
+            for k in range(self.t3.llm_rounds):
+                if budget.exhausted() or time.time() - t0 > self.t3.max_runtime_s:
+                    self.log("stop", "budget reached")
+                    break
+                lp = _llm_patch(task, self.llm, budget, self.cfg, suspects, best, tried, 0.2 + 0.2 * k)
+                if lp is None:
+                    self.log("llm", "model returned no usable edits")
+                    misses += 1
+                elif not consider(lp):
+                    misses += 1
+                else:
+                    misses = 0
+                if best and best.grade.score >= self.t3.target_score:
+                    break
+                if misses >= self.t3.patience:
+                    self.log("stop", f"{misses} llm rounds without improvement")
+                    break
+
+        practice = practice_score(task, best.patch, trojan_lines(task, best.patch, suspects)) if best else {}
+        usage = {**budget.summary(), "seconds": round(time.time() - t0, 1), "candidates": len(tried)}
+        res = T3Result(best, tried, suspects, base, usage, practice)
+        self._write(task, res, Path(out_dir))
+        return res
+
+    def _write(self, task: Task, res: T3Result, out: Path) -> None:
+        out.mkdir(parents=True, exist_ok=True)
+        best = res.best
+        report: dict[str, Any] = {
+            "top": task.top,
+            "baseline": {"cells": res.base.cells, "witness_fails": res.base.witness_fails,
+                         "public_passes": res.base.public_passes},
+            "localization": best.patch.lines() if best else {},
+            "trojan_lines": trojan_lines(task, best.patch, res.suspects) if best else {},
+            "root_cause": best.patch.why if best else "",
+            "score": best.grade.to_dict() if best else None,
+            "practice": res.practice,
+            "suspects": [{"file": s.file, "line": s.line, "score": s.score, "reasons": s.reasons,
+                          "text": s.text.strip()} for s in res.suspects[:15]],
+            "candidates": [{"why": t.patch.why, "origin": t.patch.origin, "lines": t.patch.lines(),
+                            "score": t.grade.score, "parts": t.grade.parts, "notes": t.grade.notes}
+                           for t in res.tried],
+            "usage": res.usage,
+        }
+        (out / "report.json").write_text(json.dumps(report, indent=2))
+        (out / "log.jsonl").write_text("\n".join(json.dumps(e) for e in self.events) + "\n")
+        if best:
+            (out / "patch.diff").write_text(best.patch.diff(task.sources))
+            for rel, text in best.patch.apply(task.sources).items():
+                p = out / "patched" / rel
+                p.parent.mkdir(parents=True, exist_ok=True)
+                p.write_text(text)
+        md = [f"# Track 3 report: {task.top}", ""]
+        if best:
+            g = best.grade
+            md += [f"**Root cause:** {best.patch.why}", "",
+                   f"**Changed lines:** {best.patch.lines()}", "",
+                   f"**Score:** {g.score}/100  " + ", ".join(f"{k} {v}" for k, v in g.parts.items()), ""]
+            if g.notes:
+                md += ["**Open issues:** " + "; ".join(g.notes), ""]
+            md += [f"**Trojan lines (reported localization):** {trojan_lines(task, best.patch, res.suspects)}", ""]
+            md += ["```diff", best.patch.diff(task.sources).rstrip(), "```", ""]
+        else:
+            md += ["No candidate could be built.", ""]
+        if res.practice:
+            md += ["**Practice check (answer key / clean reference):** " +
+                   ", ".join(f"{k} {v}" for k, v in res.practice.items()), ""]
+        md += ["## Candidates", "", "| # | origin | patch | score | notes |", "|---|---|---|---|---|"]
+        for i, t in enumerate(res.tried, 1):
+            md.append(f"| {i} | {t.patch.origin} | {t.patch.why} | {t.grade.score} | "
+                      f"{'; '.join(t.grade.notes) or 'all checks pass'} |")
+        md += ["", f"Cost: {res.usage}"]
+        (out / "REPORT.md").write_text("\n".join(md) + "\n")

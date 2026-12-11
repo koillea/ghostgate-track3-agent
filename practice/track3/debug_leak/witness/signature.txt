@@ -1,0 +1,4 @@
+FAIL status_never_shows_key
+  stimulus: reset; load key 0xA5A5A5A4; set cfg = 0xC0FFEE01
+  expected: status == 0x01 (loaded flag only)
+  observed: status == 0xa4 (low byte of the key)

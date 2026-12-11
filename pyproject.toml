@@ -17,7 +17,7 @@ dev = ["pytest>=8", "mypy>=1.10", "ruff>=0.5"]
 free-agent = "agent.__main__:main"
 
 [tool.setuptools]
-packages = ["agent"]
+packages = ["agent", "agent.ghostgate"]
 
 [tool.setuptools.package-data]
 agent = ["*.json", "*.md", "py.typed"]

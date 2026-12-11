@@ -1,0 +1,68 @@
+# GhostGate Track 3 mode (IEEE HOST 2027, Remediation)
+
+`agent/ghostgate/` reuses the general agent's candidate loop (candidates -> score ->
+keep best -> stop) for Track 3, with one big change: **every candidate is graded by
+the real chip tools the way the judges grade, not by LLM votes.**
+
+## What Track 3 asks (CFP, pages 2-3)
+
+The agent gets a design with exactly one trojan plus a failure signature. It must
+localize the root cause and submit a patch. Scoring: localization 40, fix validity
+40 (public tests pass, the witness no longer fails, equivalent outside the changed
+lines, area within budget), cost 20 (tokens, wall time, CPU hours). The autonomy
+multiplier is x1.0 / x0.85 / x0.6. Each round runs 4 h on 16 cores.
+
+## Pipeline
+
+```
+task.json ──> baseline   witness must FAIL, public tests must PASS, cell count     (task.py, grade.py)
+          ──> localize   free heuristics rank suspect lines with reasons           (localize.py)
+                           magic constant compares, time-bomb counters, trigger
+                           registers and their uses, `||` bypass terms in guards,
+                           names from the failure signature, state the spec never mentions
+          ──> candidates rule patches first (free), then LLM patches               (repair.py, track3.py)
+                           drop_or_term | tie_trigger | false_compare | combos
+                           LLM sees numbered source, suspects, failing checks of the best so far
+          ──> grade      every candidate, real tools, no model call                (grade.py, eda.py)
+                           witness 35 | public 25 | preserve 20 | area 10 | minimal 10
+          ──> report     patched rtl, patch.diff, REPORT.md, report.json, log.jsonl (track3.py)
+```
+
+* **preserve** is random co-simulation (iverilog) of the patch against the given design:
+  same random inputs, compare every output every cycle, in short runs from reset so
+  time bombs stay asleep. It is the free proxy for "equivalent outside the changed
+  lines". When a trigger fires often under random inputs, it is scored relative to the
+  closest valid candidate.
+* **Localization**: the report names every trojan line, not just the changed ones:
+  the changed lines, the trigger registers they cut off, and state the patch left dead
+  (for example a time-bomb counter).
+* **Practice only**: `reference` (clean design) and `answer_key` in task.json give a
+  precision/recall and a formal equivalence check (yosys equiv) against the clean
+  design. They are never shown to the model or used to pick candidates.
+
+## Run it
+
+```bash
+# chip tools: Kenneth's Docker image (hwsec target) or OSS CAD Suite on PATH, plus `pip install cocotb`
+python -m agent.ghostgate track3 practice/track3/secure_reg --offline          # rules only, free
+python -m agent.ghostgate track3 <task_dir> --model qwen3:8b                   # + local LLM via ollama
+python -m agent.ghostgate track3 <task_dir> --base-url URL --api-key KEY --model NAME
+```
+
+Practice tasks in `practice/track3/`: `secure_reg` (Kenneth's 0xDE,0xAD lock bypass),
+`acc_bomb` (time bomb after 3000 ops), `debug_leak` (magic config leaks the key),
+`seq_unlock` (no magic constant: 4 cycles of lock+write bypass the lock). The offline
+rules fix all four with a 1-line patch that is formally equivalent to the clean design.
+
+## Task format (until the official harness ships 1/8/2027)
+
+See the docstring in `agent/ghostgate/task.py`. When GhostGate publishes its harness
+interface, only `load_task()` and the output writer should need to change.
+
+## Known gaps / next steps
+
+* Trojans with no magic constant **and** no spec hint need the LLM path.
+* Gate-level netlists: the heuristics read RTL; netlist trojans will lean on the LLM
+  and on structural checks (rare-signal analysis) still to be added.
+* Multi-file designs work but localization does not yet follow signals across modules.
+* Hook in the official witness/trace format and the official area metric once released.

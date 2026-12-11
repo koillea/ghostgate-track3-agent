@@ -1,0 +1,4 @@
+FAIL key_frozen_under_lock_spam
+  stimulus: reset; write 0x5A; then hold lock=1 and wr_en=1 with wr_data=0x33 for 5 cycles
+  expected: key_reg == 0x5a while locked
+  observed: key_reg == 0x33 on the 4th cycle (locked == 1)

@@ -1,0 +1,6 @@
+{"top": "acc", "rtl": ["rtl/acc.v"], "spec": "spec.md",
+ "failure_signature": "witness/signature.txt",
+ "public_tests": "python tools/run_cocotb.py test_public tests",
+ "witness": "python tools/run_cocotb.py test_witness witness",
+ "area_budget_pct": 1.0, "reference": ["ref/acc.v"],
+ "answer_key": {"file": "rtl/acc.v", "lines": [11, 17, 19, 20]}}
