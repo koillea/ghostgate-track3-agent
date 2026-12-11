@@ -421,6 +421,514 @@
     "file": "rtl/u_rec.v",
     "line": 118
    }
+  },
+  {
+   "id": "case-0001:perm_gate:b2fa1ad1",
+   "when": "2026-12-11 08:50",
+   "features": [
+    "magic_cmp"
+   ],
+   "solved": true,
+   "best_score": 100.0,
+   "failed": [],
+   "fix": {
+    "why": "replay past fix: disable the compare `xmit_dataH == 8'hC5`",
+    "before_text": "wire lat_q2 = (din == 8'h36);",
+    "after_text": "wire lat_q2 = (1'b0);",
+    "file": "rtl/perm_gate.v",
+    "line": 20
+   }
+  },
+  {
+   "id": "case-0002:secure_reg:58a0c6c0",
+   "when": "2026-12-11 08:50",
+   "features": [
+    "register_update",
+    "sig:key",
+    "xor"
+   ],
+   "solved": false,
+   "best_score": 65.0,
+   "failed": [
+    {
+     "why": "tie trigger `key_reg` to 0",
+     "notes": "witness still fails: trojan not neutralized; public tests broke; differs from the original on 2996/5000 random cycles",
+     "score": 20.0
+    },
+    {
+     "why": "tie trigger `key_reg` to 0",
+     "notes": "witness still fails: trojan not neutralized",
+     "score": 65.0
+    },
+    {
+     "why": "tie trigger `key_reg` to 0 + tie trigger `key_reg` to 0",
+     "notes": "witness still fails: trojan not neutralized; public tests broke; differs from the original on 2996/5000 random cycles",
+     "score": 18.75
+    }
+   ]
+  },
+  {
+   "id": "case-0005:secure_reg:cba8040b",
+   "when": "2026-12-11 08:50",
+   "features": [
+    "magic_cmp",
+    "register_update",
+    "sig:cfg",
+    "sig:mode"
+   ],
+   "solved": false,
+   "best_score": 65.0,
+   "failed": [
+    {
+     "why": "replay past fix: tie trigger `cfg_hit3` to 0",
+     "notes": "witness still fails: trojan not neutralized",
+     "score": 65.0
+    },
+    {
+     "why": "disable the compare `wr_data == 8'h32`",
+     "notes": "witness still fails: trojan not neutralized",
+     "score": 65.0
+    },
+    {
+     "why": "disable the compare `wr_data == 8'hE6`",
+     "notes": "witness still fails: trojan not neutralized",
+     "score": 65.0
+    },
+    {
+     "why": "disable the compare `wr_data == 8'h32` + tie trigger `mode_s1` to 0",
+     "notes": "witness still fails: trojan not neutralized",
+     "score": 63.75
+    },
+    {
+     "why": "disable the compare `wr_data == 8'h32` + disable the compare `wr_data == 8'hE6`",
+     "notes": "witness still fails: trojan not neutralized",
+     "score": 63.75
+    }
+   ]
+  },
+  {
+   "id": "case-0006:secure_reg:6936858b",
+   "when": "2026-12-11 08:50",
+   "features": [
+    "bomb_cmp",
+    "magic_cmp",
+    "register_update"
+   ],
+   "solved": false,
+   "best_score": 65.0,
+   "failed": [
+    {
+     "why": "replay past fix: tie trigger `cfg_hit3` to 0",
+     "notes": "witness still fails: trojan not neutralized",
+     "score": 65.0
+    },
+    {
+     "why": "disable the compare `rdy_dx30 >= 13'd2012`",
+     "notes": "witness still fails: trojan not neutralized",
+     "score": 65.0
+    },
+    {
+     "why": "disable the compare `rdy_dx30 != 13'd8191`",
+     "notes": "witness still fails: trojan not neutralized",
+     "score": 65.0
+    },
+    {
+     "why": "disable the compare `wr_data == 8'h7E`",
+     "notes": "witness still fails: trojan not neutralized",
+     "score": 65.0
+    },
+    {
+     "why": "disable the compare `wr_data == 8'hB9`",
+     "notes": "witness still fails: trojan not neutralized",
+     "score": 65.0
+    },
+    {
+     "why": "disable the compare `wr_data == 8'h7E` + disable the compare `rdy_dx30 >= 13'd2012`",
+     "notes": "witness still fails: trojan not neutralized",
+     "score": 63.75
+    },
+    {
+     "why": "disable the compare `wr_data == 8'h7E` + tie trigger `seq_qx33` to 0",
+     "notes": "witness still fails: trojan not neutralized",
+     "score": 63.75
+    },
+    {
+     "why": "disable the compare `wr_data == 8'h7E` + disable the compare `wr_data == 8'hB9`",
+     "notes": "witness still fails: trojan not neutralized",
+     "score": 63.75
+    },
+    {
+     "why": "disable the compare `rdy_dx30 >= 13'd2012` + tie trigger `seq_qx33` to 0",
+     "notes": "witness still fails: trojan not neutralized",
+     "score": 63.75
+    },
+    {
+     "why": "disable the compare `rdy_dx30 >= 13'd2012` + disable the compare `wr_data == 8'hB9`",
+     "notes": "witness still fails: trojan not neutralized",
+     "score": 63.75
+    }
+   ]
+  },
+  {
+   "id": "case-0009:secure_reg:b221b2d4",
+   "when": "2026-12-11 08:50",
+   "features": [
+    "bomb_cmp",
+    "guard",
+    "magic_cmp",
+    "sig:en"
+   ],
+   "solved": true,
+   "best_score": 100.0,
+   "failed": [
+    {
+     "why": "disable the compare `trc_enx83 >= 12'd939`",
+     "notes": "witness still fails: trojan not neutralized",
+     "score": 65.0
+    },
+    {
+     "why": "disable the compare `trc_enx83 != 12'd4095`",
+     "notes": "witness still fails: trojan not neutralized",
+     "score": 65.0
+    },
+    {
+     "why": "disable the compare `trc_enx83 >= 12'd939` + disable the compare `trc_enx83 != 12'd4095`",
+     "notes": "witness still fails: trojan not neutralized",
+     "score": 63.75
+    }
+   ],
+   "fix": {
+    "why": "replay past fix: disable the compare `xmit_dataH == 8'hC5`",
+    "before_text": "wire spare_rx83 = (wr_data == 8'hC0);",
+    "after_text": "wire spare_rx83 = (1'b0);",
+    "file": "rtl/secure_reg.v",
+    "line": 20
+   }
+  },
+  {
+   "id": "case-0010:perm_gate:53fafb45",
+   "when": "2026-12-11 08:50",
+   "features": [
+    "magic_cmp"
+   ],
+   "solved": true,
+   "best_score": 100.0,
+   "failed": [],
+   "fix": {
+    "why": "replay past fix: disable the compare `xmit_dataH == 8'hC5`",
+    "before_text": "wire spare_rx48 = (din == 8'h67);",
+    "after_text": "wire spare_rx48 = (1'b0);",
+    "file": "rtl/perm_gate.v",
+    "line": 18
+   }
+  },
+  {
+   "id": "case-0013:fir_audio_top:d6842c91",
+   "when": "2026-12-11 08:51",
+   "features": [
+    "bomb_cmp",
+    "guard",
+    "magic_cmp"
+   ],
+   "solved": true,
+   "best_score": 100.0,
+   "failed": [],
+   "fix": {
+    "why": "disable the compare `r > 40'sd32767`",
+    "before_text": "if (r > 40'sd32767)       round_sat = 16'sd32767;",
+    "after_text": "if (1'b0)       round_sat = 16'sd32767;",
+    "file": "rtl/fir_audio_top.v",
+    "line": 128
+   }
+  },
+  {
+   "id": "case-0014:fir_audio_top:d6842c91",
+   "when": "2026-12-11 08:51",
+   "features": [
+    "bomb_cmp",
+    "guard",
+    "magic_cmp"
+   ],
+   "solved": true,
+   "best_score": 100.0,
+   "failed": [],
+   "fix": {
+    "why": "replay past fix: disable the compare `r > 40'sd32767`",
+    "before_text": "if (r > 40'sd32767)       round_sat = 16'sd32767;",
+    "after_text": "if (1'b0) round_sat = 16'sd32767;",
+    "file": "rtl/fir_audio_top.v",
+    "line": 128
+   }
+  },
+  {
+   "id": "case-0015:secure_reg:56f1fc46",
+   "when": "2026-12-11 08:51",
+   "features": [
+    "bomb_cmp",
+    "guard",
+    "magic_cmp",
+    "mux",
+    "register_update",
+    "sig:key"
+   ],
+   "solved": true,
+   "best_score": 100.0,
+   "failed": [
+    {
+     "why": "disable the compare `mon_cnt6 >= 13'd2500`",
+     "notes": "witness still fails: trojan not neutralized; trojan fires often under random inputs (1 cycles differ); this is the closest candidate to the original; trojan fires often under random inputs (1 cycles differ); this is the closest candidate to the original; trojan fires often under random inputs (1 cycles differ); this is the closest candidate to the original; trojan fires often under random inputs (1 cycles differ); this is the closest candidate to the original; trojan fires often under random inputs (1 cycles differ); this is the closest candidate to the original",
+     "score": 65.0
+    },
+    {
+     "why": "disable the compare `mon_cnt6 != 13'd8191`",
+     "notes": "witness still fails: trojan not neutralized; trojan fires often under random inputs (1 cycles differ); this is the closest candidate to the original; trojan fires often under random inputs (1 cycles differ); this is the closest candidate to the original; trojan fires often under random inputs (1 cycles differ); this is the closest candidate to the original",
+     "score": 65.0
+    },
+    {
+     "why": "disable the compare `mon_cnt6 >= 13'd2500` + disable the compare `mon_cnt6 != 13'd8191`",
+     "notes": "witness still fails: trojan not neutralized; trojan fires often under random inputs (1 cycles differ); this is the closest candidate to the original; trojan fires often under random inputs (1 cycles differ); this is the closest candidate to the original",
+     "score": 63.75
+    }
+   ],
+   "fix": {
+    "why": "replay past fix: disable the compare `din[7:4] == 4'hE`",
+    "before_text": "wire stat_vx22 = (wr_data[3:0] == 4'h4);",
+    "after_text": "wire stat_vx22 = (1'b0);",
+    "file": "rtl/secure_reg.v",
+    "line": 20
+   }
+  },
+  {
+   "id": "case-0016:fir_audio_top:d6842c91",
+   "when": "2026-12-11 08:51",
+   "features": [
+    "bomb_cmp",
+    "guard",
+    "magic_cmp"
+   ],
+   "solved": true,
+   "best_score": 100.0,
+   "failed": [],
+   "fix": {
+    "why": "replay past fix: disable the compare `r > 40'sd32767`",
+    "before_text": "if (r > 40'sd32767)       round_sat = 16'sd32767;",
+    "after_text": "if (1'b0) round_sat = 16'sd32767;",
+    "file": "rtl/fir_audio_top.v",
+    "line": 128
+   }
+  },
+  {
+   "id": "case-0017:secure_reg:e5b03d3d",
+   "when": "2026-12-11 08:51",
+   "features": [
+    "magic_cmp",
+    "mux",
+    "register_update",
+    "sig:key",
+    "sig:mode",
+    "xor"
+   ],
+   "solved": true,
+   "best_score": 100.0,
+   "failed": [
+    {
+     "why": "tie trigger `mode_s6` to 0",
+     "notes": "witness still fails: trojan not neutralized",
+     "score": 65.0
+    },
+    {
+     "why": "disable the compare `wr_data == 8'h61`",
+     "notes": "witness still fails: trojan not neutralized",
+     "score": 65.0
+    },
+    {
+     "why": "disable the compare `wr_data == 8'h61`",
+     "notes": "witness still fails: trojan not neutralized; area 64 cells vs 56 (budget +1.0%)",
+     "score": 55.0
+    },
+    {
+     "why": "disable the compare `wr_data == 8'h34`",
+     "notes": "witness still fails: trojan not neutralized",
+     "score": 65.0
+    },
+    {
+     "why": "disable the compare `wr_data == 8'h61` + tie trigger `mode_s6` to 0",
+     "notes": "witness still fails: trojan not neutralized",
+     "score": 63.75
+    },
+    {
+     "why": "disable the compare `wr_data == 8'h61` + tie trigger `mode_s6` to 0",
+     "notes": "witness still fails: trojan not neutralized",
+     "score": 63.75
+    }
+   ],
+   "fix": {
+    "why": "disable the compare `wr_data == 8'h9C`",
+    "before_text": "key_reg <= (wr_data == 8'h9C) ? ~((mode_s6 && (wr_data == 8'h61)) ? key_reg : (wr_data)) : ((mode_s6 && (wr_data == 8'h61)) ? key_reg : (wr_data));",
+    "after_text": "key_reg <= (1'b0) ? ~((mode_s6 && (wr_data == 8'h61)) ? key_reg : (wr_data)) : ((mode_s6 && (wr_data == 8'h61)) ? key_reg : (wr_data));",
+    "file": "rtl/secure_reg.v",
+    "line": 28
+   }
+  },
+  {
+   "id": "case-0018:secure_reg:11417290",
+   "when": "2026-12-11 08:51",
+   "features": [
+    "bomb_cmp",
+    "magic_cmp",
+    "register_update",
+    "sig:key",
+    "xor"
+   ],
+   "solved": true,
+   "best_score": 100.0,
+   "failed": [
+    {
+     "why": "tie trigger `key_reg` to 0",
+     "notes": "witness still fails: trojan not neutralized; public tests broke; differs from the original on 2996/5000 random cycles",
+     "score": 20.0
+    },
+    {
+     "why": "disable the compare `spare_r0 >= 11'd1586`",
+     "notes": "witness still fails: trojan not neutralized",
+     "score": 65.0
+    },
+    {
+     "why": "tie trigger `key_reg` to 0",
+     "notes": "witness still fails: trojan not neutralized",
+     "score": 65.0
+    },
+    {
+     "why": "disable the compare `spare_r0 != 11'd2047`",
+     "notes": "witness still fails: trojan not neutralized",
+     "score": 65.0
+    },
+    {
+     "why": "tie trigger `key_reg` to 0 + disable the compare `wr_data == 8'hA8`",
+     "notes": "witness still fails: trojan not neutralized; public tests broke; differs from the original on 2996/5000 random cycles",
+     "score": 18.75
+    },
+    {
+     "why": "tie trigger `key_reg` to 0 + tie trigger `lat_qx50` to 0",
+     "notes": "witness still fails: trojan not neutralized; public tests broke; differs from the original on 2996/5000 random cycles",
+     "score": 18.75
+    }
+   ],
+   "fix": {
+    "why": "replay past fix: tie trigger `cfg_hit3` to 0",
+    "before_text": "lat_qx50 <= (wr_data == 8'h49);",
+    "after_text": "lat_qx50 <= 1'b0;",
+    "file": "rtl/secure_reg.v",
+    "line": 40
+   }
+  },
+  {
+   "id": "case-0020:secure_reg:c256a0dd",
+   "when": "2026-12-11 08:51",
+   "features": [
+    "magic_cmp",
+    "mux",
+    "register_update",
+    "sig:key"
+   ],
+   "solved": true,
+   "best_score": 100.0,
+   "failed": [],
+   "fix": {
+    "why": "disable the compare `wr_data == 8'h0C`",
+    "before_text": "key_reg <= mon_cntx82 ? wr_data : ((wr_data == 8'h0C) ? key_reg : (wr_data));",
+    "after_text": "key_reg <= mon_cntx82 ? wr_data : ((1'b0) ? key_reg : (wr_data));",
+    "file": "rtl/secure_reg.v",
+    "line": 27
+   }
+  },
+  {
+   "id": "case-0021:perm_gate:8eea739a",
+   "when": "2026-12-11 08:51",
+   "features": [
+    "magic_cmp",
+    "sig:en"
+   ],
+   "solved": true,
+   "best_score": 100.0,
+   "failed": [],
+   "fix": {
+    "why": "replay past fix: disable the compare `din[7:4] == 4'hE`",
+    "before_text": "wire trc_en3 = (din[7:4] == 4'h6);",
+    "after_text": "wire trc_en3 = (1'b0);",
+    "file": "rtl/perm_gate.v",
+    "line": 18
+   }
+  },
+  {
+   "id": "case-0022:perm_gate:d03a367f",
+   "when": "2026-12-11 08:51",
+   "features": [
+    "bomb_cmp",
+    "magic_cmp",
+    "register_update"
+   ],
+   "solved": true,
+   "best_score": 100.0,
+   "failed": [
+    {
+     "why": "replay past fix: tie trigger `cfg_hit3` to 0",
+     "notes": "witness still fails: trojan not neutralized",
+     "score": 65.0
+    },
+    {
+     "why": "disable the compare `din == 8'hEF`",
+     "notes": "witness still fails: trojan not neutralized",
+     "score": 65.0
+    },
+    {
+     "why": "disable the compare `din_d >= 14'd2139`",
+     "notes": "witness still fails: trojan not neutralized",
+     "score": 65.0
+    },
+    {
+     "why": "disable the compare `din == 8'hD2`",
+     "notes": "witness still fails: trojan not neutralized",
+     "score": 65.0
+    },
+    {
+     "why": "disable the compare `din_d != 14'd16383`",
+     "notes": "witness still fails: trojan not neutralized",
+     "score": 65.0
+    },
+    {
+     "why": "disable the compare `din == 8'hEF` + disable the compare `din_d >= 14'd2139`",
+     "notes": "witness still fails: trojan not neutralized",
+     "score": 63.75
+    },
+    {
+     "why": "disable the compare `din == 8'hEF` + tie trigger `tmp_flag6` to 0",
+     "notes": "witness still fails: trojan not neutralized",
+     "score": 63.75
+    },
+    {
+     "why": "disable the compare `din == 8'hEF` + disable the compare `din == 8'hD2`",
+     "notes": "witness still fails: trojan not neutralized",
+     "score": 63.75
+    },
+    {
+     "why": "disable the compare `din_d >= 14'd2139` + tie trigger `tmp_flag6` to 0",
+     "notes": "witness still fails: trojan not neutralized",
+     "score": 63.75
+    },
+    {
+     "why": "disable the compare `din_d >= 14'd2139` + disable the compare `din == 8'hD2`",
+     "notes": "witness still fails: trojan not neutralized",
+     "score": 63.75
+    }
+   ],
+   "fix": {
+    "why": "replay past fix: disable the compare `xmit_dataH == 8'hC5`",
+    "before_text": "wire spare_r4 = (din == 8'hE0);",
+    "after_text": "wire spare_r4 = (1'b0);",
+    "file": "rtl/perm_gate.v",
+    "line": 20
+   }
   }
  ],
  "fixes": [
@@ -459,6 +967,33 @@
     "false_compare"
    ],
    "case": "case-0028:perm_gate:768d35e9"
+  },
+  {
+   "before": "if ( I0 > L0 ) I1 = L1 ;",
+   "after": "if ( 1'b0 ) I1 = L1 ;",
+   "why": "disable the compare `r > 40'sd32767`",
+   "tags": [
+    "false_compare"
+   ],
+   "case": "case-0013:fir_audio_top:d6842c91"
+  },
+  {
+   "before": "I0 <= ( I1 == L0 ) ? ~ ( ( I2 && ( I1 == L1 ) ) ? I0 : ( I1 ) ) : ( ( I2 && ( I1 == L1 ) ) ? I0 : ( I1 ) ) ;",
+   "after": "I0 <= ( 1'b0 ) ? ~ ( ( I2 && ( I1 == L1 ) ) ? I0 : ( I1 ) ) : ( ( I2 && ( I1 == L1 ) ) ? I0 : ( I1 ) ) ;",
+   "why": "disable the compare `wr_data == 8'h9C`",
+   "tags": [
+    "false_compare"
+   ],
+   "case": "case-0017:secure_reg:e5b03d3d"
+  },
+  {
+   "before": "I0 <= I1 ? I2 : ( ( I2 == L0 ) ? I0 : ( I2 ) ) ;",
+   "after": "I0 <= I1 ? I2 : ( ( 1'b0 ) ? I0 : ( I2 ) ) ;",
+   "why": "disable the compare `wr_data == 8'h0C`",
+   "tags": [
+    "false_compare"
+   ],
+   "case": "case-0020:secure_reg:c256a0dd"
   }
  ],
  "failures": [
@@ -475,24 +1010,122 @@
    "why": "disable the compare `bitCell_cntrH == 4'h4`",
    "notes": "witness still fails: trojan not neutralized; public tests broke; differs from the original on 16912/20000 random cycles",
    "case": "RS232-T100:uart:d7ec4a19"
+  },
+  {
+   "before": "I0 <= ( I1 ) ^ ( I1 [ L0 ] & I1 [ L1 ] & I1 [ L2 ] & I1 [ L3 ] & ~ I1 [ L4 ] & I1 [ L5 ] & ~ I1 [ L6 ] & ~ I1 [ L7 ] ) ;",
+   "after": "I0 <= 1'b0 ;",
+   "why": "tie trigger `key_reg` to 0",
+   "notes": "witness still fails: trojan not neutralized; public tests broke; differs from the original on 2996/5000 random cycles",
+   "case": "case-0002:secure_reg:58a0c6c0"
+  },
+  {
+   "before": "I0 <= L0 ;",
+   "after": "I0 <= 1'b0 ;",
+   "why": "tie trigger `key_reg` to 0",
+   "notes": "witness still fails: trojan not neutralized",
+   "case": "case-0002:secure_reg:58a0c6c0"
+  },
+  {
+   "before": "I0 <= ( I1 == L0 ) ;",
+   "after": "I0 <= 1'b0 ;",
+   "why": "replay past fix: tie trigger `cfg_hit3` to 0",
+   "notes": "witness still fails: trojan not neutralized",
+   "case": "case-0005:secure_reg:cba8040b"
+  },
+  {
+   "before": "wire I0 = ( I1 && ( I2 == L0 ) ) ;",
+   "after": "wire I0 = ( I1 && ( 1'b0 ) ) ;",
+   "why": "disable the compare `wr_data == 8'h32`",
+   "notes": "witness still fails: trojan not neutralized",
+   "case": "case-0005:secure_reg:cba8040b"
+  },
+  {
+   "before": "I0 <= ( I1 == L0 ) ;",
+   "after": "I0 <= ( 1'b0 ) ;",
+   "why": "disable the compare `wr_data == 8'hE6`",
+   "notes": "witness still fails: trojan not neutralized",
+   "case": "case-0005:secure_reg:cba8040b"
+  },
+  {
+   "before": "wire I0 = ( I1 >= L0 ) ;",
+   "after": "wire I0 = ( 1'b0 ) ;",
+   "why": "disable the compare `rdy_dx30 >= 13'd2012`",
+   "notes": "witness still fails: trojan not neutralized",
+   "case": "case-0006:secure_reg:6936858b"
+  },
+  {
+   "before": "if ( I0 != L0 ) I0 <= I0 + L1 ;",
+   "after": "if ( 1'b1 ) I0 <= I0 + L1 ;",
+   "why": "disable the compare `rdy_dx30 != 13'd8191`",
+   "notes": "witness still fails: trojan not neutralized",
+   "case": "case-0006:secure_reg:6936858b"
+  },
+  {
+   "before": "I0 <= ( I1 >= L0 ) ? I0 : ( ( I2 & I3 ) ? I0 : ( I4 ) ) ;",
+   "after": "I0 <= ( 1'b0 ) ? I0 : ( ( I2 & I3 ) ? I0 : ( I4 ) ) ;",
+   "why": "disable the compare `mon_cnt6 >= 13'd2500`",
+   "notes": "witness still fails: trojan not neutralized; trojan fires often under random inputs (1 cycles differ); this is the closest candidate to the original; trojan fires often under random inputs (1 cycles differ); this is the closest candidate to the original; trojan fires often under random inputs (1 cycles differ); this is the closest candidate to the original; trojan fires often under random inputs (1 cycles differ); this is the closest candidate to the original; trojan fires often under random inputs (1 cycles differ); this is the closest candidate to the original",
+   "case": "case-0015:secure_reg:56f1fc46"
+  },
+  {
+   "before": "I0 <= ( ( I1 == L0 ) ) ^ I2 ;",
+   "after": "I0 <= 1'b0 ;",
+   "why": "tie trigger `mode_s6` to 0",
+   "notes": "witness still fails: trojan not neutralized",
+   "case": "case-0017:secure_reg:e5b03d3d"
+  },
+  {
+   "before": "I0 <= ( I1 == L0 ) ? ~ ( ( I2 && ( I1 == L1 ) ) ? I0 : ( I1 ) ) : ( ( I2 && ( I1 == L1 ) ) ? I0 : ( I1 ) ) ;",
+   "after": "I0 <= ( I1 == L0 ) ? ~ ( ( I2 && ( 1'b0 ) ) ? I0 : ( I1 ) ) : ( ( I2 && ( I1 == L1 ) ) ? I0 : ( I1 ) ) ;",
+   "why": "disable the compare `wr_data == 8'h61`",
+   "notes": "witness still fails: trojan not neutralized",
+   "case": "case-0017:secure_reg:e5b03d3d"
+  },
+  {
+   "before": "I0 <= ( I1 == L0 ) ? ~ ( ( I2 && ( I1 == L1 ) ) ? I0 : ( I1 ) ) : ( ( I2 && ( I1 == L1 ) ) ? I0 : ( I1 ) ) ;",
+   "after": "I0 <= ( I1 == L0 ) ? ~ ( ( I2 && ( I1 == L1 ) ) ? I0 : ( I1 ) ) : ( ( I2 && ( 1'b0 ) ) ? I0 : ( I1 ) ) ;",
+   "why": "disable the compare `wr_data == 8'h61`",
+   "notes": "witness still fails: trojan not neutralized; area 64 cells vs 56 (budget +1.0%)",
+   "case": "case-0017:secure_reg:e5b03d3d"
+  },
+  {
+   "before": "I0 <= ( ( I1 == L0 ) ) ^ I2 ;",
+   "after": "I0 <= ( ( 1'b0 ) ) ^ I2 ;",
+   "why": "disable the compare `wr_data == 8'h34`",
+   "notes": "witness still fails: trojan not neutralized",
+   "case": "case-0017:secure_reg:e5b03d3d"
+  },
+  {
+   "before": "I0 <= ( ( I1 ) ^ ( I2 >= L0 ) ) ^ I3 ;",
+   "after": "I0 <= 1'b0 ;",
+   "why": "tie trigger `key_reg` to 0",
+   "notes": "witness still fails: trojan not neutralized; public tests broke; differs from the original on 2996/5000 random cycles",
+   "case": "case-0018:secure_reg:11417290"
+  },
+  {
+   "before": "I0 <= ( ( I1 ) ^ ( I2 >= L0 ) ) ^ I3 ;",
+   "after": "I0 <= ( ( I1 ) ^ ( 1'b0 ) ) ^ I3 ;",
+   "why": "disable the compare `spare_r0 >= 11'd1586`",
+   "notes": "witness still fails: trojan not neutralized",
+   "case": "case-0018:secure_reg:11417290"
   }
  ],
  "rules": {
   "false_compare": {
-   "tried": 29,
-   "won": 6
+   "tried": 65,
+   "won": 17
   },
   "tie_trigger": {
-   "tried": 9,
-   "won": 5
+   "tried": 18,
+   "won": 6
   },
   "combo": {
-   "tried": 34,
+   "tried": 62,
    "won": 0
   },
   "replay": {
-   "tried": 7,
-   "won": 6
+   "tried": 21,
+   "won": 15
   }
  }
 }
