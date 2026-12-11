@@ -293,9 +293,16 @@ def test_verifier_rejects_fakes_and_hides_the_answer_key(tmp_path: Path) -> None
 def test_arena_runs_the_whole_line(tmp_path: Path) -> None:
     from agent.ghostgate.arena import load_designs, run_arena
     designs = [d for d in load_designs([str(PRACTICE)]) if d.name in ("secure_reg", "debug_leak")]
-    s = run_arena(designs, tmp_path / "a", minutes=6, max_cases=2, seed=2)
+    pad = tmp_path / "pad"
+    s = run_arena(designs, tmp_path / "a", minutes=6, max_cases=2, seed=2, pad_dir=pad)
     assert s["generated"] >= 1
     assert (tmp_path / "a" / "ARENA.md").exists()
-    assert (tmp_path / "a" / "scratchpad" / "generator.json").exists()
+    assert (pad / "generator.json").exists()
+    # the finished run is summarised for every agent, and the next run reads it
+    from agent.ghostgate.arena import Generator, history_text, past_runs
+    assert len(past_runs(pad)) == 1 and list((pad / "runs").glob("*.md"))
+    for agent in ("generator", "verifier", "repairer"):
+        assert history_text(pad, agent).startswith("run ")
+    assert "earlier arena runs" in Generator(pad, tmp_path / "g", designs).lessons()
     rows = [json.loads(x) for x in (tmp_path / "a" / "history.jsonl").read_text().splitlines()]
     assert any(r["kind"] == "repair" for r in rows)

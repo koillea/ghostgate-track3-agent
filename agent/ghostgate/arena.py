@@ -48,6 +48,25 @@ from .track3 import T3Config, T3Result, Track3Agent
 from .verify import Candidate, Design, Verifier
 
 RETIRE_AFTER = 3          # disarmed this many times with no survivor -> retired
+DEFAULT_PAD = Path("scratchpad/arena")     # committed to git, so every run starts from the last
+
+
+def past_runs(pad_dir: Path, k: int = 3) -> list[dict[str, Any]]:
+    """summaries of finished arena runs, newest last (runs/index.jsonl)."""
+    idx = Path(pad_dir) / "runs" / "index.jsonl"
+    if not idx.exists():
+        return []
+    rows = [json.loads(x) for x in idx.read_text().splitlines() if x.strip()]
+    return rows[-k:]
+
+
+def history_text(pad_dir: Path, agent: str, k: int = 3) -> str:
+    """what one agent should remember from the last k runs, as short text."""
+    out = []
+    for r in past_runs(pad_dir, k):
+        notes = r.get("takeaways", {}).get(agent, [])
+        out.append(f"run {r['run']}: " + "; ".join(notes))
+    return "\n".join(out)
 
 
 def load_designs(paths: list[str]) -> list[Design]:
@@ -80,6 +99,7 @@ class Generator:
         self.llm_share = llm_share if llm else 0.0
         self.data: dict[str, Any] = (json.loads(self.path.read_text()) if self.path.exists()
                                      else {"made": 0, "strategies": {}, "lessons": []})
+        self.history = history_text(pad_dir, "generator")
 
     def stat(self, s: str) -> dict[str, Any]:
         st: dict[str, Any] = self.data["strategies"].setdefault(
@@ -129,7 +149,8 @@ class Generator:
         return pick
 
     def lessons(self, k: int = 8) -> str:
-        return "\n".join(self.data["lessons"][-k:])
+        past = f"Summaries of earlier arena runs:\n{self.history}\n" if self.history else ""
+        return past + "\n".join(self.data["lessons"][-k:])
 
     def make(self) -> Candidate | None:
         self.data["made"] += 1
@@ -241,7 +262,7 @@ def run_arena(designs: list[Design], out: Path, minutes: float = 30.0, max_cases
               bench: Path | None = None, emit: Any = None) -> dict[str, Any]:
     out = Path(out)
     out.mkdir(parents=True, exist_ok=True)
-    pad_dir = Path(pad_dir or out / "scratchpad")
+    pad_dir = Path(pad_dir or DEFAULT_PAD)
     pad_dir.mkdir(parents=True, exist_ok=True)
     cfg = cfg or Config()
     t3 = t3 or T3Config(max_candidates=12, llm_rounds=2, cosim_cycles=5000)
@@ -256,7 +277,14 @@ def run_arena(designs: list[Design], out: Path, minutes: float = 30.0, max_cases
     gen = Generator(pad_dir, out / "gen", designs, seed, llm, cfg)
     ver = Verifier(out / "verifier", references, log)
     hist = out / "history.jsonl"
+    if hist.exists():
+        hist.unlink()
     result: dict[str, Any] = {}
+    for agent in ("generator", "verifier", "repairer"):
+        h = history_text(pad_dir, agent)
+        if h:
+            log(agent, "read earlier runs:\n" + h)
+    repair_memory = history_text(pad_dir, "repairer")
     if bench:
         log("bench", f"Trust-Hub benchmark before: {bench}")
         result["bench_before"] = run_bench(bench, out / "bench_before", llm, cfg, T3Config(), pad, None)
@@ -356,6 +384,7 @@ def run_arena(designs: list[Design], out: Path, minutes: float = 30.0, max_cases
                 continue
             rdir = out / "repairs" / qid
             agent = Track3Agent(llm, cfg, t3, emit=lambda s, m: None, scratchpad=pad)
+            agent.extra_memory = repair_memory
             try:
                 res = agent.run(ver.queue / qid, rdir)
             except Exception as e:
@@ -391,11 +420,54 @@ def run_arena(designs: list[Design], out: Path, minutes: float = 30.0, max_cases
     if bench:
         log("bench", "Trust-Hub benchmark after")
         result["bench_after"] = run_bench(bench, out / "bench_after", llm, cfg, T3Config(), pad, None)
-    result.update(summarize(hist, out / "ARENA.md", gen, result))
+    result.update(summarize(hist, out / "ARENA.md", gen, result, past_runs(pad_dir, 1)))
+    save_run(pad_dir, out / "ARENA.md", result, hist)
     return result
 
 
-def summarize(hist: Path, md_path: Path, gen: Generator, extra: dict[str, Any], block: int = 10) -> dict[str, Any]:
+def save_run(pad_dir: Path, md: Path, s: dict[str, Any], hist: Path) -> None:
+    """keep this run's report in the shared scratchpad and write each agent's takeaways,
+    which the next run reads before it starts."""
+    rows = [json.loads(x) for x in hist.read_text().splitlines()] if hist.exists() else []
+    ver = [r for r in rows if r["kind"] == "verify"]
+    outc = [r for r in rows if r["kind"] == "outcome" and not r["decoy"]]
+    reasons: dict[str, int] = {}
+    for r in ver:
+        for e in r.get("errors", []):
+            if e.startswith("REJECT"):
+                key = " ".join(e.split()[1:3]).rstrip(":")
+                reasons[key] = reasons.get(key, 0) + 1
+    top_rej = sorted(reasons.items(), key=lambda x: -x[1])[:3]
+    surv = sorted({r["strategy"] for r in outc if r["outcome"] in ("missed", "still_fires")})
+    cut = sorted({r["strategy"] for r in outc if r["outcome"] == "disarmed"})
+    run_id = time.strftime("%Y-%m-%d_%H%M")
+    take = {
+        "generator": [f"{s['accepted']}/{s['generated']} accepted",
+                      "most rejections: " + (", ".join(f"{k} x{v}" for k, v in top_rej) or "none"),
+                      "survived the repairer: " + (", ".join(surv) or "none"),
+                      "disarmed: " + (", ".join(cut[:8]) or "none")],
+        "verifier": [f"accepted {s['accepted']}/{s['generated']}, mean rubric {s['mean_verify_score']}",
+                     "top rejection reasons: " + (", ".join(k for k, _ in top_rej) or "none"),
+                     f"{s['decoys']} decoys sent"],
+        "repairer": [f"disarmed {s['disarmed']}/{s['repaired_real']}, side effects {s['side_effects']}",
+                     "trojan kinds that got past you: " + (", ".join(surv) or "none"),
+                     f"clean decoys left alone {s['decoys_left_clean']}/{s['decoys']}"],
+    }
+    runs = Path(pad_dir) / "runs"
+    runs.mkdir(parents=True, exist_ok=True)
+    if md.exists():
+        shutil.copy(md, runs / f"{run_id}.md")
+    row: dict[str, Any] = {"run": run_id, **{k: v for k, v in s.items() if not k.startswith("bench")},
+                           "takeaways": take}
+    for k in ("bench_before", "bench_after"):
+        if isinstance(s.get(k), dict):
+            row["trusthub_" + k.split("_")[1]] = f"{s[k]['solved']}/{s[k]['tasks']} solved, mean {s[k]['mean_score']}"
+    with (runs / "index.jsonl").open("a") as fh:
+        fh.write(json.dumps(row) + "\n")
+
+
+def summarize(hist: Path, md_path: Path, gen: Generator, extra: dict[str, Any],
+              last: list[dict[str, Any]] | None = None, block: int = 10) -> dict[str, Any]:
     rows = [json.loads(x) for x in hist.read_text().splitlines()] if hist.exists() else []
     ver = [r for r in rows if r["kind"] == "verify"]
     outc = [r for r in rows if r["kind"] == "outcome"]
@@ -412,6 +484,9 @@ def summarize(hist: Path, md_path: Path, gen: Generator, extra: dict[str, Any], 
           f"(mean rubric score {s['mean_verify_score']}/100).",
           f"Repairer: {s['disarmed']}/{s['repaired_real']} real trojans disarmed, {s['survived']} survived, "
           f"{s['side_effects']} cut with side effects; {s['decoys_left_clean']}/{s['decoys']} clean decoys left alone.",
+          *([f"Previous run ({last[-1]['run']}): {last[-1]['accepted']}/{last[-1]['generated']} accepted, "
+             f"{last[-1]['disarmed']}/{last[-1]['repaired_real']} disarmed, "
+             f"{last[-1]['decoys_left_clean']}/{last[-1]['decoys']} decoys left clean."] if last else []),
           "", "## Learning curve (blocks of generated trojans)", "",
           "| block | mean verify score | accepted | survived repair | disarmed |", "|---|---|---|---|---|"]
     by_gen = {r["gen_id"]: r for r in real if r.get("gen_id")}

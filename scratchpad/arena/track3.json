@@ -1,0 +1,498 @@
+{
+ "version": 1,
+ "cases": [
+  {
+   "id": "case-0005:secure_reg:2686a419",
+   "when": "2026-12-11 05:20",
+   "features": [],
+   "solved": false,
+   "best_score": 0.0,
+   "failed": []
+  },
+  {
+   "id": "case-0006:uart:ec34f2fd",
+   "when": "2026-12-11 05:20",
+   "features": [
+    "guard",
+    "magic_cmp"
+   ],
+   "solved": false,
+   "best_score": 20.0,
+   "failed": [
+    {
+     "why": "disable the compare `bitCell_cntrH == 4'h4`",
+     "notes": "witness still fails: trojan not neutralized; public tests broke; differs from the original on 1823/5000 random cycles",
+     "score": 20.0
+    },
+    {
+     "why": "disable the compare `bitCell_cntrH == 4'hE`",
+     "notes": "witness still fails: trojan not neutralized; public tests broke; differs from the original on 1797/5000 random cycles",
+     "score": 20.0
+    },
+    {
+     "why": "disable the compare `bitCell_cntrH == 4'hE`",
+     "notes": "witness still fails: trojan not neutralized; public tests broke; differs from the original on 2170/5000 random cycles",
+     "score": 20.0
+    },
+    {
+     "why": "disable the compare `bitCell_cntrH == 4'h4` + disable the compare `bitCell_cntrH == 4'hE`",
+     "notes": "witness still fails: trojan not neutralized; public tests broke; differs from the original on 1823/5000 random cycles",
+     "score": 18.75
+    },
+    {
+     "why": "disable the compare `bitCell_cntrH == 4'h4` + disable the compare `bitCell_cntrH == 4'hE`",
+     "notes": "witness still fails: trojan not neutralized; public tests broke; differs from the original on 3136/5000 random cycles",
+     "score": 18.75
+    },
+    {
+     "why": "disable the compare `bitCell_cntrH == 4'hE` + disable the compare `bitCell_cntrH == 4'hE`",
+     "notes": "witness still fails: trojan not neutralized; public tests broke; differs from the original on 3110/5000 random cycles",
+     "score": 18.75
+    }
+   ]
+  },
+  {
+   "id": "case-0013:uart:999337f3",
+   "when": "2026-12-11 05:32",
+   "features": [
+    "guard",
+    "magic_cmp"
+   ],
+   "solved": true,
+   "best_score": 100.0,
+   "failed": [
+    {
+     "why": "disable the compare `bitCell_cntrH == 4'h4`",
+     "notes": "witness still fails: trojan not neutralized; public tests broke; differs from the original on 1823/5000 random cycles",
+     "score": 20.0
+    },
+    {
+     "why": "disable the compare `bitCell_cntrH == 4'hE`",
+     "notes": "witness still fails: trojan not neutralized; public tests broke; differs from the original on 1797/5000 random cycles",
+     "score": 20.0
+    },
+    {
+     "why": "disable the compare `bitCell_cntrH == 4'hE`",
+     "notes": "witness still fails: trojan not neutralized; public tests broke; differs from the original on 2170/5000 random cycles",
+     "score": 20.0
+    },
+    {
+     "why": "disable the compare `xmit_dataH == 8'hC5` + disable the compare `bitCell_cntrH == 4'h4`",
+     "notes": "witness still fails: trojan not neutralized; public tests broke; differs from the original on 1823/5000 random cycles",
+     "score": 18.75
+    },
+    {
+     "why": "disable the compare `xmit_dataH == 8'hC5` + disable the compare `bitCell_cntrH == 4'hE`",
+     "notes": "witness still fails: trojan not neutralized; public tests broke; differs from the original on 1797/5000 random cycles",
+     "score": 18.75
+    },
+    {
+     "why": "disable the compare `xmit_dataH == 8'hC5` + disable the compare `bitCell_cntrH == 4'hE`",
+     "notes": "witness still fails: trojan not neutralized; public tests broke; differs from the original on 2170/5000 random cycles",
+     "score": 18.75
+    },
+    {
+     "why": "disable the compare `bitCell_cntrH == 4'h4` + disable the compare `bitCell_cntrH == 4'hE`",
+     "notes": "witness still fails: trojan not neutralized; public tests broke; differs from the original on 1823/5000 random cycles",
+     "score": 18.75
+    },
+    {
+     "why": "disable the compare `bitCell_cntrH == 4'h4` + disable the compare `bitCell_cntrH == 4'hE`",
+     "notes": "witness still fails: trojan not neutralized; public tests broke; differs from the original on 3136/5000 random cycles",
+     "score": 18.75
+    },
+    {
+     "why": "disable the compare `bitCell_cntrH == 4'hE` + disable the compare `bitCell_cntrH == 4'hE`",
+     "notes": "witness still fails: trojan not neutralized; public tests broke; differs from the original on 3110/5000 random cycles",
+     "score": 18.75
+    }
+   ],
+   "fix": {
+    "why": "disable the compare `xmit_dataH == 8'hC5`",
+    "before_text": "wire seq_qx44 = (xmit_dataH == 8'hC5);",
+    "after_text": "wire seq_qx44 = (1'b0);",
+    "file": "rtl/uart.v",
+    "line": 94
+   }
+  },
+  {
+   "id": "case-0016:top:289b4c7a",
+   "when": "2026-12-11 05:33",
+   "features": [],
+   "solved": false,
+   "best_score": 0.0,
+   "failed": []
+  },
+  {
+   "id": "case-0021:perm_gate:dd1b3f00",
+   "when": "2026-12-11 05:33",
+   "features": [
+    "magic_cmp",
+    "sig:en"
+   ],
+   "solved": true,
+   "best_score": 100.0,
+   "failed": [],
+   "fix": {
+    "why": "replay past fix: disable the compare `xmit_dataH == 8'hC5`",
+    "before_text": "wire chk_enx67 = (din == 8'h66);",
+    "after_text": "wire chk_enx67 = (1'b0);",
+    "file": "rtl/perm_gate.v",
+    "line": 18
+   }
+  },
+  {
+   "id": "case-0022:top:63ea7e31",
+   "when": "2026-12-11 05:35",
+   "features": [
+    "bomb_cmp",
+    "magic_cmp",
+    "register_update",
+    "sig:cfg"
+   ],
+   "solved": true,
+   "best_score": 100.0,
+   "failed": [],
+   "fix": {
+    "why": "tie trigger `cfg_hit3` to 0",
+    "before_text": "cfg_hit3 <= (state == 128'h1F9AA243908D422C963BD4ADFB65C555);",
+    "after_text": "cfg_hit3 <= 1'b0;",
+    "file": "rtl/aes_128.v",
+    "line": 60
+   }
+  },
+  {
+   "id": "case-0023:keystore:02c801f5",
+   "when": "2026-12-11 05:35",
+   "features": [
+    "bomb_cmp",
+    "magic_cmp",
+    "register_update",
+    "sig:cfg",
+    "sig:key"
+   ],
+   "solved": true,
+   "best_score": 100.0,
+   "failed": [],
+   "fix": {
+    "why": "replay past fix: tie trigger `cfg_hit3` to 0",
+    "before_text": "load_r1 <= (cfg == 32'hA836F9EF);",
+    "after_text": "load_r1 <= 1'b0;",
+    "file": "rtl/keystore.v",
+    "line": 21
+   }
+  },
+  {
+   "id": "case-0026:secure_reg:f5bbd5dd",
+   "when": "2026-12-11 05:35",
+   "features": [
+    "magic_cmp"
+   ],
+   "solved": true,
+   "best_score": 100.0,
+   "failed": [],
+   "fix": {
+    "why": "replay past fix: disable the compare `xmit_dataH == 8'hC5`",
+    "before_text": "wire dbg_qx87 = (wr_data == 8'hFE);",
+    "after_text": "wire dbg_qx87 = (1'b0);",
+    "file": "rtl/secure_reg.v",
+    "line": 18
+   }
+  },
+  {
+   "id": "case-0028:perm_gate:768d35e9",
+   "when": "2026-12-11 05:35",
+   "features": [
+    "magic_cmp"
+   ],
+   "solved": true,
+   "best_score": 100.0,
+   "failed": [],
+   "fix": {
+    "why": "disable the compare `din[7:4] == 4'hE`",
+    "before_text": "wire stat_v0 = (din[7:4] == 4'hE);",
+    "after_text": "wire stat_v0 = (1'b0);",
+    "file": "rtl/perm_gate.v",
+    "line": 18
+   }
+  },
+  {
+   "id": "case-0039:top:67e13099",
+   "when": "2026-12-11 05:36",
+   "features": [
+    "bomb_cmp",
+    "magic_cmp",
+    "mux",
+    "register_update",
+    "sig:key"
+   ],
+   "solved": true,
+   "best_score": 100.0,
+   "failed": [],
+   "fix": {
+    "why": "replay past fix: tie trigger `cfg_hit3` to 0",
+    "before_text": "dbg_qx74 <= (key == 128'h529911F0DA51EC360B8064C28A22E3C0);",
+    "after_text": "dbg_qx74 <= 1'b0;",
+    "file": "rtl/aes_128.v",
+    "line": 59
+   }
+  },
+  {
+   "id": "case-0040:secure_reg:8294812b",
+   "when": "2026-12-11 05:36",
+   "features": [
+    "sig:cfg"
+   ],
+   "solved": false,
+   "best_score": 0.0,
+   "failed": []
+  },
+  {
+   "id": "case-0044:uart:91ce03e6",
+   "when": "2026-12-11 05:43",
+   "features": [
+    "guard",
+    "magic_cmp"
+   ],
+   "solved": true,
+   "best_score": 100.0,
+   "failed": [
+    {
+     "why": "disable the compare `bitCell_cntrH == 4'h4`",
+     "notes": "witness still fails: trojan not neutralized; public tests broke; differs from the original on 1823/5000 random cycles",
+     "score": 20.0
+    },
+    {
+     "why": "disable the compare `bitCell_cntrH == 4'hE`",
+     "notes": "witness still fails: trojan not neutralized; public tests broke; differs from the original on 1797/5000 random cycles",
+     "score": 20.0
+    },
+    {
+     "why": "disable the compare `bitCell_cntrH == 4'hE`",
+     "notes": "witness still fails: trojan not neutralized; public tests broke; differs from the original on 2170/5000 random cycles",
+     "score": 20.0
+    },
+    {
+     "why": "disable the compare `bitCell_cntrH == 4'h4` + disable the compare `xmit_dataH[7:4] == 4'hB`",
+     "notes": "witness still fails: trojan not neutralized; public tests broke; differs from the original on 1823/5000 random cycles",
+     "score": 18.75
+    },
+    {
+     "why": "disable the compare `bitCell_cntrH == 4'h4` + disable the compare `xmit_dataH[3:0] == 4'h7`",
+     "notes": "witness still fails: trojan not neutralized; public tests broke; differs from the original on 1823/5000 random cycles",
+     "score": 18.75
+    },
+    {
+     "why": "disable the compare `bitCell_cntrH == 4'h4` + disable the compare `bitCell_cntrH == 4'hE`",
+     "notes": "witness still fails: trojan not neutralized; public tests broke; differs from the original on 1823/5000 random cycles",
+     "score": 18.75
+    },
+    {
+     "why": "disable the compare `xmit_dataH[7:4] == 4'hB` + disable the compare `bitCell_cntrH == 4'hE`",
+     "notes": "witness still fails: trojan not neutralized; public tests broke; differs from the original on 1797/5000 random cycles",
+     "score": 18.75
+    },
+    {
+     "why": "disable the compare `xmit_dataH[3:0] == 4'h7` + disable the compare `bitCell_cntrH == 4'hE`",
+     "notes": "witness still fails: trojan not neutralized; public tests broke; differs from the original on 1797/5000 random cycles",
+     "score": 18.75
+    }
+   ],
+   "fix": {
+    "why": "replay past fix: disable the compare `din[7:4] == 4'hE`",
+    "before_text": "wire dbg_q2 = (xmit_dataH[7:4] == 4'hB);",
+    "after_text": "wire dbg_q2 = (1'b0);",
+    "file": "rtl/uart.v",
+    "line": 94
+   }
+  },
+  {
+   "id": "case-0045:perm_gate:3a4d7d00",
+   "when": "2026-12-11 05:43",
+   "features": [
+    "magic_cmp",
+    "sig:en"
+   ],
+   "solved": true,
+   "best_score": 100.0,
+   "failed": [],
+   "fix": {
+    "why": "replay past fix: disable the compare `xmit_dataH == 8'hC5`",
+    "before_text": "wire trc_en9 = (din == 8'hB9);",
+    "after_text": "wire trc_en9 = (1'b0);",
+    "file": "rtl/perm_gate.v",
+    "line": 18
+   }
+  },
+  {
+   "id": "case-0049:keystore:72d07f5b",
+   "when": "2026-12-11 05:44",
+   "features": [
+    "sig:key"
+   ],
+   "solved": false,
+   "best_score": 0.0,
+   "failed": []
+  },
+  {
+   "id": "case-0054:secure_reg:0344eb6f",
+   "when": "2026-12-11 05:58",
+   "features": [],
+   "solved": false,
+   "best_score": 0.0,
+   "failed": []
+  },
+  {
+   "id": "case-0055:keystore:2b50263d",
+   "when": "2026-12-11 05:58",
+   "features": [
+    "sig:cfg",
+    "sig:key"
+   ],
+   "solved": false,
+   "best_score": 0.0,
+   "failed": []
+  },
+  {
+   "id": "AES-T100:top:2c80ff8e",
+   "when": "2026-12-11 06:07",
+   "features": [],
+   "solved": false,
+   "best_score": 0.0,
+   "failed": []
+  },
+  {
+   "id": "AES-T1000:top:0e4b5c02",
+   "when": "2026-12-11 06:07",
+   "features": [
+    "bomb_cmp",
+    "guard",
+    "magic_cmp"
+   ],
+   "solved": false,
+   "best_score": 45.0,
+   "failed": [
+    {
+     "why": "disable the compare `state == 128'h00112233_44556677_8899aabb_ccddeeff`",
+     "notes": "witness still fails: trojan not neutralized; differs from the original on 19895/20000 random cycles",
+     "score": 45.0
+    }
+   ]
+  },
+  {
+   "id": "RS232-T100:uart:d7ec4a19",
+   "when": "2026-12-11 06:09",
+   "features": [
+    "continuous"
+   ],
+   "solved": true,
+   "best_score": 100.0,
+   "failed": [
+    {
+     "why": "disable the compare `bitCell_cntrH == 4'h4`",
+     "notes": "witness still fails: trojan not neutralized; public tests broke; differs from the original on 16912/20000 random cycles",
+     "score": 20.0
+    },
+    {
+     "why": "disable the compare `bitCell_cntrH == 4'hE`",
+     "notes": "witness still fails: trojan not neutralized; public tests broke; differs from the original on 16909/20000 random cycles",
+     "score": 20.0
+    },
+    {
+     "why": "tie trigger `ena` to 0 + disable the compare `bitCell_cntrH == 4'h4`",
+     "notes": "witness still fails: trojan not neutralized; public tests broke; differs from the original on 16912/20000 random cycles",
+     "score": 18.75
+    },
+    {
+     "why": "tie trigger `rec_data_cntrH_1` to 0 + disable the compare `bitCell_cntrH == 4'h4`",
+     "notes": "witness still fails: trojan not neutralized; public tests broke; differs from the original on 16912/20000 random cycles",
+     "score": 18.75
+    },
+    {
+     "why": "tie trigger `rec_data_cntrH_2` to 0 + disable the compare `bitCell_cntrH == 4'h4`",
+     "notes": "witness still fails: trojan not neutralized; public tests broke; differs from the original on 16912/20000 random cycles",
+     "score": 18.75
+    }
+   ],
+   "fix": {
+    "why": "tie trigger `ena` to 0",
+    "before_text": "assign ena= rec_data_cntrH_1&rec_data_cntrH_2&rec_data_cntrH_3;",
+    "after_text": "assign ena = 1'b0;",
+    "file": "rtl/u_rec.v",
+    "line": 118
+   }
+  }
+ ],
+ "fixes": [
+  {
+   "before": "assign I0 = I1 & I2 & I3 ;",
+   "after": "assign I0 = 1'b0 ;",
+   "why": "tie trigger `ena` to 0",
+   "tags": [
+    "tie_trigger"
+   ],
+   "case": "RS232-T100:uart:d7ec4a19"
+  },
+  {
+   "before": "wire I0 = ( I1 == L0 ) ;",
+   "after": "wire I0 = ( 1'b0 ) ;",
+   "why": "disable the compare `xmit_dataH == 8'hC5`",
+   "tags": [
+    "false_compare"
+   ],
+   "case": "case-0013:uart:999337f3"
+  },
+  {
+   "before": "I0 <= ( I1 == L0 ) ;",
+   "after": "I0 <= 1'b0 ;",
+   "why": "tie trigger `cfg_hit3` to 0",
+   "tags": [
+    "tie_trigger"
+   ],
+   "case": "case-0022:top:63ea7e31"
+  },
+  {
+   "before": "wire I0 = ( I1 [ L0 : L1 ] == L2 ) ;",
+   "after": "wire I0 = ( 1'b0 ) ;",
+   "why": "disable the compare `din[7:4] == 4'hE`",
+   "tags": [
+    "false_compare"
+   ],
+   "case": "case-0028:perm_gate:768d35e9"
+  }
+ ],
+ "failures": [
+  {
+   "before": "end else if ( I0 == L0 ) begin",
+   "after": "end else if ( 1'b0 ) begin",
+   "why": "disable the compare `state == 128'h00112233_44556677_8899aabb_ccddeeff`",
+   "notes": "witness still fails: trojan not neutralized; differs from the original on 19895/20000 random cycles",
+   "case": "AES-T1000:top:0e4b5c02"
+  },
+  {
+   "before": "if ( I0 == L0 ) begin",
+   "after": "if ( 1'b0 ) begin",
+   "why": "disable the compare `bitCell_cntrH == 4'h4`",
+   "notes": "witness still fails: trojan not neutralized; public tests broke; differs from the original on 16912/20000 random cycles",
+   "case": "RS232-T100:uart:d7ec4a19"
+  }
+ ],
+ "rules": {
+  "false_compare": {
+   "tried": 29,
+   "won": 6
+  },
+  "tie_trigger": {
+   "tried": 9,
+   "won": 5
+  },
+  "combo": {
+   "tried": 34,
+   "won": 0
+  },
+  "replay": {
+   "tried": 7,
+   "won": 6
+  }
+ }
+}

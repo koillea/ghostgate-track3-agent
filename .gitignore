@@ -10,3 +10,6 @@ bench_out/
 trusthub/
 bench_tasks/
 raw-trusthub/
+arena_out/
+scratchpad/arena/findings.jsonl
+scratchpad/arena/*.tmp

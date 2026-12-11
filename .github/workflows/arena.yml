@@ -1,0 +1,67 @@
+name: arena
+
+# runs the generator -> verifier -> repairer training arena and commits the shared
+# scratchpad (scratchpad/arena/: agent memories + runs/ summaries) back to the branch,
+# so every agent starts the next run knowing how the last ones went.
+on:
+  workflow_dispatch:
+    inputs:
+      minutes:
+        description: "how long to run"
+        default: "60"
+  schedule:
+    - cron: "0 12 * * *"        # 4 AM Pacific, after nightly-bench
+
+permissions:
+  contents: write
+
+concurrency:
+  group: arena
+  cancel-in-progress: false
+
+jobs:
+  arena:
+    runs-on: ubuntu-latest
+    timeout-minutes: 150
+    env:
+      OSS_CAD: "2026-12-05"
+    steps:
+      - uses: actions/checkout@v4
+      - uses: actions/setup-python@v5
+        with:
+          python-version: "3.12"
+      - name: install OSS CAD Suite
+        run: |
+          tag="${OSS_CAD//-/}"
+          curl -sSL -o oss.tgz "https://github.com/YosysHQ/oss-cad-suite-build/releases/download/${OSS_CAD}/oss-cad-suite-linux-x64-${tag}.tgz"
+          tar -xzf oss.tgz -C "$HOME"
+          echo "$HOME/oss-cad-suite/bin" >> "$GITHUB_PATH"
+      - run: pip install cocotb
+      - name: fetch Trust-Hub downloads (private repo, optional)
+        env:
+          TRUSTHUB_TOKEN: ${{ secrets.TRUSTHUB_TOKEN }}
+        run: |
+          mkdir -p bench_tasks
+          if [ -n "$TRUSTHUB_TOKEN" ]; then
+            git clone --depth 1 "https://x-access-token:${TRUSTHUB_TOKEN}@github.com/${{ github.repository_owner }}/trusthub-benchmarks.git" raw-trusthub
+            python scripts/build_trusthub.py raw-trusthub --out bench_tasks/trusthub
+          fi
+      - name: arena (rules + memory, no model)
+        run: |
+          extra=""
+          if [ -d bench_tasks/trusthub ]; then
+            extra="bench_tasks/trusthub --bench bench_tasks/trusthub --references bench_tasks/trusthub"
+          fi
+          python -m agent.ghostgate arena --designs practice/track3 $extra --offline \
+            --minutes "${{ github.event.inputs.minutes || '60' }}" --out arena_out
+      - uses: actions/upload-artifact@v4
+        with:
+          name: arena-report
+          path: arena_out/ARENA.md
+      - name: commit scratchpad/arena
+        run: |
+          git config user.name "ghostgate-arena"
+          git config user.email "actions@users.noreply.github.com"
+          git add scratchpad/arena
+          git diff --cached --quiet || git commit -m "arena run: update shared scratchpad [skip ci]"
+          git pull --rebase && git push

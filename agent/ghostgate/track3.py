@@ -166,6 +166,7 @@ class Track3Agent:
         self.t3 = t3 or T3Config()
         self.emit = emit
         self.events: list[dict[str, Any]] = []
+        self.extra_memory = ""          # e.g. summaries of earlier arena runs, for the llm prompt
 
     @staticmethod
     def case_id(task: Task) -> str:
@@ -266,6 +267,8 @@ class Track3Agent:
                     self.log("stop", "budget reached")
                     break
                 memory = self.pad.examples(suspects) if self.pad else ""
+                if self.extra_memory:
+                    memory += "\nFrom earlier training-arena runs:\n" + self.extra_memory
                 lp = _llm_patch(task, self.llm, budget, self.cfg, suspects, best, tried, 0.2 + 0.2 * k, memory)
                 if lp is None:
                     self.log("llm", "model returned no usable edits")

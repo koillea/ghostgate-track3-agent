@@ -114,9 +114,12 @@ strategy after 3 disarms with no survivor or 4 rejections with no valid trojan.
 `ARENA.md` shows the learning curve in blocks of 10 trojans, every strategy's record, the
 latest lessons, and the Trust-Hub benchmark before and after the run.
 
-Files in `<out>/scratchpad/`: `track3.json` (repairer memory), `generator.json` (generator
-memory), `findings.jsonl` (repairer write-ups). Point `--scratchpad` at a folder you keep to
-carry the learning across runs.
+Files in `scratchpad/arena/` (the default `--scratchpad`, committed to git): `track3.json` (repairer memory), `generator.json` (generator
+memory), `findings.jsonl` (repairer write-ups, not committed), and `runs/`: every finished run
+leaves its full report (`runs/<date>.md`) and a line in `runs/index.jsonl` with per-agent
+takeaways. At the start of a run all three agents read the last three: the generator and
+the repairer put them in their model prompts, and ARENA.md compares against the previous
+run. The `arena` workflow (Actions tab, run by hand or nightly) commits this folder back.
 
 ## Task format (until the official harness ships 1/8/2027)
 
