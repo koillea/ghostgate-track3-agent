@@ -10,8 +10,21 @@
 # REST_MIN rest between sessions. Defaults give ~4h on / ~1.5h rest over ~11h.
 set -uo pipefail
 cd "$(dirname "$0")/.."
-command -v yosys >/dev/null || { echo "ERROR: yosys not on PATH (run inside the hwsec toolchain)"; exit 1; }
+# use the oss-cad-suite toolchain if present: its iverilog/vvp match what this agent was
+# validated against. a stray system iverilog (e.g. a broken /usr/bin/iverilog 12) makes
+# every simulation fail, so put the suite first on PATH. override with OSS_CAD_BIN=/path.
+for d in "${OSS_CAD_BIN:-}" /opt/oss-cad-suite/bin "$HOME/tools/oss-cad-suite/bin" /opt/oss-cad-suite-*/bin; do
+  if [ -n "$d" ] && [ -x "$d/iverilog" ] && [ -x "$d/yosys" ]; then export PATH="$d:$PATH"; break; fi
+done
+command -v yosys    >/dev/null || { echo "ERROR: yosys not on PATH (run inside the hwsec toolchain)"; exit 1; }
 command -v iverilog >/dev/null || { echo "ERROR: iverilog not on PATH"; exit 1; }
+echo "toolchain: $(command -v iverilog)  |  $(command -v yosys)"
+# sanity: the chosen iverilog must actually compile and run, or every sim will fail
+printf 'module _c; initial $display("OK"); endmodule
+' > /tmp/_cadcheck.v
+if ! (iverilog -g2012 -o /tmp/_cadcheck.vvp /tmp/_cadcheck.v && vvp -n /tmp/_cadcheck.vvp | grep -q OK); then
+  echo "ERROR: $(command -v iverilog) cannot compile+run a trivial module. Set OSS_CAD_BIN to a good oss-cad-suite bin dir."; exit 1
+fi
 
 TOTAL_HOURS=${TOTAL_HOURS:-11}
 SESSION_MIN=${SESSION_MIN:-240}

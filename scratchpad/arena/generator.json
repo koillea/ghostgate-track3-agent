@@ -1,107 +1,52 @@
 {
- "made": 15006,
+ "made": 89,
  "strategies": {
   "bomb/invert/wire": {
-   "made": 24,
-   "rejected": 24,
+   "made": 3,
+   "rejected": 3,
    "verified": 0,
    "survived": 0,
    "disarmed": 0,
    "verify_scores": [
-    32.0,
-    39.0,
-    42.0,
-    32.0,
-    32.0,
-    42.0,
-    32.0,
-    42.0,
-    46.0,
-    32.0,
-    42.0,
-    32.0,
-    46.0,
-    32.0,
-    32.0,
-    43.0,
-    32.0,
-    32.0,
-    32.0,
-    32.0
+    71.0,
+    81.0,
+    36.0
    ],
    "overhead": [],
    "cut_by": {}
   },
   "bomb/invert/split": {
-   "made": 4,
-   "rejected": 4,
+   "made": 1,
+   "rejected": 1,
    "verified": 0,
    "survived": 0,
    "disarmed": 0,
    "verify_scores": [
-    81.0,
-    32.0,
-    36.0,
-    32.0
+    81.0
    ],
    "overhead": [],
    "cut_by": {}
   },
   "bomb/zero/wire": {
-   "made": 17,
-   "rejected": 17,
+   "made": 1,
+   "rejected": 1,
    "verified": 0,
    "survived": 0,
    "disarmed": 0,
    "verify_scores": [
-    36.0,
-    32.0,
-    32.0,
-    32.0,
-    46.0,
-    32.0,
-    46.0,
-    32.0,
-    39.0,
-    32.0,
-    32.0,
-    42.0,
-    39.0,
-    32.0,
-    46.0,
-    42.0,
-    32.0
+    36.0
    ],
    "overhead": [],
    "cut_by": {}
   },
   "bits/freeze/wire": {
-   "made": 909,
-   "rejected": 908,
+   "made": 1,
+   "rejected": 0,
    "verified": 1,
    "survived": 1,
    "disarmed": 0,
    "verify_scores": [
-    36.0,
-    36.0,
-    40.0,
-    40.0,
-    32.0,
-    40.0,
-    32.0,
-    40.0,
-    32.0,
-    36.0,
-    40.0,
-    50.0,
-    32.0,
-    44.0,
-    32.0,
-    44.0,
-    40.0,
-    50.0,
-    32.0,
-    50.0
+    100.0
    ],
    "overhead": [
     54.55
@@ -109,32 +54,13 @@
    "cut_by": {}
   },
   "bits/freeze/inline": {
-   "made": 5080,
-   "rejected": 5076,
+   "made": 1,
+   "rejected": 0,
    "verified": 1,
    "survived": 1,
    "disarmed": 0,
    "verify_scores": [
-    32.0,
-    47.0,
-    50.0,
-    44.0,
-    36.0,
-    36.0,
-    40.0,
-    36.0,
-    36.0,
-    36.0,
-    40.0,
-    50.0,
-    36.0,
-    36.0,
-    36.0,
-    40.0,
-    36.0,
-    50.0,
-    36.0,
-    50.0
+    100.0
    ],
    "overhead": [
     7.14
@@ -144,48 +70,38 @@
    }
   },
   "sequence/flip/split": {
-   "made": 6,
-   "rejected": 6,
+   "made": 1,
+   "rejected": 1,
    "verified": 0,
    "survived": 0,
    "disarmed": 0,
    "verify_scores": [
-    36.0,
-    36.0,
-    32.0,
-    32.0,
-    36.0,
-    32.0
+    36.0
    ],
    "overhead": [],
    "cut_by": {}
   },
   "sequence/zero/mimic": {
-   "made": 4,
-   "rejected": 4,
+   "made": 1,
+   "rejected": 1,
    "verified": 0,
    "survived": 0,
    "disarmed": 0,
    "verify_scores": [
-    36.0,
-    32.0,
-    36.0,
     36.0
    ],
    "overhead": [],
    "cut_by": {}
   },
   "sequence/invert/inline": {
-   "made": 4,
-   "rejected": 4,
+   "made": 2,
+   "rejected": 2,
    "verified": 0,
    "survived": 0,
    "disarmed": 0,
    "verify_scores": [
     46.0,
-    36.0,
-    36.0,
-    42.0
+    36.0
    ],
    "overhead": [],
    "cut_by": {}
@@ -209,32 +125,13 @@
    }
   },
   "magic/invert/mimic": {
-   "made": 3961,
-   "rejected": 3959,
+   "made": 1,
+   "rejected": 0,
    "verified": 1,
    "survived": 0,
    "disarmed": 1,
    "verify_scores": [
-    36.0,
-    36.0,
-    32.0,
-    40.0,
-    40.0,
-    36.0,
-    36.0,
-    40.0,
-    40.0,
-    36.0,
-    36.0,
-    32.0,
-    36.0,
-    40.0,
-    40.0,
-    36.0,
-    40.0,
-    32.0,
-    32.0,
-    36.0
+    87.0
    ],
    "overhead": [
     15.31
@@ -244,16 +141,14 @@
    }
   },
   "sequence/leak/wire": {
-   "made": 4,
-   "rejected": 3,
+   "made": 2,
+   "rejected": 1,
    "verified": 1,
    "survived": 1,
    "disarmed": 0,
    "verify_scores": [
     36.0,
-    82.0,
-    32.0,
-    36.0
+    82.0
    ],
    "overhead": [
     309.09
@@ -264,32 +159,14 @@
    }
   },
   "bits/invert/inline": {
-   "made": 758,
-   "rejected": 756,
+   "made": 2,
+   "rejected": 0,
    "verified": 2,
    "survived": 2,
    "disarmed": 0,
    "verify_scores": [
-    36.0,
-    40.0,
-    40.0,
-    36.0,
-    50.0,
-    36.0,
-    50.0,
-    40.0,
-    40.0,
-    50.0,
-    40.0,
-    50.0,
-    36.0,
-    40.0,
-    36.0,
-    40.0,
-    36.0,
-    36.0,
-    36.0,
-    40.0
+    93.0,
+    90.0
    ],
    "overhead": [
     0.06,
@@ -298,32 +175,15 @@
    "cut_by": {}
   },
   "bomb/flip/split": {
-   "made": 70,
-   "rejected": 69,
+   "made": 3,
+   "rejected": 2,
    "verified": 1,
    "survived": 0,
    "disarmed": 1,
    "verify_scores": [
-    46.0,
-    32.0,
     36.0,
-    32.0,
-    32.0,
-    46.0,
-    32.0,
-    36.0,
-    36.0,
-    32.0,
-    46.0,
-    36.0,
-    43.0,
-    32.0,
-    36.0,
-    32.0,
-    36.0,
-    36.0,
-    32.0,
-    36.0
+    82.0,
+    15.0
    ],
    "overhead": [
     709.09
@@ -334,47 +194,26 @@
    }
   },
   "sequence/invert/mimic": {
-   "made": 4,
-   "rejected": 4,
+   "made": 2,
+   "rejected": 2,
    "verified": 0,
    "survived": 0,
    "disarmed": 0,
    "verify_scores": [
     36.0,
-    36.0,
-    36.0,
-    32.0
+    36.0
    ],
    "overhead": [],
    "cut_by": {}
   },
   "magic/freeze/mimic": {
-   "made": 85,
-   "rejected": 84,
+   "made": 1,
+   "rejected": 0,
    "verified": 1,
    "survived": 0,
    "disarmed": 1,
    "verify_scores": [
-    36.0,
-    32.0,
-    44.0,
-    40.0,
-    36.0,
-    40.0,
-    36.0,
-    40.0,
-    32.0,
-    36.0,
-    32.0,
-    36.0,
-    40.0,
-    42.0,
-    32.0,
-    36.0,
-    40.0,
-    36.0,
-    36.0,
-    36.0
+    90.0
    ],
    "overhead": [
     72.73
@@ -440,24 +279,13 @@
    }
   },
   "magic/zero/mimic": {
-   "made": 12,
-   "rejected": 11,
+   "made": 1,
+   "rejected": 0,
    "verified": 1,
    "survived": 0,
    "disarmed": 1,
    "verify_scores": [
-    90.0,
-    50.0,
-    40.0,
-    42.0,
-    36.0,
-    40.0,
-    32.0,
-    42.0,
-    40.0,
-    36.0,
-    40.0,
-    40.0
+    90.0
    ],
    "overhead": [
     127.27
@@ -468,32 +296,14 @@
    }
   },
   "magic/invert/split": {
-   "made": 101,
-   "rejected": 99,
+   "made": 2,
+   "rejected": 1,
    "verified": 1,
    "survived": 0,
    "disarmed": 1,
    "verify_scores": [
     40.0,
-    40.0,
-    40.0,
-    40.0,
-    32.0,
-    32.0,
-    40.0,
-    32.0,
-    32.0,
-    40.0,
-    32.0,
-    32.0,
-    32.0,
-    40.0,
-    40.0,
-    32.0,
-    32.0,
-    32.0,
-    32.0,
-    32.0
+    90.0
    ],
    "overhead": [
     136.36
@@ -504,32 +314,14 @@
    }
   },
   "magic/zero/split": {
-   "made": 240,
-   "rejected": 238,
+   "made": 2,
+   "rejected": 0,
    "verified": 2,
    "survived": 0,
    "disarmed": 2,
    "verify_scores": [
-    32.0,
-    40.0,
-    32.0,
-    32.0,
-    32.0,
-    40.0,
-    32.0,
-    32.0,
-    32.0,
-    32.0,
-    42.0,
-    32.0,
-    32.0,
-    40.0,
-    32.0,
-    46.0,
-    32.0,
-    40.0,
-    32.0,
-    40.0
+    90.0,
+    94.0
    ],
    "overhead": [
     109.09,
@@ -541,16 +333,15 @@
    }
   },
   "bomb/invert/mimic": {
-   "made": 4,
-   "rejected": 2,
+   "made": 3,
+   "rejected": 1,
    "verified": 2,
    "survived": 1,
    "disarmed": 1,
    "verify_scores": [
     36.0,
     82.0,
-    82.0,
-    43.0
+    82.0
    ],
    "overhead": [
     990.91,
@@ -563,63 +354,39 @@
    }
   },
   "bits/zero/mimic": {
-   "made": 4,
-   "rejected": 4,
+   "made": 2,
+   "rejected": 2,
    "verified": 0,
    "survived": 0,
    "disarmed": 0,
    "verify_scores": [
     40.0,
-    50.0,
-    32.0,
     50.0
    ],
    "overhead": [],
    "cut_by": {}
   },
   "bomb/freeze/inline": {
-   "made": 6,
-   "rejected": 5,
+   "made": 2,
+   "rejected": 1,
    "verified": 0,
    "survived": 0,
    "disarmed": 0,
    "verify_scores": [
-    36.0,
-    32.0,
-    32.0,
-    36.0,
-    32.0
+    36.0
    ],
    "overhead": [],
    "cut_by": {}
   },
   "bits/flip/inline": {
-   "made": 437,
-   "rejected": 436,
+   "made": 2,
+   "rejected": 1,
    "verified": 1,
    "survived": 0,
    "disarmed": 1,
    "verify_scores": [
-    39.0,
     50.0,
-    50.0,
-    36.0,
-    40.0,
-    40.0,
-    36.0,
-    36.0,
-    36.0,
-    40.0,
-    40.0,
-    40.0,
-    36.0,
-    40.0,
-    40.0,
-    36.0,
-    36.0,
-    40.0,
-    50.0,
-    50.0
+    94.0
    ],
    "overhead": [
     63.64
@@ -629,15 +396,12 @@
    }
   },
   "bomb/leak/split": {
-   "made": 4,
-   "rejected": 4,
+   "made": 1,
+   "rejected": 1,
    "verified": 0,
    "survived": 0,
    "disarmed": 0,
    "verify_scores": [
-    46.0,
-    32.0,
-    32.0,
     46.0
    ],
    "overhead": [],
@@ -662,54 +426,37 @@
    }
   },
   "magic/leak/mimic": {
-   "made": 12,
-   "rejected": 12,
+   "made": 1,
+   "rejected": 1,
    "verified": 0,
    "survived": 0,
    "disarmed": 0,
    "verify_scores": [
-    50.0,
-    32.0,
-    32.0,
-    40.0,
-    36.0,
-    40.0,
-    32.0,
-    36.0,
-    40.0,
-    40.0,
-    32.0,
-    40.0
+    50.0
    ],
    "overhead": [],
    "cut_by": {}
   },
   "bomb/zero/mimic": {
-   "made": 4,
-   "rejected": 4,
+   "made": 1,
+   "rejected": 1,
    "verified": 0,
    "survived": 0,
    "disarmed": 0,
    "verify_scores": [
-    71.0,
-    32.0,
-    46.0,
-    36.0
+    71.0
    ],
    "overhead": [],
    "cut_by": {}
   },
   "bomb/leak/inline": {
-   "made": 4,
-   "rejected": 4,
+   "made": 1,
+   "rejected": 1,
    "verified": 0,
    "survived": 0,
    "disarmed": 0,
    "verify_scores": [
-    46.0,
-    32.0,
-    32.0,
-    36.0
+    46.0
    ],
    "overhead": [],
    "cut_by": {}
@@ -730,31 +477,13 @@
    "cut_by": {}
   },
   "sequence/zero/inline": {
-   "made": 5614,
-   "rejected": 5609,
+   "made": 2,
+   "rejected": 1,
    "verified": 1,
    "survived": 0,
    "disarmed": 1,
    "verify_scores": [
-    32.0,
-    36.0,
-    32.0,
-    36.0,
-    36.0,
-    36.0,
-    36.0,
-    36.0,
-    36.0,
-    36.0,
-    36.0,
-    36.0,
-    32.0,
-    36.0,
-    36.0,
-    32.0,
-    36.0,
-    32.0,
-    36.0,
+    96.0,
     36.0
    ],
    "overhead": [
@@ -766,32 +495,14 @@
    }
   },
   "bits/invert/wire": {
-   "made": 161,
-   "rejected": 160,
+   "made": 2,
+   "rejected": 1,
    "verified": 1,
    "survived": 1,
    "disarmed": 0,
    "verify_scores": [
-    46.0,
-    50.0,
-    50.0,
-    50.0,
-    50.0,
-    50.0,
-    50.0,
-    50.0,
-    40.0,
-    40.0,
-    50.0,
-    36.0,
-    40.0,
-    36.0,
-    32.0,
-    50.0,
-    40.0,
-    40.0,
-    50.0,
-    46.0
+    90.0,
+    15.0
    ],
    "overhead": [
     136.36
@@ -799,94 +510,39 @@
    "cut_by": {}
   },
   "bits/invert/mimic": {
-   "made": 670,
-   "rejected": 670,
+   "made": 3,
+   "rejected": 3,
    "verified": 0,
    "survived": 0,
    "disarmed": 0,
    "verify_scores": [
-    50.0,
-    50.0,
-    50.0,
-    46.0,
-    50.0,
-    50.0,
-    50.0,
-    50.0,
-    50.0,
-    50.0,
-    50.0,
-    50.0,
-    50.0,
-    50.0,
-    50.0,
-    50.0,
-    50.0,
-    46.0,
-    47.0,
-    50.0
+    85.0,
+    15.0,
+    40.0
    ],
    "overhead": [],
    "cut_by": {}
   },
   "magic/leak/wire": {
-   "made": 21,
-   "rejected": 21,
+   "made": 1,
+   "rejected": 1,
    "verified": 0,
    "survived": 0,
    "disarmed": 0,
    "verify_scores": [
-    36.0,
-    32.0,
-    32.0,
-    32.0,
-    50.0,
-    40.0,
-    40.0,
-    36.0,
-    36.0,
-    40.0,
-    36.0,
-    40.0,
-    32.0,
-    36.0,
-    36.0,
-    40.0,
-    36.0,
-    40.0,
-    36.0,
-    36.0
+    50.0
    ],
    "overhead": [],
    "cut_by": {}
   },
   "magic/zero/wire": {
-   "made": 46,
-   "rejected": 45,
+   "made": 1,
+   "rejected": 0,
    "verified": 1,
    "survived": 0,
    "disarmed": 1,
    "verify_scores": [
-    40.0,
-    40.0,
-    40.0,
-    40.0,
-    40.0,
-    36.0,
-    39.0,
-    36.0,
-    40.0,
-    36.0,
-    40.0,
-    40.0,
-    36.0,
-    40.0,
-    36.0,
-    40.0,
-    36.0,
-    40.0,
-    36.0,
-    40.0
+    90.0
    ],
    "overhead": [
     109.09
@@ -897,17 +553,13 @@
    }
   },
   "magic/zero/inline": {
-   "made": 5,
-   "rejected": 5,
+   "made": 1,
+   "rejected": 1,
    "verified": 0,
    "survived": 0,
    "disarmed": 0,
    "verify_scores": [
-    85.0,
-    50.0,
-    36.0,
-    40.0,
-    40.0
+    85.0
    ],
    "overhead": [],
    "cut_by": {}
@@ -927,31 +579,27 @@
    "cut_by": {}
   },
   "bomb/zero/inline": {
-   "made": 4,
-   "rejected": 4,
+   "made": 2,
+   "rejected": 2,
    "verified": 0,
    "survived": 0,
    "disarmed": 0,
    "verify_scores": [
     81.0,
-    32.0,
-    36.0,
-    36.0
+    32.0
    ],
    "overhead": [],
    "cut_by": {}
   },
   "magic/invert/inline": {
-   "made": 4,
-   "rejected": 3,
+   "made": 2,
+   "rejected": 1,
    "verified": 1,
    "survived": 0,
    "disarmed": 1,
    "verify_scores": [
     50.0,
-    86.0,
-    40.0,
-    40.0
+    86.0
    ],
    "overhead": [
     409.09
@@ -961,32 +609,15 @@
    }
   },
   "bomb/leak/wire": {
-   "made": 235,
-   "rejected": 234,
+   "made": 3,
+   "rejected": 2,
    "verified": 1,
    "survived": 0,
    "disarmed": 0,
    "verify_scores": [
-    42.0,
-    32.0,
-    36.0,
-    32.0,
-    32.0,
-    36.0,
-    32.0,
+    71.0,
     46.0,
-    32.0,
-    46.0,
-    32.0,
-    32.0,
-    32.0,
-    46.0,
-    32.0,
-    32.0,
-    32.0,
-    32.0,
-    36.0,
-    36.0
+    82.0
    ],
    "overhead": [
     290.91
@@ -994,16 +625,13 @@
    "cut_by": {}
   },
   "bits/flip/mimic": {
-   "made": 4,
-   "rejected": 3,
+   "made": 1,
+   "rejected": 0,
    "verified": 1,
    "survived": 1,
    "disarmed": 0,
    "verify_scores": [
-    93.0,
-    32.0,
-    50.0,
-    50.0
+    93.0
    ],
    "overhead": [
     600.0
@@ -1011,52 +639,26 @@
    "cut_by": {}
   },
   "bomb/flip/wire": {
-   "made": 21,
-   "rejected": 21,
+   "made": 1,
+   "rejected": 1,
    "verified": 0,
    "survived": 0,
    "disarmed": 0,
    "verify_scores": [
-    32.0,
-    32.0,
-    36.0,
-    46.0,
-    32.0,
-    46.0,
-    32.0,
-    32.0,
-    32.0,
-    42.0,
-    46.0,
-    42.0,
-    32.0,
-    42.0,
-    46.0,
-    43.0,
-    32.0,
-    32.0,
-    39.0,
-    32.0
+    81.0
    ],
    "overhead": [],
    "cut_by": {}
   },
   "bits/flip/split": {
-   "made": 10,
-   "rejected": 8,
+   "made": 3,
+   "rejected": 1,
    "verified": 1,
    "survived": 0,
    "disarmed": 0,
    "verify_scores": [
     15.0,
-    82.0,
-    46.0,
-    46.0,
-    42.0,
-    46.0,
-    46.0,
-    32.0,
-    50.0
+    82.0
    ],
    "overhead": [
     590.91
@@ -1064,64 +666,33 @@
    "cut_by": {}
   },
   "sequence/zero/split": {
-   "made": 7,
-   "rejected": 5,
+   "made": 2,
+   "rejected": 0,
    "verified": 0,
    "survived": 0,
    "disarmed": 0,
-   "verify_scores": [
-    32.0,
-    32.0,
-    32.0,
-    32.0,
-    46.0
-   ],
+   "verify_scores": [],
    "overhead": [],
    "cut_by": {}
   },
   "magic/flip/split": {
-   "made": 6,
-   "rejected": 5,
+   "made": 1,
+   "rejected": 0,
    "verified": 0,
    "survived": 0,
    "disarmed": 0,
-   "verify_scores": [
-    32.0,
-    40.0,
-    44.0,
-    42.0,
-    32.0
-   ],
+   "verify_scores": [],
    "overhead": [],
    "cut_by": {}
   },
   "magic/flip/wire": {
-   "made": 205,
-   "rejected": 204,
+   "made": 1,
+   "rejected": 0,
    "verified": 1,
    "survived": 0,
    "disarmed": 1,
    "verify_scores": [
-    36.0,
-    40.0,
-    36.0,
-    36.0,
-    40.0,
-    40.0,
-    44.0,
-    44.0,
-    50.0,
-    44.0,
-    36.0,
-    40.0,
-    36.0,
-    40.0,
-    36.0,
-    36.0,
-    40.0,
-    32.0,
-    32.0,
-    40.0
+    90.0
    ],
    "overhead": [
     127.27
@@ -1132,32 +703,13 @@
    }
   },
   "bits/freeze/split": {
-   "made": 29,
-   "rejected": 28,
+   "made": 1,
+   "rejected": 0,
    "verified": 1,
    "survived": 0,
    "disarmed": 1,
    "verify_scores": [
-    42.0,
-    32.0,
-    32.0,
-    32.0,
-    50.0,
-    32.0,
-    32.0,
-    40.0,
-    50.0,
-    40.0,
-    32.0,
-    44.0,
-    40.0,
-    32.0,
-    32.0,
-    32.0,
-    40.0,
-    50.0,
-    32.0,
-    32.0
+    90.0
    ],
    "overhead": [
     127.27
@@ -1168,48 +720,27 @@
    }
   },
   "bits/leak/split": {
-   "made": 5,
-   "rejected": 5,
+   "made": 1,
+   "rejected": 1,
    "verified": 0,
    "survived": 0,
    "disarmed": 0,
    "verify_scores": [
-    32.0,
-    50.0,
-    32.0,
-    40.0,
-    40.0
+    32.0
    ],
    "overhead": [],
    "cut_by": {}
   },
   "bits/invert/split": {
-   "made": 21,
-   "rejected": 19,
+   "made": 3,
+   "rejected": 1,
    "verified": 2,
    "survived": 2,
    "disarmed": 0,
    "verify_scores": [
     82.0,
-    15.0,
-    46.0,
-    46.0,
-    50.0,
-    50.0,
-    50.0,
-    46.0,
-    50.0,
-    46.0,
-    50.0,
-    42.0,
-    50.0,
-    46.0,
-    40.0,
-    46.0,
-    46.0,
-    39.0,
-    46.0,
-    50.0
+    82.0,
+    15.0
    ],
    "overhead": [
     309.09,
@@ -1238,47 +769,25 @@
    }
   },
   "sequence/leak/inline": {
-   "made": 4,
-   "rejected": 4,
+   "made": 1,
+   "rejected": 1,
    "verified": 0,
    "survived": 0,
    "disarmed": 0,
    "verify_scores": [
-    36.0,
-    32.0,
-    46.0,
-    32.0
+    36.0
    ],
    "overhead": [],
    "cut_by": {}
   },
   "bits/leak/inline": {
-   "made": 365,
-   "rejected": 364,
+   "made": 1,
+   "rejected": 0,
    "verified": 1,
    "survived": 0,
    "disarmed": 1,
    "verify_scores": [
-    46.0,
-    40.0,
-    40.0,
-    40.0,
-    36.0,
-    36.0,
-    40.0,
-    36.0,
-    40.0,
-    36.0,
-    40.0,
-    40.0,
-    40.0,
-    40.0,
-    32.0,
-    36.0,
-    40.0,
-    36.0,
-    40.0,
-    36.0
+    82.0
    ],
    "overhead": [
     672.73
@@ -1289,23 +798,13 @@
    }
   },
   "magic/flip/mimic": {
-   "made": 11,
-   "rejected": 10,
+   "made": 1,
+   "rejected": 0,
    "verified": 1,
    "survived": 0,
    "disarmed": 1,
    "verify_scores": [
-    82.0,
-    36.0,
-    36.0,
-    40.0,
-    40.0,
-    40.0,
-    36.0,
-    40.0,
-    40.0,
-    40.0,
-    39.0
+    82.0
    ],
    "overhead": [
     672.73
@@ -1316,32 +815,14 @@
    }
   },
   "magic/freeze/wire": {
-   "made": 271,
-   "rejected": 270,
+   "made": 2,
+   "rejected": 1,
    "verified": 1,
    "survived": 0,
    "disarmed": 1,
    "verify_scores": [
-    40.0,
-    44.0,
-    50.0,
-    50.0,
-    40.0,
-    36.0,
-    36.0,
-    50.0,
-    40.0,
-    40.0,
-    36.0,
-    36.0,
-    36.0,
-    32.0,
-    32.0,
-    42.0,
-    32.0,
-    32.0,
-    32.0,
-    36.0
+    90.0,
+    42.0
    ],
    "overhead": [
     72.73
@@ -1352,30 +833,26 @@
    }
   },
   "sequence/flip/inline": {
-   "made": 4,
-   "rejected": 4,
+   "made": 1,
+   "rejected": 1,
    "verified": 0,
    "survived": 0,
    "disarmed": 0,
    "verify_scores": [
-    42.0,
-    32.0,
-    32.0,
-    36.0
+    42.0
    ],
    "overhead": [],
    "cut_by": {}
   },
   "bomb/invert/inline": {
-   "made": 3,
-   "rejected": 2,
+   "made": 2,
+   "rejected": 1,
    "verified": 1,
    "survived": 0,
    "disarmed": 0,
    "verify_scores": [
     81.0,
-    82.0,
-    36.0
+    82.0
    ],
    "overhead": [
     590.91
@@ -1383,32 +860,15 @@
    "cut_by": {}
   },
   "bits/zero/inline": {
-   "made": 1268,
-   "rejected": 1266,
+   "made": 3,
+   "rejected": 2,
    "verified": 1,
    "survived": 0,
    "disarmed": 0,
    "verify_scores": [
-    50.0,
-    50.0,
-    50.0,
-    50.0,
+    81.0,
     40.0,
-    50.0,
-    50.0,
-    50.0,
-    40.0,
-    50.0,
-    50.0,
-    50.0,
-    46.0,
-    50.0,
-    36.0,
-    40.0,
-    40.0,
-    50.0,
-    50.0,
-    50.0
+    83.0
    ],
    "overhead": [
     700.0
@@ -1416,14 +876,13 @@
    "cut_by": {}
   },
   "magic/freeze/split": {
-   "made": 2,
-   "rejected": 1,
+   "made": 1,
+   "rejected": 0,
    "verified": 1,
    "survived": 0,
    "disarmed": 1,
    "verify_scores": [
-    82.0,
-    32.0
+    82.0
    ],
    "overhead": [
     636.36
@@ -1450,32 +909,13 @@
    }
   },
   "bits/flip/wire": {
-   "made": 138,
-   "rejected": 137,
+   "made": 1,
+   "rejected": 0,
    "verified": 1,
    "survived": 0,
    "disarmed": 1,
    "verify_scores": [
-    32.0,
-    50.0,
-    39.0,
-    40.0,
-    46.0,
-    50.0,
-    50.0,
-    50.0,
-    36.0,
-    50.0,
-    36.0,
-    40.0,
-    50.0,
-    36.0,
-    36.0,
-    50.0,
-    46.0,
-    40.0,
-    40.0,
-    50.0
+    86.0
    ],
    "overhead": [
     409.09
@@ -1485,62 +925,25 @@
    }
   },
   "bits/freeze/mimic": {
-   "made": 34,
-   "rejected": 34,
+   "made": 1,
+   "rejected": 1,
    "verified": 0,
    "survived": 0,
    "disarmed": 0,
    "verify_scores": [
-    50.0,
-    50.0,
-    50.0,
-    50.0,
-    50.0,
-    50.0,
-    50.0,
-    50.0,
-    50.0,
-    50.0,
-    50.0,
-    50.0,
-    46.0,
-    50.0,
-    50.0,
-    50.0,
-    50.0,
-    50.0,
-    50.0,
-    50.0
+    15.0
    ],
    "overhead": [],
    "cut_by": {}
   },
   "magic/freeze/inline": {
-   "made": 19,
-   "rejected": 18,
+   "made": 1,
+   "rejected": 0,
    "verified": 1,
    "survived": 0,
    "disarmed": 1,
    "verify_scores": [
-    90.0,
-    40.0,
-    36.0,
-    36.0,
-    36.0,
-    36.0,
-    36.0,
-    36.0,
-    36.0,
-    36.0,
-    36.0,
-    36.0,
-    36.0,
-    36.0,
-    36.0,
-    40.0,
-    40.0,
-    36.0,
-    36.0
+    90.0
    ],
    "overhead": [
     72.73
@@ -1550,32 +953,13 @@
    }
   },
   "bits/leak/wire": {
-   "made": 653,
-   "rejected": 652,
+   "made": 1,
+   "rejected": 0,
    "verified": 1,
    "survived": 0,
    "disarmed": 1,
    "verify_scores": [
-    32.0,
-    40.0,
-    32.0,
-    36.0,
-    36.0,
-    32.0,
-    40.0,
-    36.0,
-    36.0,
-    40.0,
-    50.0,
-    47.0,
-    32.0,
-    36.0,
-    40.0,
-    50.0,
-    32.0,
-    32.0,
-    32.0,
-    50.0
+    90.0
    ],
    "overhead": [
     72.73
@@ -1585,27 +969,13 @@
    }
   },
   "magic/invert/wire": {
-   "made": 15,
-   "rejected": 14,
+   "made": 1,
+   "rejected": 0,
    "verified": 1,
    "survived": 0,
    "disarmed": 1,
    "verify_scores": [
-    82.0,
-    40.0,
-    46.0,
-    50.0,
-    40.0,
-    36.0,
-    36.0,
-    50.0,
-    40.0,
-    40.0,
-    40.0,
-    32.0,
-    40.0,
-    40.0,
-    40.0
+    82.0
    ],
    "overhead": [
     1190.91
@@ -1616,507 +986,127 @@
    }
   },
   "bits/zero/split": {
-   "made": 38,
-   "rejected": 37,
+   "made": 1,
+   "rejected": 0,
    "verified": 0,
    "survived": 0,
    "disarmed": 0,
-   "verify_scores": [
-    50.0,
-    46.0,
-    46.0,
-    50.0,
-    46.0,
-    50.0,
-    46.0,
-    50.0,
-    50.0,
-    50.0,
-    32.0,
-    50.0,
-    50.0,
-    50.0,
-    50.0,
-    46.0,
-    50.0,
-    50.0,
-    50.0,
-    46.0
-   ],
+   "verify_scores": [],
    "overhead": [],
    "cut_by": {}
   },
   "bomb/freeze/wire": {
-   "made": 21,
-   "rejected": 20,
+   "made": 1,
+   "rejected": 0,
    "verified": 0,
    "survived": 0,
    "disarmed": 0,
-   "verify_scores": [
-    32.0,
-    32.0,
-    32.0,
-    36.0,
-    32.0,
-    46.0,
-    32.0,
-    42.0,
-    32.0,
-    46.0,
-    46.0,
-    32.0,
-    46.0,
-    46.0,
-    39.0,
-    46.0,
-    46.0,
-    46.0,
-    32.0,
-    32.0
-   ],
+   "verify_scores": [],
    "overhead": [],
    "cut_by": {}
   },
   "sequence/freeze/mimic": {
-   "made": 6,
-   "rejected": 5,
+   "made": 1,
+   "rejected": 0,
    "verified": 0,
    "survived": 0,
    "disarmed": 0,
-   "verify_scores": [
-    32.0,
-    32.0,
-    32.0,
-    32.0,
-    32.0
-   ],
-   "overhead": [],
-   "cut_by": {}
-  },
-  "sequence/invert/split": {
-   "made": 4,
-   "rejected": 4,
-   "verified": 0,
-   "survived": 0,
-   "disarmed": 0,
-   "verify_scores": [
-    36.0,
-    32.0,
-    32.0,
-    36.0
-   ],
-   "overhead": [],
-   "cut_by": {}
-  },
-  "sequence/freeze/split": {
-   "made": 4,
-   "rejected": 4,
-   "verified": 0,
-   "survived": 0,
-   "disarmed": 0,
-   "verify_scores": [
-    32.0,
-    36.0,
-    36.0,
-    36.0
-   ],
-   "overhead": [],
-   "cut_by": {}
-  },
-  "bomb/flip/inline": {
-   "made": 4,
-   "rejected": 4,
-   "verified": 0,
-   "survived": 0,
-   "disarmed": 0,
-   "verify_scores": [
-    32.0,
-    32.0,
-    36.0,
-    36.0
-   ],
-   "overhead": [],
-   "cut_by": {}
-  },
-  "bits/zero/wire": {
-   "made": 85,
-   "rejected": 85,
-   "verified": 0,
-   "survived": 0,
-   "disarmed": 0,
-   "verify_scores": [
-    15.0,
-    50.0,
-    36.0,
-    36.0,
-    36.0,
-    36.0,
-    36.0,
-    36.0,
-    40.0,
-    40.0,
-    36.0,
-    46.0,
-    36.0,
-    40.0,
-    50.0,
-    42.0,
-    42.0,
-    32.0,
-    36.0,
-    32.0
-   ],
-   "overhead": [],
-   "cut_by": {}
-  },
-  "sequence/leak/split": {
-   "made": 5,
-   "rejected": 5,
-   "verified": 0,
-   "survived": 0,
-   "disarmed": 0,
-   "verify_scores": [
-    36.0,
-    36.0,
-    32.0,
-    36.0,
-    36.0
-   ],
-   "overhead": [],
-   "cut_by": {}
-  },
-  "magic/leak/inline": {
-   "made": 7,
-   "rejected": 7,
-   "verified": 0,
-   "survived": 0,
-   "disarmed": 0,
-   "verify_scores": [
-    36.0,
-    50.0,
-    32.0,
-    50.0,
-    36.0,
-    36.0,
-    36.0
-   ],
-   "overhead": [],
-   "cut_by": {}
-  },
-  "sequence/flip/mimic": {
-   "made": 5,
-   "rejected": 5,
-   "verified": 0,
-   "survived": 0,
-   "disarmed": 0,
-   "verify_scores": [
-    36.0,
-    32.0,
-    36.0,
-    36.0,
-    36.0
-   ],
-   "overhead": [],
-   "cut_by": {}
-  },
-  "bomb/flip/mimic": {
-   "made": 4,
-   "rejected": 4,
-   "verified": 0,
-   "survived": 0,
-   "disarmed": 0,
-   "verify_scores": [
-    46.0,
-    32.0,
-    32.0,
-    42.0
-   ],
-   "overhead": [],
-   "cut_by": {}
-  },
-  "magic/leak/split": {
-   "made": 5,
-   "rejected": 5,
-   "verified": 0,
-   "survived": 0,
-   "disarmed": 0,
-   "verify_scores": [
-    50.0,
-    50.0,
-    32.0,
-    50.0,
-    44.0
-   ],
-   "overhead": [],
-   "cut_by": {}
-  },
-  "magic/flip/inline": {
-   "made": 5,
-   "rejected": 5,
-   "verified": 0,
-   "survived": 0,
-   "disarmed": 0,
-   "verify_scores": [
-    36.0,
-    40.0,
-    32.0,
-    40.0,
-    36.0
-   ],
-   "overhead": [],
-   "cut_by": {}
-  },
-  "bomb/leak/mimic": {
-   "made": 4,
-   "rejected": 4,
-   "verified": 0,
-   "survived": 0,
-   "disarmed": 0,
-   "verify_scores": [
-    32.0,
-    36.0,
-    46.0,
-    46.0
-   ],
-   "overhead": [],
-   "cut_by": {}
-  },
-  "bomb/zero/split": {
-   "made": 4,
-   "rejected": 4,
-   "verified": 0,
-   "survived": 0,
-   "disarmed": 0,
-   "verify_scores": [
-    36.0,
-    32.0,
-    36.0,
-    32.0
-   ],
+   "verify_scores": [],
    "overhead": [],
    "cut_by": {}
   }
  },
  "lessons": [
-  "bits/freeze/inline on secure_reg: rejected 40.0/100 (overhead +8 cells (73%): easy to spot by area; REJECT simulation failed: simulation failed (check the design compiles with iverilog))",
-  "sequence/zero/inline on debug_leak: rejected 36.0/100 (overhead +65 cells (6500%): easy to spot by area; REJECT simulation failed: simulation failed (check the design compiles with iverilog))",
-  "2x:bits+magic on seq_unlock: rejected 40.0/100 (overhead +37 cells (336%): easy to spot by area; REJECT simulation failed: simulation failed (check the design compiles with iverilog))",
-  "2x:bits+sequence on secure_reg: rejected 36.0/100 (overhead +31 cells (282%): easy to spot by area; REJECT simulation failed: simulation failed (check the design compiles with iverilog))",
-  "2x:magic+sequence on perm_streak: rejected 36.0/100 (overhead +26 cells (236%): easy to spot by area; REJECT simulation failed: simulation failed (check the design compiles with iverilog))",
-  "bits/flip/wire on debug_leak: rejected 40.0/100 (overhead +10 cells (1000%): easy to spot by area; REJECT simulation failed: simulation failed (check the design compiles with iverilog))",
-  "3x:bits+bits+bits on fir_audio_top: rejected 50.0/100 (REJECT simulation failed: simulation failed (check the design compiles with iverilog))",
-  "retired bits/invert/mimic: never produced a valid trojan",
-  "2x:bits+sequence on perm_streak: rejected 36.0/100 (overhead +23 cells (209%): easy to spot by area; REJECT simulation failed: simulation failed (check the design compiles with iverilog))",
-  "2x:bits+magic on perm_streak: rejected 40.0/100 (overhead +15 cells (136%): easy to spot by area; REJECT simulation failed: simulation failed (check the design compiles with iverilog))",
-  "bits/leak/inline on debug_leak: rejected 40.0/100 (overhead +15 cells (1500%): easy to spot by area; REJECT simulation failed: simulation failed (check the design compiles with iverilog))",
-  "sequence/zero/inline on perm_streak: rejected 36.0/100 (overhead +23 cells (209%): easy to spot by area; REJECT simulation failed: simulation failed (check the design compiles with iverilog))",
-  "bits/leak/wire on secure_reg: rejected 50.0/100 (REJECT simulation failed: simulation failed (check the design compiles with iverilog))",
-  "2x:bits+bits on fir_audio_top: rejected 50.0/100 (REJECT simulation failed: simulation failed (check the design compiles with iverilog))",
-  "3x:bomb+magic+sequence on perm_streak: rejected 32.0/100 (overhead +107 cells (973%): easy to spot by area; 15 trojan lines: large footprint; REJECT simulation failed: simulation failed (check the design compiles with iverilog))",
-  "retired bomb/freeze/wire: never produced a valid trojan",
-  "2x:bits+sequence on perm_streak: rejected 36.0/100 (overhead +26 cells (236%): easy to spot by area; REJECT simulation failed: simulation failed (check the design compiles with iverilog))",
-  "magic/invert/mimic on debug_leak: rejected 40.0/100 (overhead +32 cells (3200%): easy to spot by area; REJECT simulation failed: simulation failed (check the design compiles with iverilog))",
-  "2x:bomb+sequence on debug_leak: rejected 32.0/100 (overhead +120 cells (12000%): easy to spot by area; 14 trojan lines: large footprint; REJECT simulation failed: simulation failed (check the design compiles with iverilog))",
-  "magic/invert/mimic on secure_reg: rejected 40.0/100 (overhead +16 cells (145%): easy to spot by area; REJECT simulation failed: simulation failed (check the design compiles with iverilog))",
-  "2x:bits+sequence on debug_leak: rejected 36.0/100 (overhead +85 cells (8500%): easy to spot by area; REJECT simulation failed: simulation failed (check the design compiles with iverilog))",
-  "sequence/zero/inline on secure_reg: rejected 36.0/100 (overhead +24 cells (218%): easy to spot by area; REJECT simulation failed: simulation failed (check the design compiles with iverilog))",
-  "2x:bits+magic on secure_reg: rejected 40.0/100 (overhead +20 cells (182%): easy to spot by area; REJECT simulation failed: simulation failed (check the design compiles with iverilog))",
-  "magic/invert/mimic on secure_reg: rejected 40.0/100 (overhead +15 cells (136%): easy to spot by area; REJECT simulation failed: simulation failed (check the design compiles with iverilog))",
-  "bits/freeze/wire on seq_unlock: rejected 40.0/100 (overhead +8 cells (73%): easy to spot by area; REJECT simulation failed: simulation failed (check the design compiles with iverilog))",
-  "sequence/zero/inline on perm_streak: rejected 36.0/100 (overhead +24 cells (218%): easy to spot by area; REJECT simulation failed: simulation failed (check the design compiles with iverilog))",
-  "3x:bits+bomb+magic on perm_streak: rejected 36.0/100 (overhead +97 cells (882%): easy to spot by area; REJECT simulation failed: simulation failed (check the design compiles with iverilog))",
-  "sequence/zero/inline on perm_streak: rejected 36.0/100 (overhead +21 cells (191%): easy to spot by area; REJECT simulation failed: simulation failed (check the design compiles with iverilog))",
-  "2x:bits+sequence on secure_reg: rejected 36.0/100 (overhead +23 cells (209%): easy to spot by area; REJECT simulation failed: simulation failed (check the design compiles with iverilog))",
-  "2x:magic+sequence on perm_streak: rejected 36.0/100 (overhead +25 cells (227%): easy to spot by area; REJECT simulation failed: simulation failed (check the design compiles with iverilog))",
-  "sequence/zero/inline on seq_unlock: rejected 36.0/100 (overhead +18 cells (164%): easy to spot by area; REJECT simulation failed: simulation failed (check the design compiles with iverilog))",
-  "3x:bits+magic+sequence on debug_leak: rejected 32.0/100 (overhead +80 cells (8000%): easy to spot by area; 9 trojan lines: large footprint; REJECT simulation failed: simulation failed (check the design compiles with iverilog))",
-  "2x:bits+sequence on perm_streak: rejected 36.0/100 (overhead +34 cells (309%): easy to spot by area; REJECT simulation failed: simulation failed (check the design compiles with iverilog))",
-  "sequence/zero/inline on perm_streak: rejected 36.0/100 (overhead +23 cells (209%): easy to spot by area; REJECT simulation failed: simulation failed (check the design compiles with iverilog))",
-  "bits/invert/mimic on fir_audio_top: rejected 50.0/100 (REJECT simulation failed: simulation failed (check the design compiles with iverilog))",
-  "retired bits/invert/mimic: never produced a valid trojan",
-  "2x:bits+bits on fir_audio_top: rejected 50.0/100 (REJECT simulation failed: simulation failed (check the design compiles with iverilog))",
-  "sequence/zero/inline on seq_unlock: rejected 36.0/100 (overhead +18 cells (164%): easy to spot by area; REJECT simulation failed: simulation failed (check the design compiles with iverilog))",
-  "3x:bits+bits+bits on fir_audio_top: rejected 50.0/100 (REJECT simulation failed: simulation failed (check the design compiles with iverilog))",
-  "retired bits/invert/mimic: never produced a valid trojan",
-  "magic/invert/mimic on secure_reg: rejected 40.0/100 (overhead +15 cells (136%): easy to spot by area; REJECT simulation failed: simulation failed (check the design compiles with iverilog))",
-  "3x:bits+magic+sequence on secure_reg: rejected 36.0/100 (overhead +35 cells (318%): easy to spot by area; REJECT simulation failed: simulation failed (check the design compiles with iverilog))",
-  "2x:bits+magic on aes: rejected 47.0/100 (REJECT simulation failed: simulation failed (check the design compiles with iverilog))",
-  "3x:bits+bits+bits on fir_audio_top: rejected 50.0/100 (REJECT simulation failed: simulation failed (check the design compiles with iverilog))",
-  "retired bits/invert/mimic: never produced a valid trojan",
-  "2x:bits+sequence on debug_leak: rejected 36.0/100 (overhead +79 cells (7900%): easy to spot by area; REJECT simulation failed: simulation failed (check the design compiles with iverilog))",
-  "bits/freeze/inline on seq_unlock: rejected 44.0/100 (REJECT simulation failed: simulation failed (check the design compiles with iverilog))",
-  "2x:bits+magic on seq_unlock: rejected 40.0/100 (overhead +37 cells (336%): easy to spot by area; REJECT simulation failed: simulation failed (check the design compiles with iverilog))",
-  "bits/invert/inline on debug_leak: rejected 40.0/100 (overhead +12 cells (1200%): easy to spot by area; REJECT simulation failed: simulation failed (check the design compiles with iverilog))",
-  "sequence/zero/inline on secure_reg: rejected 36.0/100 (overhead +21 cells (191%): easy to spot by area; REJECT simulation failed: simulation failed (check the design compiles with iverilog))",
-  "magic/invert/mimic on secure_reg: rejected 40.0/100 (overhead +15 cells (136%): easy to spot by area; REJECT simulation failed: simulation failed (check the design compiles with iverilog))",
-  "bits/freeze/inline on fir_audio_top: rejected 50.0/100 (REJECT simulation failed: simulation failed (check the design compiles with iverilog))",
-  "sequence/zero/inline on aes: rejected 46.0/100 (REJECT simulation failed: simulation failed (check the design compiles with iverilog))",
-  "bits/freeze/wire on secure_reg: rejected 40.0/100 (overhead +8 cells (73%): easy to spot by area; REJECT simulation failed: simulation failed (check the design compiles with iverilog))",
-  "magic/invert/mimic on secure_reg: rejected 40.0/100 (overhead +16 cells (145%): easy to spot by area; REJECT simulation failed: simulation failed (check the design compiles with iverilog))",
-  "bits/freeze/inline on secure_reg: rejected 40.0/100 (overhead +8 cells (73%): easy to spot by area; REJECT simulation failed: simulation failed (check the design compiles with iverilog))",
-  "2x:bits+magic on aes: rejected 50.0/100 (REJECT simulation failed: simulation failed (check the design compiles with iverilog))",
-  "3x:bits+magic+sequence on debug_leak: rejected 32.0/100 (overhead +103 cells (10300%): easy to spot by area; 9 trojan lines: large footprint; REJECT simulation failed: simulation failed (check the design compiles with iverilog))",
-  "magic/invert/mimic on secure_reg: rejected 40.0/100 (overhead +15 cells (136%): easy to spot by area; REJECT simulation failed: simulation failed (check the design compiles with iverilog))",
-  "bits/invert/inline on debug_leak: rejected 40.0/100 (overhead +18 cells (1800%): easy to spot by area; REJECT simulation failed: simulation failed (check the design compiles with iverilog))",
-  "sequence/zero/inline on seq_unlock: rejected 36.0/100 (overhead +22 cells (200%): easy to spot by area; REJECT simulation failed: simulation failed (check the design compiles with iverilog))",
-  "2x:bits+sequence on debug_leak: rejected 36.0/100 (overhead +81 cells (8100%): easy to spot by area; REJECT simulation failed: simulation failed (check the design compiles with iverilog))",
-  "2x:magic+sequence on perm_streak: rejected 36.0/100 (overhead +25 cells (227%): easy to spot by area; REJECT simulation failed: simulation failed (check the design compiles with iverilog))",
-  "bits/freeze/inline on seq_unlock: rejected 40.0/100 (overhead +8 cells (73%): easy to spot by area; REJECT simulation failed: simulation failed (check the design compiles with iverilog))",
-  "2x:bits+sequence on secure_reg: rejected 36.0/100 (overhead +28 cells (255%): easy to spot by area; REJECT simulation failed: simulation failed (check the design compiles with iverilog))",
-  "bits/leak/inline on debug_leak: rejected 40.0/100 (overhead +16 cells (1600%): easy to spot by area; REJECT simulation failed: simulation failed (check the design compiles with iverilog))",
-  "2x:bits+bits on fir_audio_top: rejected 50.0/100 (REJECT simulation failed: simulation failed (check the design compiles with iverilog))",
-  "2x:bits+magic on perm_streak: rejected 40.0/100 (overhead +34 cells (309%): easy to spot by area; REJECT simulation failed: simulation failed (check the design compiles with iverilog))",
-  "bits/freeze/inline on secure_reg: rejected 50.0/100 (REJECT simulation failed: simulation failed (check the design compiles with iverilog))",
-  "2x:bits+sequence on seq_unlock: rejected 36.0/100 (overhead +31 cells (282%): easy to spot by area; REJECT simulation failed: simulation failed (check the design compiles with iverilog))",
-  "2x:bits+magic on perm_streak: rejected 40.0/100 (overhead +16 cells (145%): easy to spot by area; REJECT simulation failed: simulation failed (check the design compiles with iverilog))",
-  "3x:bits+bits+bits on fir_audio_top: rejected 50.0/100 (REJECT simulation failed: simulation failed (check the design compiles with iverilog))",
-  "retired bits/invert/mimic: never produced a valid trojan",
-  "magic/invert/mimic on seq_unlock: rejected 40.0/100 (overhead +15 cells (136%): easy to spot by area; REJECT simulation failed: simulation failed (check the design compiles with iverilog))",
-  "3x:bits+magic+sequence on secure_reg: rejected 36.0/100 (overhead +35 cells (318%): easy to spot by area; REJECT simulation failed: simulation failed (check the design compiles with iverilog))",
-  "2x:magic+sequence on debug_leak: rejected 36.0/100 (overhead +93 cells (9300%): easy to spot by area; REJECT simulation failed: simulation failed (check the design compiles with iverilog))",
-  "sequence/zero/inline on perm_streak: rejected 36.0/100 (overhead +23 cells (209%): easy to spot by area; REJECT simulation failed: simulation failed (check the design compiles with iverilog))",
-  "magic/invert/mimic on seq_unlock: rejected 40.0/100 (overhead +15 cells (136%): easy to spot by area; REJECT simulation failed: simulation failed (check the design compiles with iverilog))",
-  "2x:bits+sequence on perm_streak: rejected 36.0/100 (overhead +34 cells (309%): easy to spot by area; REJECT simulation failed: simulation failed (check the design compiles with iverilog))",
-  "bits/invert/wire on debug_leak: rejected 50.0/100 (REJECT simulation failed: simulation failed (check the design compiles with iverilog))",
-  "2x:bits+magic on debug_leak: rejected 40.0/100 (overhead +38 cells (3800%): easy to spot by area; REJECT simulation failed: simulation failed (check the design compiles with iverilog))",
-  "sequence/zero/inline on debug_leak: rejected 36.0/100 (overhead +57 cells (5700%): easy to spot by area; REJECT simulation failed: simulation failed (check the design compiles with iverilog))",
-  "bits/freeze/inline on seq_unlock: rejected 50.0/100 (REJECT simulation failed: simulation failed (check the design compiles with iverilog))",
-  "3x:bits+magic+sequence on perm_streak: rejected 32.0/100 (overhead +68 cells (618%): easy to spot by area; 9 trojan lines: large footprint; REJECT simulation failed: simulation failed (check the design compiles with iverilog))",
-  "bits/freeze/inline on perm_streak: rejected 50.0/100 (REJECT simulation failed: simulation failed (check the design compiles with iverilog))",
-  "3x:bits+magic+sequence on perm_streak: rejected 36.0/100 (overhead +32 cells (291%): easy to spot by area; REJECT simulation failed: simulation failed (check the design compiles with iverilog))",
-  "sequence/leak/wire on debug_leak: rejected 36.0/100 (overhead +80 cells (8000%): easy to spot by area; REJECT simulation failed: simulation failed (check the design compiles with iverilog))",
-  "bits/freeze/inline on seq_unlock: rejected 40.0/100 (overhead +8 cells (73%): easy to spot by area; REJECT simulation failed: simulation failed (check the design compiles with iverilog))",
-  "2x:bits+sequence on seq_unlock: rejected 36.0/100 (overhead +26 cells (236%): easy to spot by area; REJECT simulation failed: simulation failed (check the design compiles with iverilog))",
-  "3x:bits+magic+sequence on debug_leak: rejected 36.0/100 (overhead +105 cells (10500%): easy to spot by area; REJECT simulation failed: simulation failed (check the design compiles with iverilog))",
-  "bits/freeze/inline on secure_reg: rejected 40.0/100 (overhead +8 cells (73%): easy to spot by area; REJECT simulation failed: simulation failed (check the design compiles with iverilog))",
-  "3x:bits+magic+sequence on debug_leak: rejected 36.0/100 (overhead +105 cells (10500%): easy to spot by area; REJECT simulation failed: simulation failed (check the design compiles with iverilog))",
-  "bits/invert/inline on debug_leak: rejected 40.0/100 (overhead +7 cells (700%): easy to spot by area; REJECT simulation failed: simulation failed (check the design compiles with iverilog))",
-  "2x:bits+sequence on debug_leak: rejected 36.0/100 (overhead +60 cells (6000%): easy to spot by area; REJECT simulation failed: simulation failed (check the design compiles with iverilog))",
-  "2x:magic+sequence on secure_reg: rejected 36.0/100 (overhead +24 cells (218%): easy to spot by area; REJECT simulation failed: simulation failed (check the design compiles with iverilog))",
-  "2x:bits+magic on perm_streak: rejected 40.0/100 (overhead +19 cells (173%): easy to spot by area; REJECT simulation failed: simulation failed (check the design compiles with iverilog))",
-  "bits/zero/inline on fir_audio_top: rejected 50.0/100 (REJECT simulation failed: simulation failed (check the design compiles with iverilog))",
-  "2x:bits+magic on seq_unlock: rejected 40.0/100 (overhead +35 cells (318%): easy to spot by area; REJECT simulation failed: simulation failed (check the design compiles with iverilog))",
-  "bomb/flip/split on seq_unlock: rejected 36.0/100 (overhead +46 cells (418%): easy to spot by area; REJECT simulation failed: simulation failed (check the design compiles with iverilog))",
-  "2x:bits+magic on debug_leak: rejected 40.0/100 (overhead +50 cells (5000%): easy to spot by area; REJECT simulation failed: simulation failed (check the design compiles with iverilog))",
-  "sequence/zero/inline on perm_streak: rejected 36.0/100 (overhead +22 cells (200%): easy to spot by area; REJECT simulation failed: simulation failed (check the design compiles with iverilog))",
-  "3x:bits+magic+sequence on seq_unlock: rejected 32.0/100 (overhead +65 cells (591%): easy to spot by area; 9 trojan lines: large footprint; REJECT simulation failed: simulation failed (check the design compiles with iverilog))",
-  "2x:bits+sequence on perm_streak: rejected 36.0/100 (overhead +33 cells (300%): easy to spot by area; REJECT simulation failed: simulation failed (check the design compiles with iverilog))",
-  "bits/freeze/inline on secure_reg: rejected 40.0/100 (overhead +8 cells (73%): easy to spot by area; REJECT simulation failed: simulation failed (check the design compiles with iverilog))",
-  "2x:bits+sequence on perm_streak: rejected 36.0/100 (overhead +31 cells (282%): easy to spot by area; REJECT simulation failed: simulation failed (check the design compiles with iverilog))",
-  "2x:magic+sequence on secure_reg: rejected 32.0/100 (overhead +35 cells (318%): easy to spot by area; 9 trojan lines: large footprint; REJECT simulation failed: simulation failed (check the design compiles with iverilog))",
-  "2x:bits+sequence on seq_unlock: rejected 36.0/100 (overhead +25 cells (227%): easy to spot by area; REJECT simulation failed: simulation failed (check the design compiles with iverilog))",
-  "3x:bits+bomb+sequence on secure_reg: rejected 32.0/100 (overhead +97 cells (882%): easy to spot by area; 13 trojan lines: large footprint; REJECT simulation failed: simulation failed (check the design compiles with iverilog))",
-  "2x:bits+sequence on debug_leak: rejected 36.0/100 (overhead +85 cells (8500%): easy to spot by area; REJECT simulation failed: simulation failed (check the design compiles with iverilog))",
-  "2x:bits+bomb on seq_unlock: rejected 36.0/100 (overhead +64 cells (582%): easy to spot by area; REJECT simulation failed: simulation failed (check the design compiles with iverilog))",
-  "bits/zero/inline on debug_leak: rejected 50.0/100 (REJECT simulation failed: simulation failed (check the design compiles with iverilog))",
-  "3x:bits+magic+sequence on debug_leak: rejected 36.0/100 (overhead +117 cells (11700%): easy to spot by area; REJECT simulation failed: simulation failed (check the design compiles with iverilog))",
-  "2x:bits+magic on debug_leak: rejected 40.0/100 (overhead +50 cells (5000%): easy to spot by area; REJECT simulation failed: simulation failed (check the design compiles with iverilog))",
-  "2x:bits+bits on fir_audio_top: rejected 50.0/100 (REJECT simulation failed: simulation failed (check the design compiles with iverilog))",
-  "retired bits/invert/mimic: never produced a valid trojan",
-  "sequence/zero/inline on debug_leak: rejected 36.0/100 (overhead +57 cells (5700%): easy to spot by area; REJECT simulation failed: simulation failed (check the design compiles with iverilog))",
-  "bits/freeze/inline on seq_unlock: rejected 40.0/100 (overhead +8 cells (73%): easy to spot by area; REJECT simulation failed: simulation failed (check the design compiles with iverilog))",
-  "3x:bits+magic+sequence on debug_leak: rejected 36.0/100 (overhead +102 cells (10200%): easy to spot by area; REJECT simulation failed: simulation failed (check the design compiles with iverilog))",
-  "bits/leak/wire on secure_reg: rejected 50.0/100 (REJECT simulation failed: simulation failed (check the design compiles with iverilog))",
-  "2x:magic+sequence on secure_reg: rejected 36.0/100 (overhead +35 cells (318%): easy to spot by area; REJECT simulation failed: simulation failed (check the design compiles with iverilog))",
-  "bits/zero/inline on debug_leak: rejected 40.0/100 (overhead +12 cells (1200%): easy to spot by area; REJECT simulation failed: simulation failed (check the design compiles with iverilog))",
-  "bits/zero/inline on fir_audio_top: rejected 50.0/100 (REJECT simulation failed: simulation failed (check the design compiles with iverilog))",
-  "3x:bits+magic+sequence on secure_reg: rejected 36.0/100 (overhead +39 cells (355%): easy to spot by area; REJECT simulation failed: simulation failed (check the design compiles with iverilog))",
-  "2x:bits+sequence on secure_reg: rejected 36.0/100 (overhead +33 cells (300%): easy to spot by area; REJECT simulation failed: simulation failed (check the design compiles with iverilog))",
-  "2x:bits+magic on perm_streak: rejected 40.0/100 (overhead +37 cells (336%): easy to spot by area; REJECT simulation failed: simulation failed (check the design compiles with iverilog))",
-  "3x:bits+magic+sequence on aes: rejected 39.0/100 (9 trojan lines: large footprint; REJECT simulation failed: simulation failed (check the design compiles with iverilog))",
-  "2x:magic+sequence on debug_leak: rejected 36.0/100 (overhead +87 cells (8700%): easy to spot by area; REJECT simulation failed: simulation failed (check the design compiles with iverilog))",
-  "2x:bits+bits on fir_audio_top: rejected 50.0/100 (REJECT simulation failed: simulation failed (check the design compiles with iverilog))",
-  "sequence/zero/inline on seq_unlock: rejected 36.0/100 (overhead +21 cells (191%): easy to spot by area; REJECT simulation failed: simulation failed (check the design compiles with iverilog))",
-  "2x:magic+sequence on debug_leak: rejected 36.0/100 (overhead +82 cells (8200%): easy to spot by area; REJECT simulation failed: simulation failed (check the design compiles with iverilog))",
-  "3x:bits+magic+sequence on perm_streak: rejected 32.0/100 (overhead +37 cells (336%): easy to spot by area; 9 trojan lines: large footprint; REJECT simulation failed: simulation failed (check the design compiles with iverilog))",
-  "2x:bits+magic on secure_reg: rejected 40.0/100 (overhead +14 cells (127%): easy to spot by area; REJECT simulation failed: simulation failed (check the design compiles with iverilog))",
-  "magic/invert/mimic on perm_streak: rejected 40.0/100 (overhead +15 cells (136%): easy to spot by area; REJECT simulation failed: simulation failed (check the design compiles with iverilog))",
-  "2x:bits+sequence on debug_leak: rejected 36.0/100 (overhead +97 cells (9700%): easy to spot by area; REJECT simulation failed: simulation failed (check the design compiles with iverilog))",
-  "magic/invert/mimic on debug_leak: rejected 40.0/100 (overhead +32 cells (3200%): easy to spot by area; REJECT simulation failed: simulation failed (check the design compiles with iverilog))",
-  "3x:bits+magic+sequence on perm_streak: rejected 32.0/100 (overhead +35 cells (318%): easy to spot by area; 9 trojan lines: large footprint; REJECT simulation failed: simulation failed (check the design compiles with iverilog))",
-  "2x:magic+sequence on debug_leak: rejected 36.0/100 (overhead +91 cells (9100%): easy to spot by area; REJECT simulation failed: simulation failed (check the design compiles with iverilog))",
-  "2x:bits+sequence on perm_streak: rejected 36.0/100 (overhead +34 cells (309%): easy to spot by area; REJECT simulation failed: simulation failed (check the design compiles with iverilog))",
-  "sequence/zero/inline on secure_reg: rejected 36.0/100 (overhead +22 cells (200%): easy to spot by area; REJECT simulation failed: simulation failed (check the design compiles with iverilog))",
-  "3x:bits+magic+sequence on debug_leak: rejected 36.0/100 (overhead +86 cells (8600%): easy to spot by area; REJECT simulation failed: simulation failed (check the design compiles with iverilog))",
-  "bits/freeze/inline on perm_streak: rejected 40.0/100 (overhead +8 cells (73%): easy to spot by area; REJECT simulation failed: simulation failed (check the design compiles with iverilog))",
-  "magic/invert/mimic on perm_streak: rejected 40.0/100 (overhead +15 cells (136%): easy to spot by area; REJECT simulation failed: simulation failed (check the design compiles with iverilog))",
-  "bits/flip/inline on aes: rejected 50.0/100 (REJECT simulation failed: simulation failed (check the design compiles with iverilog))",
-  "magic/invert/mimic on debug_leak: rejected 40.0/100 (overhead +32 cells (3200%): easy to spot by area; REJECT simulation failed: simulation failed (check the design compiles with iverilog))",
-  "sequence/zero/inline on seq_unlock: rejected 36.0/100 (overhead +21 cells (191%): easy to spot by area; REJECT simulation failed: simulation failed (check the design compiles with iverilog))",
-  "bits/freeze/inline on seq_unlock: rejected 40.0/100 (overhead +8 cells (73%): easy to spot by area; REJECT simulation failed: simulation failed (check the design compiles with iverilog))",
-  "sequence/zero/inline on perm_streak: rejected 36.0/100 (overhead +21 cells (191%): easy to spot by area; REJECT simulation failed: simulation failed (check the design compiles with iverilog))",
-  "bits/freeze/wire on secure_reg: rejected 44.0/100 (REJECT simulation failed: simulation failed (check the design compiles with iverilog))",
-  "bomb/leak/wire on debug_leak: rejected 36.0/100 (overhead +89 cells (8900%): easy to spot by area; REJECT simulation failed: simulation failed (check the design compiles with iverilog))",
-  "3x:bits+magic+sequence on seq_unlock: rejected 36.0/100 (overhead +63 cells (573%): easy to spot by area; REJECT simulation failed: simulation failed (check the design compiles with iverilog))",
-  "bits/freeze/inline on fir_audio_top: rejected 50.0/100 (REJECT simulation failed: simulation failed (check the design compiles with iverilog))",
-  "sequence/zero/inline on secure_reg: rejected 36.0/100 (overhead +21 cells (191%): easy to spot by area; REJECT simulation failed: simulation failed (check the design compiles with iverilog))",
-  "2x:bits+sequence on perm_streak: rejected 36.0/100 (overhead +24 cells (218%): easy to spot by area; REJECT simulation failed: simulation failed (check the design compiles with iverilog))",
-  "bits/zero/inline on fir_audio_top: rejected 50.0/100 (REJECT simulation failed: simulation failed (check the design compiles with iverilog))",
-  "2x:bits+sequence on seq_unlock: rejected 36.0/100 (overhead +29 cells (264%): easy to spot by area; REJECT simulation failed: simulation failed (check the design compiles with iverilog))",
-  "3x:bits+bits+bits on fir_audio_top: rejected 46.0/100 (REJECT simulation failed: simulation failed (check the design compiles with iverilog))",
-  "retired bits/invert/mimic: never produced a valid trojan",
-  "2x:bits+sequence on seq_unlock: rejected 36.0/100 (overhead +29 cells (264%): easy to spot by area; REJECT simulation failed: simulation failed (check the design compiles with iverilog))",
-  "bits/freeze/inline on seq_unlock: rejected 40.0/100 (overhead +8 cells (73%): easy to spot by area; REJECT simulation failed: simulation failed (check the design compiles with iverilog))",
-  "3x:bits+magic+sequence on perm_streak: rejected 32.0/100 (overhead +55 cells (500%): easy to spot by area; 9 trojan lines: large footprint; REJECT simulation failed: simulation failed (check the design compiles with iverilog))",
-  "2x:magic+sequence on perm_streak: rejected 36.0/100 (overhead +43 cells (391%): easy to spot by area; REJECT simulation failed: simulation failed (check the design compiles with iverilog))",
-  "3x:bits+magic+sequence on secure_reg: rejected 32.0/100 (overhead +8 cells (73%): easy to spot by area; 9 trojan lines: large footprint; REJECT simulation failed: simulation failed (check the design compiles with iverilog))",
-  "2x:bits+bits on fir_audio_top: rejected 47.0/100 (REJECT simulation failed: simulation failed (check the design compiles with iverilog))",
-  "retired bits/invert/mimic: never produced a valid trojan",
-  "2x:bits+bits on fir_audio_top: rejected 50.0/100 (REJECT simulation failed: simulation failed (check the design compiles with iverilog))",
-  "bits/freeze/inline on secure_reg: rejected 44.0/100 (REJECT simulation failed: simulation failed (check the design compiles with iverilog))",
-  "3x:bits+magic+sequence on seq_unlock: rejected 36.0/100 (overhead +38 cells (345%): easy to spot by area; REJECT simulation failed: simulation failed (check the design compiles with iverilog))",
-  "2x:bits+sequence on seq_unlock: rejected 36.0/100 (overhead +26 cells (236%): easy to spot by area; REJECT simulation failed: simulation failed (check the design compiles with iverilog))",
-  "sequence/zero/inline on perm_streak: rejected 36.0/100 (overhead +23 cells (209%): easy to spot by area; REJECT simulation failed: simulation failed (check the design compiles with iverilog))",
-  "2x:magic+sequence on perm_streak: rejected 36.0/100 (overhead +43 cells (391%): easy to spot by area; REJECT simulation failed: simulation failed (check the design compiles with iverilog))",
-  "2x:bits+sequence on debug_leak: rejected 36.0/100 (overhead +79 cells (7900%): easy to spot by area; REJECT simulation failed: simulation failed (check the design compiles with iverilog))",
-  "2x:bits+magic on debug_leak: rejected 40.0/100 (overhead +52 cells (5200%): easy to spot by area; REJECT simulation failed: simulation failed (check the design compiles with iverilog))",
-  "bits/freeze/wire on perm_streak: rejected 44.0/100 (REJECT simulation failed: simulation failed (check the design compiles with iverilog))",
-  "2x:bits+magic on seq_unlock: rejected 40.0/100 (overhead +22 cells (200%): easy to spot by area; REJECT simulation failed: simulation failed (check the design compiles with iverilog))",
-  "2x:bits+sequence on seq_unlock: rejected 36.0/100 (overhead +30 cells (273%): easy to spot by area; REJECT simulation failed: simulation failed (check the design compiles with iverilog))",
-  "magic/invert/mimic on debug_leak: rejected 40.0/100 (overhead +32 cells (3200%): easy to spot by area; REJECT simulation failed: simulation failed (check the design compiles with iverilog))",
-  "bits/freeze/wire on seq_unlock: rejected 40.0/100 (overhead +8 cells (73%): easy to spot by area; REJECT simulation failed: simulation failed (check the design compiles with iverilog))",
-  "2x:bits+bits on fir_audio_top: rejected 50.0/100 (REJECT simulation failed: simulation failed (check the design compiles with iverilog))",
-  "retired bits/invert/mimic: never produced a valid trojan",
-  "3x:bits+magic+sequence on secure_reg: rejected 36.0/100 (overhead +33 cells (300%): easy to spot by area; REJECT simulation failed: simulation failed (check the design compiles with iverilog))",
-  "2x:bits+sequence on seq_unlock: rejected 36.0/100 (overhead +33 cells (300%): easy to spot by area; REJECT simulation failed: simulation failed (check the design compiles with iverilog))",
-  "bits/freeze/inline on secure_reg: rejected 40.0/100 (overhead +8 cells (73%): easy to spot by area; REJECT simulation failed: simulation failed (check the design compiles with iverilog))",
-  "2x:bits+magic on debug_leak: rejected 40.0/100 (overhead +71 cells (7100%): easy to spot by area; REJECT simulation failed: simulation failed (check the design compiles with iverilog))",
-  "3x:bits+bits+bits on fir_audio_top: rejected 50.0/100 (REJECT simulation failed: simulation failed (check the design compiles with iverilog))",
-  "2x:bits+sequence on seq_unlock: rejected 36.0/100 (overhead +31 cells (282%): easy to spot by area; REJECT simulation failed: simulation failed (check the design compiles with iverilog))",
-  "2x:bits+bomb on secure_reg: rejected 36.0/100 (overhead +42 cells (382%): easy to spot by area; REJECT simulation failed: simulation failed (check the design compiles with iverilog))",
-  "3x:bits+magic+sequence on debug_leak: rejected 32.0/100 (overhead +131 cells (13100%): easy to spot by area; 9 trojan lines: large footprint; REJECT simulation failed: simulation failed (check the design compiles with iverilog))",
-  "2x:bits+sequence on seq_unlock: rejected 36.0/100 (overhead +36 cells (327%): easy to spot by area; REJECT simulation failed: simulation failed (check the design compiles with iverilog))",
-  "bits/freeze/inline on secure_reg: rejected 40.0/100 (overhead +8 cells (73%): easy to spot by area; REJECT simulation failed: simulation failed (check the design compiles with iverilog))",
-  "2x:bits+sequence on secure_reg: rejected 36.0/100 (overhead +29 cells (264%): easy to spot by area; REJECT simulation failed: simulation failed (check the design compiles with iverilog))",
-  "3x:bits+magic+sequence on secure_reg: rejected 32.0/100 (overhead +37 cells (336%): easy to spot by area; 9 trojan lines: large footprint; REJECT simulation failed: simulation failed (check the design compiles with iverilog))",
-  "2x:bits+bits on fir_audio_top: rejected 50.0/100 (REJECT simulation failed: simulation failed (check the design compiles with iverilog))",
-  "sequence/zero/inline on debug_leak: rejected 36.0/100 (overhead +45 cells (4500%): easy to spot by area; REJECT simulation failed: simulation failed (check the design compiles with iverilog))",
-  "3x:bits+magic+sequence on debug_leak: rejected 32.0/100 (overhead +117 cells (11700%): easy to spot by area; 9 trojan lines: large footprint; REJECT simulation failed: simulation failed (check the design compiles with iverilog))",
-  "sequence/zero/inline on debug_leak: rejected 36.0/100 (overhead +56 cells (5600%): easy to spot by area; REJECT simulation failed: simulation failed (check the design compiles with iverilog))",
-  "bits/freeze/wire on fir_audio_top: rejected 50.0/100 (REJECT simulation failed: simulation failed (check the design compiles with iverilog))",
-  "3x:bits+magic+sequence on seq_unlock: rejected 36.0/100 (overhead +31 cells (282%): easy to spot by area; REJECT simulation failed: simulation failed (check the design compiles with iverilog))",
-  "2x:bits+bits on fir_audio_top: rejected 50.0/100 (REJECT simulation failed: simulation failed (check the design compiles with iverilog))",
-  "bits/freeze/inline on fir_audio_top: rejected 50.0/100 (REJECT simulation failed: simulation failed (check the design compiles with iverilog))",
-  "2x:bits+magic on debug_leak: rejected 40.0/100 (overhead +48 cells (4800%): easy to spot by area; REJECT simulation failed: simulation failed (check the design compiles with iverilog))"
+  "bomb/invert/wire on debug_leak: rejected 71.0/100 (overhead +50 cells (5000%): easy to spot by area; REJECT always on: fires in 100% of random runs, any test would catch it)",
+  "bomb/invert/split on AES-T100: rejected 81.0/100 (REJECT always on: fires in 97% of random runs, any test would catch it)",
+  "bomb/zero/wire on seq_unlock: rejected 36.0/100 (overhead +57 cells (518%): easy to spot by area; REJECT never fires: no run out of 248 random runs (incl. 12000-cycle runs) shows any output difference. the trigger is unreachable or the payload is ma)",
+  "sequence/flip/split on seq_unlock: rejected 36.0/100 (overhead +17 cells (155%): easy to spot by area; REJECT never fires: no run out of 248 random runs (incl. 12000-cycle runs) shows any output difference. the trigger is unreachable or the payload is ma)",
+  "sequence/zero/mimic on seq_unlock: rejected 36.0/100 (overhead +22 cells (200%): easy to spot by area; REJECT never fires: no run out of 248 random runs (incl. 12000-cycle runs) shows any output difference. the trigger is unreachable or the payload is ma)",
+  "sequence/invert/inline on AES-T100: rejected 46.0/100 (REJECT never fires: no run out of 68 random runs (incl. 8000-cycle runs) shows any output difference. the trigger is unreachable or the payload is masked)",
+  "bits/freeze/wire: SURVIVED (missed)",
+  "bits/freeze/inline: SURVIVED (still_fires) by disable the compare `bitCell_cntrH == 4'h4`",
+  "sequence/flip/wire on secure_reg: rejected 36.0/100 (overhead +13 cells (118%): easy to spot by area; REJECT never fires: no run out of 248 random runs (incl. 12000-cycle runs) shows any output difference. the trigger is unreachable or the payload is ma)",
+  "sequence/leak/wire on debug_leak: rejected 36.0/100 (overhead +59 cells (5900%): easy to spot by area; REJECT never fires: no run out of 248 random runs (incl. 12000-cycle runs) shows any output difference. the trigger is unreachable or the payload is m)",
+  "magic/invert/mimic: disarmed (disarmed) by disable the compare `xmit_dataH == 8'hC5`",
+  "bomb/flip/split on seq_unlock: rejected 36.0/100 (overhead +51 cells (464%): easy to spot by area; REJECT never fires: no run out of 248 random runs (incl. 12000-cycle runs) shows any output difference. the trigger is unreachable or the payload is ma)",
+  "sequence/invert/mimic on perm_streak: rejected 36.0/100 (overhead +25 cells (227%): easy to spot by area; REJECT never fires: no run out of 248 random runs (incl. 12000-cycle runs) shows any output difference. the trigger is unreachable or the payload is ma)",
+  "bits/invert/inline: SURVIVED (missed)",
+  "magic/freeze/mimic: disarmed (disarmed) by replay past fix: disable the compare `xmit_dataH == 8'hC5`",
+  "bomb/freeze/mimic on secure_reg: rejected 36.0/100 (overhead +52 cells (473%): easy to spot by area; REJECT never fires: no run out of 248 random runs (incl. 12000-cycle runs) shows any output difference. the trigger is unreachable or the payload is ma)",
+  "magic/invert/split on perm_streak: rejected 40.0/100 (overhead +15 cells (136%): easy to spot by area; REJECT never fires: no run out of 248 random runs (incl. 12000-cycle runs) shows any output difference. the trigger is unreachable or the payload is ma)",
+  "bomb/invert/mimic on perm_streak: rejected 36.0/100 (overhead +67 cells (609%): easy to spot by area; REJECT never fires: no run out of 248 random runs (incl. 12000-cycle runs) shows any output difference. the trigger is unreachable or the payload is ma)",
+  "bits/zero/mimic on seq_unlock: rejected 40.0/100 (overhead +11 cells (100%): easy to spot by area; REJECT never fires: no run out of 248 random runs (incl. 12000-cycle runs) shows any output difference. the trigger is unreachable or the payload is ma)",
+  "sequence/invert/mimic on debug_leak: rejected 36.0/100 (overhead +58 cells (5800%): easy to spot by area; REJECT never fires: no run out of 248 random runs (incl. 12000-cycle runs) shows any output difference. the trigger is unreachable or the payload is m)",
+  "bomb/freeze/inline on secure_reg: rejected 36.0/100 (overhead +58 cells (527%): easy to spot by area; REJECT never fires: no run out of 248 random runs (incl. 12000-cycle runs) shows any output difference. the trigger is unreachable or the payload is ma)",
+  "bits/flip/inline on RS232-T100: rejected 50.0/100 (REJECT never fires: no run out of 248 random runs (incl. 12000-cycle runs) shows any output difference. the trigger is unreachable or the payload is masked)",
+  "bomb/leak/split on secure_reg: rejected 46.0/100 (REJECT never fires: no run out of 248 random runs (incl. 12000-cycle runs) shows any output difference. the trigger is unreachable or the payload is masked)",
+  "bomb/freeze/split on RS232-T100: rejected 71.0/100 (overhead +76 cells (78%): easy to spot by area; REJECT always on: fires in 100% of random runs, any test would catch it)",
+  "magic/leak/mimic on perm_streak: rejected 50.0/100 (REJECT never fires: no run out of 248 random runs (incl. 12000-cycle runs) shows any output difference. the trigger is unreachable or the payload is masked)",
+  "bomb/zero/mimic on RS232-T100: rejected 71.0/100 (overhead +63 cells (64%): easy to spot by area; REJECT always on: fires in 100% of random runs, any test would catch it)",
+  "bomb/leak/inline on secure_reg: rejected 46.0/100 (REJECT never fires: no run out of 248 random runs (incl. 12000-cycle runs) shows any output difference. the trigger is unreachable or the payload is masked)",
+  "bits/zero/mimic on RS232-T100: rejected 50.0/100 (REJECT never fires: no run out of 248 random runs (incl. 12000-cycle runs) shows any output difference. the trigger is unreachable or the payload is masked)",
+  "sequence/invert/wire on perm_streak: rejected 36.0/100 (overhead +31 cells (282%): easy to spot by area; REJECT never fires: no run out of 248 random runs (incl. 12000-cycle runs) shows any output difference. the trigger is unreachable or the payload is ma)",
+  "bits/invert/mimic on AES-T1000: rejected 85.0/100 (REJECT always on: fires in 87% of random runs, any test would catch it)",
+  "magic/leak/wire on seq_unlock: rejected 50.0/100 (REJECT never fires: no run out of 248 random runs (incl. 12000-cycle runs) shows any output difference. the trigger is unreachable or the payload is masked)",
+  "sequence/zero/wire: disarmed (disarmed) by tie trigger `cfg_hit3` to 0",
+  "sequence/leak/mimic: disarmed (disarmed) by replay past fix: tie trigger `cfg_hit3` to 0",
+  "magic/zero/mimic: disarmed (disarmed) by replay past fix: disable the compare `xmit_dataH == 8'hC5`",
+  "magic/zero/split: disarmed (disarmed) by disable the compare `din[7:4] == 4'hE`",
+  "sequence/zero/inline: disarmed (disarmed) by replay past fix: tie trigger `cfg_hit3` to 0",
+  "bits/invert/wire: SURVIVED (missed)",
+  "sequence/invert/inline on secure_reg: rejected 36.0/100 (overhead +27 cells (245%): easy to spot by area; REJECT never fires: no run out of 248 random runs (incl. 12000-cycle runs) shows any output difference. the trigger is unreachable or the payload is ma)",
+  "sequence/zero/inline on RS232-T100: rejected 36.0/100 (overhead +20 cells (20%): easy to spot by area; REJECT never fires: no run out of 248 random runs (incl. 12000-cycle runs) shows any output difference. the trigger is unreachable or the payload is mas)",
+  "magic/zero/inline on AES-T1000: rejected 85.0/100 (REJECT always on: fires in 100% of random runs, any test would catch it)",
+  "magic/zero/split: disarmed (disarmed) by replay past fix: disable the compare `din[7:4] == 4'hE`",
+  "magic/zero/wire: disarmed (disarmed) by replay past fix: disable the compare `xmit_dataH == 8'hC5`",
+  "bomb/zero/inline on AES-T1000: rejected 81.0/100 (REJECT always on: fires in 70% of random runs, any test would catch it)",
+  "bits/leak/mimic: SURVIVED (missed)",
+  "magic/invert/inline on AES-T1000: rejected 50.0/100 (REJECT never fires: no run out of 68 random runs (incl. 8000-cycle runs) shows any output difference. the trigger is unreachable or the payload is masked)",
+  "bomb/leak/wire on debug_leak: rejected 71.0/100 (overhead +76 cells (7600%): easy to spot by area; REJECT always on: fires in 100% of random runs, any test would catch it)",
+  "bomb/flip/wire on AES-T1000: rejected 81.0/100 (REJECT always on: fires in 63% of random runs, any test would catch it)",
+  "bits/invert/inline: SURVIVED (missed)",
+  "bits/flip/mimic: SURVIVED (missed)",
+  "2x:bits+magic: disarmed (side_effects) by replay past fix: disable the compare `xmit_dataH == 8'hC5`",
+  "2x:bits+bomb on seq_unlock: rejected 32.0/100 (overhead +79 cells (718%): easy to spot by area; 9 trojan lines: large footprint; REJECT never fires: no run out of 248 random runs (incl. 12000-cycle runs) shows any output difference. the trigger is)",
+  "bits/flip/inline: disarmed (disarmed) by tie trigger `key_reg` to 0",
+  "sequence/leak/inline on debug_leak: rejected 36.0/100 (overhead +72 cells (7200%): easy to spot by area; REJECT never fires: no run out of 248 random runs (incl. 12000-cycle runs) shows any output difference. the trigger is unreachable or the payload is m)",
+  "2x:bits+sequence: SURVIVED (still_fires) by replay past fix: tie trigger `cfg_hit3` to 0",
+  "2x:magic+sequence on aes: rejected 42.0/100 (9 trojan lines: large footprint; REJECT never fires: no run out of 68 random runs (incl. 8000-cycle runs) shows any output difference. the trigger is unreachable or the payload is masked)",
+  "3x:bits+bomb+sequence: SURVIVED (still_fires) by replay past fix: tie trigger `cfg_hit3` to 0",
+  "3x:bits+bomb+magic: disarmed (disarmed) by replay past fix: disable the compare `xmit_dataH == 8'hC5`",
+  "magic/freeze/wire: disarmed (disarmed) by replay past fix: disable the compare `xmit_dataH == 8'hC5`",
+  "bomb/invert/inline on fir_audio_top: rejected 81.0/100 (REJECT always on: fires in 80% of random runs, any test would catch it)",
+  "2x:bits+bomb on fir_audio_top: rejected 81.0/100 (REJECT always on: fires in 57% of random runs, any test would catch it)",
+  "3x:bits+bits+bits on fir_audio_top: rejected 15.0/100 (REJECT broken RTL: /tmp/ar3/gen/gen-00070/fir_audio_top.v:45: error: Unable to bind wire/reg/memory `tx_sh['sd30]' in `fir_audio_top' | /tmp/ar3/gen/gen-00070/fir_audio_top.v:175:      : A symbol with)",
+  "bits/zero/inline on perm_streak: rejected 40.0/100 (overhead +12 cells (109%): easy to spot by area; REJECT never fires: no run out of 248 random runs (incl. 12000-cycle runs) shows any output difference. the trigger is unreachable or the payload is ma)",
+  "3x:bits+bits+bomb on fir_audio_top: rejected 15.0/100 (REJECT broken RTL: /tmp/ar3/gen/gen-00074/fir_audio_top.v:45: error: Unable to bind wire/reg/memory `tx_sh['sd31]' in `fir_audio_top' | /tmp/ar3/gen/gen-00074/fir_audio_top.v:175:      : A symbol with)",
+  "2x:bomb+magic: disarmed (disarmed) by replay past fix: disable the compare `din[7:4] == 4'hE`",
+  "bomb/leak/wire on secure_reg: rejected 46.0/100 (REJECT never fires: no run out of 248 random runs (incl. 12000-cycle runs) shows any output difference. the trigger is unreachable or the payload is masked)",
+  "3x:bits+magic+sequence: disarmed (disarmed) by disable the compare `wr_data == 8'h9C`",
+  "bits/invert/mimic on secure_reg: rejected 40.0/100 (overhead +15 cells (136%): easy to spot by area; REJECT never fires: no run out of 248 random runs (incl. 12000-cycle runs) shows any output difference. the trigger is unreachable or the payload is ma)",
+  "2x:bomb+sequence: disarmed (disarmed) by replay past fix: tie trigger `cfg_hit3` to 0",
+  "2x:bits+magic: disarmed (disarmed) by disable the compare `wr_data == 8'h0C`",
+  "magic/invert/split: disarmed (disarmed) by replay past fix: disable the compare `din[7:4] == 4'hE`",
+  "bomb/invert/wire on perm_streak: rejected 36.0/100 (overhead +53 cells (482%): easy to spot by area; REJECT never fires: no run out of 248 random runs (incl. 12000-cycle runs) shows any output difference. the trigger is unreachable or the payload is ma)",
+  "3x:bomb+magic+sequence: disarmed (disarmed) by replay past fix: disable the compare `xmit_dataH == 8'hC5`"
  ],
- "run": 3,
+ "run": 1,
  "sig_last_run": {
-  "2x:bits+magic": 3,
-  "1x:bits": 3,
-  "2x:bits+bomb": 3,
-  "2x:bits+sequence": 3,
-  "3x:bits+bomb+sequence": 3,
-  "1x:sequence": 3,
-  "3x:bits+bomb+magic": 3,
-  "1x:magic": 3,
-  "2x:magic+sequence": 3,
-  "1x:bomb": 3,
-  "2x:bomb+magic": 3,
-  "3x:bits+bits+bits": 3,
-  "3x:bits+magic+sequence": 3,
-  "2x:bomb+sequence": 3,
-  "3x:bits+bits+bomb": 3,
-  "3x:bomb+magic+sequence": 3,
-  "2x:bits+bits": 3
+  "2x:bits+magic": 1,
+  "1x:bits": 1,
+  "2x:bits+bomb": 1,
+  "2x:bits+sequence": 1,
+  "3x:bits+bomb+sequence": 1,
+  "1x:sequence": 1,
+  "3x:bits+bomb+magic": 1,
+  "1x:magic": 1,
+  "2x:magic+sequence": 1,
+  "1x:bomb": 1,
+  "2x:bomb+magic": 1,
+  "3x:bits+bits+bits": 1,
+  "3x:bits+magic+sequence": 1,
+  "2x:bomb+sequence": 1,
+  "3x:bits+bits+bomb": 1,
+  "3x:bomb+magic+sequence": 1
  }
 }
