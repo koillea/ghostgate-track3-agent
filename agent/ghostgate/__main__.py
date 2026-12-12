@@ -45,6 +45,10 @@ def main(argv: list[str] | None = None) -> None:
     ap.add_argument("--progress-branch", default="arena-progress",
                     help="arena: push milestones (100/100 trojan, clean disarm, new lesson) to this "
                          "GitHub branch as they happen (default arena-progress; empty disables)")
+    ap.add_argument("--generator", default="in-process",
+                    help="arena: trojan source. in-process (built-in insert.py, default); "
+                         "cmd:<command> (run a local program per output); or watch:<dir> (pick up "
+                         "outputs a local program drops in a directory). See docs/GENERATOR.md")
     a = ap.parse_args(argv)
     cfg = Config()
     if a.model:
@@ -65,7 +69,8 @@ def main(argv: list[str] | None = None) -> None:
                       else Path(a.scratchpad).parent,
                       [Path(r) for r in a.references], Path(a.bench) if a.bench else None,
                       emit=lambda s, m: print(f"[{s}] {m}", flush=True),
-                      progress_branch=(a.progress_branch or None))
+                      progress_branch=(a.progress_branch or None),
+                      gen_spec=a.generator)
         print(json.dumps({k: v for k, v in s.items() if not k.startswith("bench")}, indent=1))
         print(f"report: {a.out}/ARENA.md")
         return

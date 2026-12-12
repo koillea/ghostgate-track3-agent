@@ -334,7 +334,8 @@ def run_arena(designs: list[Design], out: Path, minutes: float = 30.0, max_cases
               seed: int = 0, llm: LLM | None = None, cfg: Config | None = None, t3: T3Config | None = None,
               pad_dir: Path | None = None, references: list[Path] | None = None,
               bench: Path | None = None, emit: Any = None,
-              progress_branch: str | None = None) -> dict[str, Any]:
+              progress_branch: str | None = None,
+              gen_spec: str | None = None) -> dict[str, Any]:
     out = Path(out)
     out.mkdir(parents=True, exist_ok=True)
     pad_dir = Path(pad_dir or DEFAULT_PAD)
@@ -354,7 +355,10 @@ def run_arena(designs: list[Design], out: Path, minutes: float = 30.0, max_cases
                 fh.write(line + "\n")
 
     pad = Scratchpad(pad_dir / "track3.json")
-    gen = Generator(pad_dir, out / "gen", designs, seed, llm, cfg)
+    from .extgen import make_generator  # local import: extgen imports Generator from here
+    gen = make_generator(gen_spec, pad_dir, out / "gen", designs, seed, llm, cfg, log)
+    if gen_spec and gen_spec != "in-process":
+        log("generator", f"source: {gen_spec}")
     ver = Verifier(out / "verifier", references, log)
     hist = out / "history.jsonl"
     if hist.exists():

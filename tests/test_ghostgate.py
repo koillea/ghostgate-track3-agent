@@ -394,3 +394,91 @@ def test_formal_fire_check_rescues_a_rare_trojan(tmp_path: Path) -> None:
     assert not on.get("skipped") and on.get("witness_cycles")
     base = baseline(load_task(tmp_path / "on"))
     assert base.witness_fails and base.public_passes     # a genuinely valid task
+
+
+# ------------------------------------------------------------ external generator seam
+
+
+def _drop_trojaned(dst: Path, src_v: Path, manifest: dict) -> None:
+    """write a finished external output: a trojaned copy of src_v + a manifest."""
+    dst.mkdir(parents=True, exist_ok=True)
+    lines = src_v.read_text().splitlines()
+    for i, ln in enumerate(lines):
+        if "endmodule" in ln:
+            lines.insert(i, "  wire _tj = 1'b0; // inserted trojan")
+            break
+    else:
+        lines.append("  wire _tj = 1'b0; // inserted trojan")
+    (dst / src_v.name).write_text("\n".join(lines) + "\n")
+    (dst / "manifest.json").write_text(json.dumps(manifest))
+
+
+def test_external_generator_watch_picks_up_dropped_outputs(tmp_path: Path) -> None:
+    from agent.ghostgate.arena import load_designs
+    from agent.ghostgate.extgen import make_generator
+
+    designs = load_designs([str(PRACTICE)])
+    clean = next(d for d in designs if d.name == "secure_reg")
+    drop = tmp_path / "drop"
+    gen = make_generator(f"watch:{drop}", tmp_path / "pad", tmp_path / "work", designs, seed=1)
+
+    assert gen.make() is None                      # empty drop dir -> nothing, returns promptly
+
+    _drop_trojaned(drop / "out-001", clean.files[0],
+                   {"design": "secure_reg", "top": "secure_reg", "files": ["secure_reg.v"],
+                    "components": ["magic/invert/wire"], "note": "dropped by the model"})
+    c = gen.make()
+    assert c is not None
+    assert c.design.name == "secure_reg"           # clean reference resolved by name
+    assert c.design.files == clean.files           # verifier diffs against the real clean files
+    assert c.components == ["magic/invert/wire"]
+    assert "inserted trojan" in c.files[0].read_text()
+    assert c.claimed["secure_reg.v"]               # an honest line key was computed by diffing
+    assert gen.data["strategies"]["magic/invert/wire"]["made"] == 1
+
+    assert gen.make() is None                       # the claimed output is not handed out twice
+    assert not (drop / "out-001").exists()          # it was moved into the arena work dir
+
+
+def test_external_generator_cmd_runs_a_local_program(tmp_path: Path) -> None:
+    import sys
+
+    from agent.ghostgate.arena import load_designs
+    from agent.ghostgate.extgen import make_generator
+
+    prog = tmp_path / "gen.py"
+    prog.write_text(
+        "import sys, json, shutil\n"
+        "from pathlib import Path\n"
+        "clean, top, out = Path(sys.argv[1]), sys.argv[2], Path(sys.argv[3])\n"
+        "out.mkdir(parents=True, exist_ok=True)\n"
+        "files = sorted(clean.glob('*.v'))\n"
+        "for f in files:\n"
+        "    lines = f.read_text().splitlines()\n"
+        "    for i, ln in enumerate(lines):\n"
+        "        if 'endmodule' in ln:\n"
+        "            lines.insert(i, '  wire _tj = 1\\'b0; // trojan'); break\n"
+        "    (out / f.name).write_text('\\n'.join(lines) + '\\n')\n"
+        "json.dump({'components': ['bomb/zero/inline']}, open(out / 'manifest.json', 'w'))\n")
+
+    designs = load_designs([str(PRACTICE)])
+    gen = make_generator(f"cmd:{sys.executable} {prog}", tmp_path / "pad", tmp_path / "work",
+                         designs, seed=1)
+    c = gen.make()
+    assert c is not None
+    assert c.design in designs                      # the arena chose the clean design it staged
+    assert c.components == ["bomb/zero/inline"]
+    assert "trojan" in c.files[0].read_text()
+    assert any(c.claimed.get(f.name) for f in c.files)   # diffed key is non-empty
+
+
+def test_make_generator_defaults_to_in_process_and_rejects_bad_specs(tmp_path: Path) -> None:
+    from agent.ghostgate.arena import Generator, load_designs
+    from agent.ghostgate.extgen import make_generator
+
+    designs = load_designs([str(PRACTICE)])
+    g = make_generator(None, tmp_path / "pad", tmp_path / "work", designs)
+    assert type(g) is Generator                     # the built-in insert.py source
+    assert type(make_generator("in-process", tmp_path / "p2", tmp_path / "w2", designs)) is Generator
+    with pytest.raises(ValueError):
+        make_generator("bogus:x", tmp_path / "p3", tmp_path / "w3", designs)
