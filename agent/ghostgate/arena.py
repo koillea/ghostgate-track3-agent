@@ -38,6 +38,7 @@ import shutil
 import signal
 import threading
 import time
+from collections import deque
 from pathlib import Path
 from typing import Any
 
@@ -372,11 +373,46 @@ def run_arena(designs: list[Design], out: Path, minutes: float = 30.0, max_cases
     done_q: queue.Queue[tuple[str, Path, str]] = queue.Queue()
     stop = threading.Event()
     repairer_done = threading.Event()
+    # backpressure: the verifier buffers accepted trojans here and releases exactly ONE to
+    # the repairer at a time, holding the next until that repair AND its referee are done.
+    # repairer_free gates the hand-off; when the buffer fills, the verifier stops pulling
+    # new candidates, so the bounded to_verify queue blocks the generator and generation
+    # self-paces to repair speed (no arbitrary sleeps). This frees CPU for the repairer's
+    # simulations, which is what actually lifts repair quality on a busy box.
+    pending: deque[str] = deque()
+    repairer_free = threading.Event()
+    repairer_free.set()
+    PENDING_CAP = 2
     deadline = time.time() + minutes * 60
 
     def record(row: dict[str, Any]) -> None:
         with lock, hist.open("a") as fh:
             fh.write(json.dumps({"t": round(time.time(), 1), **row}) + "\n")
+
+    def checkpoint() -> None:
+        """a cheap, race-free snapshot of progress so a sudden power loss (that the
+        graceful handler can't catch) still leaves a recent tally on disk. only reads the
+        append-only history and writes its own files; it never touches gen/result state."""
+        try:
+            rows = [json.loads(x) for x in hist.read_text().splitlines()] if hist.exists() else []
+        except Exception:
+            return
+        verifies = [r for r in rows if r.get("kind") == "verify"]
+        repairs = [r for r in rows if r.get("kind") == "repair"]
+        outs = [r for r in rows if r.get("kind") == "outcome"]
+        acc = sum(1 for r in verifies if r.get("accepted"))
+        tally: dict[str, int] = {}
+        for r in outs:
+            tally[r.get("outcome", "?")] = tally.get(r.get("outcome", "?"), 0) + 1
+        lines = [f"# arena checkpoint {time.strftime('%Y-%m-%d %H:%M:%S')}", "",
+                 f"- generated/verified: {len(verifies)}  (accepted {acc})",
+                 f"- repairs attempted: {len(repairs)}",
+                 f"- referee outcomes: {tally or '(none yet)'}",
+                 "", "_live snapshot; the final report is written on a clean or graceful exit._"]
+        text = "\n".join(lines) + "\n"
+        (out / "CHECKPOINT.md").write_text(text)
+        cp = pad_dir / "checkpoint.md"
+        cp.write_text(text)       # lands in the shared pad so a crash leaves it recoverable
 
     def generator() -> None:
         while not stop.is_set():
@@ -418,15 +454,25 @@ def run_arena(designs: list[Design], out: Path, minutes: float = 30.0, max_cases
                 gen.on_outcome(ref["strategy"], ref["outcome"], f, ref.get("components"))
             log("referee", f"{qid}: {ref['outcome']}{' (decoy)' if ref['decoy'] else ''}: {ref['hidden_check']}")
             record({"kind": "outcome", **ref})
+            repairer_free.set()        # this case is fully done -> release the next one
 
     def verifier() -> None:
         nonlocal k
         while True:
             referee_all()       # finished repairs first, so the generator learns as soon as possible
+            # hand ONE buffered case to the repairer, only when it's idle (one in flight)
+            if repairer_free.is_set() and pending:
+                repairer_free.clear()
+                repair_q.put(pending.popleft())
             if stop.is_set():
                 if repairer_done.is_set() and done_q.empty():
                     return
                 time.sleep(0.5)
+                continue
+            if len(pending) >= PENDING_CAP:
+                # buffer full: stop pulling new work so the generator backpressures.
+                # still loop so referee_all keeps draining and releasing the slot.
+                time.sleep(0.2)
                 continue
             try:
                 c = to_verify.get(timeout=1)
@@ -448,14 +494,14 @@ def run_arena(designs: list[Design], out: Path, minutes: float = 30.0, max_cases
                                          "answer_key": v.info.get("answer_key")})
                 parts = ", ".join(f"{k} {int(x)}" for k, x in vd.get("parts", {}).items())
                 log("verifier", f"{c.gen_id}: {v.score}/100 accepted -> {qid}  [{parts}]")
-                repair_q.put(qid)
+                pending.append(qid)                        # buffered; released one at a time
             else:
                 parts = ", ".join(f"{k} {int(x)}" for k, x in vd.get("parts", {}).items())
                 log("verifier", f"{c.gen_id}: {v.score}/100 sent back [{parts}]: {'; '.join(v.errors)[:200]}")
-                if repair_q.qsize() < 2:       # keep the repairer busy, don't flood it
+                if len(pending) < PENDING_CAP:             # a decoy keeps the repairer honest
                     qid2 = ver.decoy(c.design, seed + k)
                     if qid2:
-                        repair_q.put(qid2)
+                        pending.append(qid2)
             shutil.rmtree(gen.work / c.gen_id, ignore_errors=True)
 
     def repairer() -> None:
@@ -490,9 +536,15 @@ def run_arena(designs: list[Design], out: Path, minutes: float = 30.0, max_cases
         repairer_done.set()
 
     def watchdog() -> None:
+        CHECKPOINT_SEC = 120
+        last_cp = 0.0
         while not stop.is_set():
-            if time.time() > deadline:
+            now = time.time()
+            if now > deadline:
                 stop.set()
+            if now - last_cp >= CHECKPOINT_SEC:
+                checkpoint()
+                last_cp = now
             time.sleep(1)
 
     # graceful shutdown: Ctrl-C / `pkill` (SIGTERM) finishes the in-flight work and still
