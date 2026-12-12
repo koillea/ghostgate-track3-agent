@@ -42,6 +42,9 @@ def main(argv: list[str] | None = None) -> None:
     ap.add_argument("--scratchpad", default="scratchpad/track3.json",
                     help="memory file shared across runs (default scratchpad/track3.json)")
     ap.add_argument("--no-scratchpad", action="store_true", help="run without memory")
+    ap.add_argument("--progress-branch", default="arena-progress",
+                    help="arena: push milestones (100/100 trojan, clean disarm, new lesson) to this "
+                         "GitHub branch as they happen (default arena-progress; empty disables)")
     a = ap.parse_args(argv)
     cfg = Config()
     if a.model:
@@ -61,7 +64,8 @@ def main(argv: list[str] | None = None) -> None:
                       None if a.no_scratchpad or a.scratchpad == "scratchpad/track3.json"
                       else Path(a.scratchpad).parent,
                       [Path(r) for r in a.references], Path(a.bench) if a.bench else None,
-                      emit=lambda s, m: print(f"[{s}] {m}", flush=True))
+                      emit=lambda s, m: print(f"[{s}] {m}", flush=True),
+                      progress_branch=(a.progress_branch or None))
         print(json.dumps({k: v for k, v in s.items() if not k.startswith("bench")}, indent=1))
         print(f"report: {a.out}/ARENA.md")
         return

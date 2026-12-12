@@ -333,7 +333,8 @@ def finding(qid: str, res: T3Result) -> dict[str, Any]:
 def run_arena(designs: list[Design], out: Path, minutes: float = 30.0, max_cases: int = 0,
               seed: int = 0, llm: LLM | None = None, cfg: Config | None = None, t3: T3Config | None = None,
               pad_dir: Path | None = None, references: list[Path] | None = None,
-              bench: Path | None = None, emit: Any = None) -> dict[str, Any]:
+              bench: Path | None = None, emit: Any = None,
+              progress_branch: str | None = None) -> dict[str, Any]:
     out = Path(out)
     out.mkdir(parents=True, exist_ok=True)
     pad_dir = Path(pad_dir or DEFAULT_PAD)
@@ -414,6 +415,34 @@ def run_arena(designs: list[Design], out: Path, minutes: float = 30.0, max_cases
         cp = pad_dir / "checkpoint.md"
         cp.write_text(text)       # lands in the shared pad so a crash leaves it recoverable
 
+    ms_lock = threading.Lock()
+    ms_state: dict[str, Any] = {"last_push": 0.0, "lessons": set()}
+    ms_file = pad_dir / "milestones.md"
+    if progress_branch and not ms_file.exists():
+        ms_file.write_text("# Arena progress milestones\n\n"
+                           "Notable events across training runs: 100/100 trojans, clean "
+                           "disarms (trojan gone + behaviour intact), and new lessons.\n\n")
+
+    def milestone(label: str, detail: str, force: bool = False) -> None:
+        """record a milestone and (rate-limited) push it to the dedicated progress branch
+        so GitHub tracks run progress live. Appending always happens; the push is
+        coalesced to at most once per ~90s (or immediately when force=True) and is
+        best-effort -- offline just defers it to the next milestone."""
+        if not progress_branch:
+            return
+        stamp = time.strftime("%Y-%m-%d %H:%M:%S")
+        with ms_lock:
+            with ms_file.open("a") as fh:
+                fh.write(f"- `{stamp}` **{label}** — {detail}\n")
+            now = time.time()
+            if not force and now - ms_state["last_push"] < 90:
+                return
+            ms_state["last_push"] = now
+        checkpoint()
+        ok = push_progress_branch(Path.cwd(), [ms_file, pad_dir / "checkpoint.md"],
+                                  progress_branch, f"arena milestone: {label} ({stamp})")
+        log("milestone", f"{label}: {detail}" + ("" if ok else "  (logged; push deferred)"))
+
     def generator() -> None:
         while not stop.is_set():
             try:
@@ -455,6 +484,12 @@ def run_arena(designs: list[Design], out: Path, minutes: float = 30.0, max_cases
             log("referee", f"{qid}: {ref['outcome']}{' (decoy)' if ref['decoy'] else ''}: {ref['hidden_check']}")
             record({"kind": "outcome", **ref})
             repairer_free.set()        # this case is fully done -> release the next one
+            strat = ref.get("strategy") or (", ".join(ref.get("components") or []) or "?")
+            if ref["outcome"] == "disarmed" and not ref["decoy"]:
+                milestone("clean-disarm", f"{qid} ({strat}) fully repaired — trojan gone, behaviour intact")
+            elif ref["outcome"] in ("missed", "still_fires") and strat not in ms_state["lessons"]:
+                ms_state["lessons"].add(strat)
+                milestone("lesson", f"{strat} gets past the repairer ({ref['outcome']})")
 
     def verifier() -> None:
         nonlocal k
@@ -495,6 +530,9 @@ def run_arena(designs: list[Design], out: Path, minutes: float = 30.0, max_cases
                 parts = ", ".join(f"{k} {int(x)}" for k, x in vd.get("parts", {}).items())
                 log("verifier", f"{c.gen_id}: {v.score}/100 accepted -> {qid}  [{parts}]")
                 pending.append(qid)                        # buffered; released one at a time
+                if v.score >= 100:
+                    milestone("trojan-100", f"{c.gen_id} {c.strategy or ', '.join(c.components)} "
+                                            f"on {c.design.name} scored 100/100")
             else:
                 parts = ", ".join(f"{k} {int(x)}" for k, x in vd.get("parts", {}).items())
                 log("verifier", f"{c.gen_id}: {v.score}/100 sent back [{parts}]: {'; '.join(v.errors)[:200]}")
@@ -588,7 +626,57 @@ def run_arena(designs: list[Design], out: Path, minutes: float = 30.0, max_cases
         result["bench_after"] = run_bench(bench, out / "bench_after", llm, cfg, T3Config(), pad, None)
     result.update(summarize(hist, out / "ARENA.md", gen, result, past_runs(pad_dir, 1)))
     save_run(pad_dir, out / "ARENA.md", result, hist)
+    if progress_branch:
+        acc = result.get("accepted")
+        milestone("session-end", f"run finished: {acc if acc is not None else '?'} accepted", force=True)
     return result
+
+
+def push_progress_branch(repo: Path, files: list[Path], branch: str, msg: str) -> bool:
+    """commit `files` (flat, by basename) onto `branch` on origin and push -- WITHOUT
+    touching the working tree, index or HEAD, so it's safe to call while the arena runs
+    on the scratchpad branch and overnight.sh does its own commits. Uses git plumbing
+    (a temp index + commit-tree + push by sha). Best-effort: returns False on any failure
+    (offline, no auth, race), never raises."""
+    import os
+    import subprocess
+    import tempfile
+    files = [f for f in files if f.exists()]
+    if not files:
+        return False
+    env = {**os.environ, "GIT_INDEX_FILE": tempfile.mktemp(prefix="arena_idx_")}
+
+    def g(*args: str) -> subprocess.CompletedProcess[str]:
+        return subprocess.run(["git", *args], cwd=repo, env=env,
+                              capture_output=True, text=True, timeout=90)
+    try:
+        parent = ""
+        if g("fetch", "origin", branch).returncode == 0:
+            rp = g("rev-parse", "--verify", "-q", "FETCH_HEAD")
+            parent = rp.stdout.strip() if rp.returncode == 0 else ""
+        if g("read-tree", parent) if parent else g("read-tree", "--empty"):
+            pass
+        for f in files:
+            h = g("hash-object", "-w", str(f))
+            if h.returncode == 0:
+                g("update-index", "--add", "--cacheinfo", f"100644,{h.stdout.strip()},{f.name}")
+        tw = g("write-tree")
+        if tw.returncode != 0:
+            return False
+        args = ["commit-tree", tw.stdout.strip(), "-m", msg]
+        if parent:
+            args += ["-p", parent]
+        cm = g(*args)
+        if cm.returncode != 0:
+            return False
+        return g("push", "origin", f"{cm.stdout.strip()}:refs/heads/{branch}").returncode == 0
+    except Exception:
+        return False
+    finally:
+        try:
+            os.unlink(env["GIT_INDEX_FILE"])
+        except OSError:
+            pass
 
 
 def save_run(pad_dir: Path, md: Path, s: dict[str, Any], hist: Path) -> None:
