@@ -348,3 +348,18 @@ def test_grade_rejects_a_fix_that_breaks_normal_behaviour(tmp_path: Path) -> Non
     bad = grade(task, Patch({f: {wr: "            key_reg <= 8'hFF;"}}, "clobber", tags=["t"]), base)
     assert not bad.valid and bad.score == 0.0
     assert any("normal operation" in n.lower() or "public" in n.lower() for n in bad.notes)
+
+
+@needs_tools
+def test_convert_simulates_with_a_relative_out_dir(tmp_path: Path, monkeypatch) -> None:
+    """regression: simulate() must resolve design paths to absolute. iverilog runs with
+    cwd=a tempdir, so a RELATIVE --out (as overnight.sh uses: arena_out/session_N) once
+    made every compile fail with 'No such file' -> 'simulation failed' for every candidate
+    and every clean decoy -> 0 accepted all night. An absolute --out like /tmp/x hid it."""
+    from agent.ghostgate.convert import convert
+    src = PRACTICE / "secure_reg"
+    monkeypatch.chdir(tmp_path)
+    # a relative out path, resolved against cwd, is what triggered the bug
+    info = convert([src / "rtl" / "secure_reg.v"], [src / "ref" / "secure_reg.v"], "secure_reg",
+                   Path("rel_out/task"), emit=lambda s, m: None)
+    assert info.get("witness_cycles")           # built a real witness -> sims actually ran

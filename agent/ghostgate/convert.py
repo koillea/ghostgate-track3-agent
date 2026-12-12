@@ -212,7 +212,15 @@ def simulate(design: list[Path], ports: Ports, top: str, stim: Path, n_cycles: i
     rec.unlink(missing_ok=True)
     tb = work / "rec_tb.v"
     tb.write_text(testbench(ports, top, n_cycles, str(stim), None, str(rec)))
-    files = " ".join(f'"{p}"' for p in design)
+    # iverilog runs with cwd=work (a tempdir), so design paths MUST be absolute, or a
+    # relative --out (e.g. arena_out/session_N) makes every compile fail with
+    # "No such file" -> simulate() returns None -> the arena reports "simulation failed"
+    # for every candidate AND every clean decoy. (Absolute --out like /tmp/x masks it.)
+    # iverilog runs with cwd=work (a tempdir), so design paths MUST be absolute, or a
+    # relative --out (e.g. arena_out/session_N) makes every compile fail with
+    # "No such file" -> simulate() returns None -> the arena reports "simulation failed"
+    # for every candidate AND every clean decoy. (Absolute --out like /tmp/x masks it.)
+    files = " ".join(f'"{Path(p).resolve()}"' for p in design)
     b = eda.run(f'iverilog -g2012 -o rec.vvp "{tb}" {files}', cwd=work, timeout=300)
     if not b.ok:
         return None
