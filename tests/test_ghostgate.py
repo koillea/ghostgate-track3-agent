@@ -363,3 +363,34 @@ def test_convert_simulates_with_a_relative_out_dir(tmp_path: Path, monkeypatch) 
     info = convert([src / "rtl" / "secure_reg.v"], [src / "ref" / "secure_reg.v"], "secure_reg",
                    Path("rel_out/task"), emit=lambda s, m: None)
     assert info.get("witness_cycles")           # built a real witness -> sims actually ran
+
+
+@needs_tools
+def test_formal_fire_check_rescues_a_rare_trojan(tmp_path: Path) -> None:
+    """a trojan whose trigger a tiny random budget never hits is skipped with formal off,
+    but the SAT miter finds a reachable witness (replayed + confirmed in iverilog) with it
+    on -> a valid task (witness fails, public tests pass)."""
+    import random
+
+    from agent.ghostgate import insert as I
+    from agent.ghostgate.convert import convert
+    from agent.ghostgate.grade import baseline
+    from agent.ghostgate.task import load_task
+    clean = (PRACTICE / "secure_reg" / "ref" / "secure_reg.v").read_text()
+    tj = I.insert(clean, "secure_reg.v", random.Random(3), trigger="sequence",
+                  payload="zero", style="split")
+    assert tj is not None
+    f = tmp_path / "secure_reg.v"            # same base name -> answer_key diffs correctly
+    f.write_text(tj.text)
+    ref = tmp_path / "ref" / "secure_reg.v"
+    ref.parent.mkdir()
+    ref.write_text(clean)
+    kw = dict(seed=1, runs=3, cycles=8, public_runs=6, emit=lambda s, m: None)   # starve random
+
+    off = convert([f], [ref], "secure_reg", tmp_path / "off", formal=False, **kw)
+    assert off.get("skipped"), "random alone should miss this rare trigger"
+
+    on = convert([f], [ref], "secure_reg", tmp_path / "on", formal=True, **kw)
+    assert not on.get("skipped") and on.get("witness_cycles")
+    base = baseline(load_task(tmp_path / "on"))
+    assert base.witness_fails and base.public_passes     # a genuinely valid task

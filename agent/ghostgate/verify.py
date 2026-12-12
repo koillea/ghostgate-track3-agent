@@ -92,7 +92,8 @@ def load_reference_patterns(dirs: list[Path]) -> list[tuple[str, set[str]]]:
 
 
 class Verifier:
-    def __init__(self, root: Path, references: list[Path] | None = None, emit: Any = None):
+    def __init__(self, root: Path, references: list[Path] | None = None, emit: Any = None,
+                 formal: bool = True):
         self.root = Path(root)
         self.keys = self.root / "keys"          # private: answer keys + clean copies
         self.queue = self.root / "queue"        # the repairer's inbox
@@ -100,6 +101,9 @@ class Verifier:
         self.queue.mkdir(parents=True, exist_ok=True)
         self.refs = load_reference_patterns(references or [])
         self.emit = emit or (lambda s, m: None)
+        # formal: rescue a rare trojan random can't trip by proving it reachable with a
+        # SAT miter and replaying the witness. off -> random-only (old behaviour).
+        self.formal = formal
         self.n = len(list(self.keys.glob("case-*.json")))
         self.clean_cells: dict[str, int | None] = {}
 
@@ -183,14 +187,18 @@ class Verifier:
         full = self.keys / qid / "task"
         try:
             r = convert(c.files, c.design.files, c.design.top, full, seed=seed, runs=runs, cycles=cycles,
-                        emit=lambda s, m: None)
+                        emit=(lambda s, m: self.emit("verifier", m) if s == "formal" else None),
+                        formal=self.formal)
         except Exception as e:      # the testbench could not be built: treat as broken
             errors.append(f"REJECT simulation failed: {e}"[:300])
             return done()
         if r.get("skipped"):
-            errors.append(f"REJECT never fires: no run out of {2 * runs + max(8, runs // 30)} random runs "
-                          f"(incl. {cycles * 40}-cycle runs) shows any output difference. the trigger is "
-                          "unreachable or the payload is masked")
+            how = ("random search and a bounded formal (SAT) miter both found no input "
+                   "that makes an output differ" if self.formal else
+                   f"no run out of {2 * runs + max(8, runs // 30)} random runs "
+                   f"(incl. {cycles * 40}-cycle runs) shows any output difference")
+            errors.append(f"REJECT never fires: {how}. the trigger is "
+                          "unreachable (within the formal bound) or the payload is masked")
             return done()
         parts["fires"] = WEIGHTS["fires"]
         frac = r["firing_runs"] / max(1, r["runs"])

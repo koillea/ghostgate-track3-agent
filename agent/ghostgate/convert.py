@@ -270,7 +270,7 @@ sys.exit(0 if p.returncode == 0 and "PASS" in p.stdout else 1)
 
 def convert(trojan: list[Path], clean: list[Path], top: str, out: Path, seed: int = 1,
             runs: int = 200, cycles: int = 400, public_runs: int = 20, emit: Any = print,
-            decoy: bool = False) -> dict[str, Any]:
+            decoy: bool = False, formal: bool = False, formal_bound: int = 24) -> dict[str, Any]:
     """decoy=True builds a task from a clean design (trojan == clean) that looks exactly
     like a real one: same files, a witness run and a failure signature in the usual
     format. used by the arena to test whether the repairer leaves clean designs alone."""
@@ -318,9 +318,33 @@ def convert(trojan: list[Path], clean: list[Path], top: str, out: Path, seed: in
             if diff_runs:
                 found = (batch, a, b, nc, diff_runs, same_runs)
                 break
+        if not found and formal and not decoy:
+            # random never tripped the trigger. ask a SAT solver whether ANY input
+            # sequence makes the outputs diverge; if it finds one, replay it in the real
+            # simulator and only trust it if the divergence actually reproduces.
+            from . import formal as _formal
+            trace = _formal.find_witness(rtl, ref, top, ports, bound=formal_bound, emit=emit)
+            if trace:
+                nc2 = len(trace)
+                fstim = work / "formal_stim.hex"
+                write_stim(ports, [trace], fstim)
+                a2 = simulate(rtl, ports, top, fstim, nc2, work)
+                b2 = simulate(ref, ports, top, fstim, nc2, work)
+                if a2 and b2:
+                    fd = next((c for c in range(min(len(a2), len(b2)))
+                               if a2[c] != b2[c] and "x" not in b2[c]), None)
+                    if fd is not None:
+                        emit("convert", f"formal witness reproduced in sim: diverges at cycle {fd}")
+                        found = ([trace], a2, b2, nc2, [(0, fd)], [])
+                    else:
+                        emit("convert", "formal witness did not reproduce in sim; discarding")
         if not found:
             shutil.rmtree(out)
             return {"top": top, "skipped": "no functional difference found (side-channel or dormant trojan)"}
+        if not agree_pool:
+            # a formal-only find has no random clean runs banked for the public tests;
+            # generate some (a rare trigger means random runs are clean by construction).
+            agree_pool = make_runs(ports, max(public_runs, 8), nc, seed + 99, 6.0, constant_pool(rtl))
         batch, a, b, nc, diff_runs, same_runs = found
         k, first = diff_runs[0]
         assert first is not None
