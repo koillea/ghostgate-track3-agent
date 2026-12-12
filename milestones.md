@@ -1,3 +1,4 @@
 # arena progress
 
-- test milestone at setup
+- test milestone 1
+- test milestone 2 (second push)
