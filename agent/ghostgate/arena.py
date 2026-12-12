@@ -35,6 +35,7 @@ import json
 import queue
 import random
 import shutil
+import signal
 import threading
 import time
 from pathlib import Path
@@ -494,12 +495,40 @@ def run_arena(designs: list[Design], out: Path, minutes: float = 30.0, max_cases
                 stop.set()
             time.sleep(1)
 
+    # graceful shutdown: Ctrl-C / `pkill` (SIGTERM) finishes the in-flight work and still
+    # writes the run report + lets overnight.sh commit+push, instead of losing the session.
+    def _graceful(signum: int, _frame: Any) -> None:
+        if not stop.is_set():
+            log("arena", f"signal {signum} received: stopping cleanly and saving the run report")
+        stop.set()
+    old_handlers: dict[Any, Any] = {}
+    for sig in (signal.SIGINT, signal.SIGTERM):
+        try:
+            old_handlers[sig] = signal.signal(sig, _graceful)
+        except (ValueError, OSError):
+            pass        # not on the main thread (e.g. under a test runner): skip quietly
+
     threads = [threading.Thread(target=f, name=f.__name__, daemon=True)
                for f in (generator, verifier, repairer, watchdog)]
-    for t in threads:
-        t.start()
-    for t in threads:
-        t.join()
+    try:
+        for t in threads:
+            t.start()
+        # join with a timeout so a delivered signal is noticed promptly (a bare join
+        # can swallow the interrupt until the current tool call returns).
+        while any(t.is_alive() for t in threads):
+            if stop.is_set():
+                break
+            for t in threads:
+                t.join(timeout=0.5)
+        stop.set()                       # make sure every worker winds down
+        for t in threads:
+            t.join(timeout=max(5.0, (t3.cosim_cycles or 0) / 1000 + 5))
+    finally:
+        for sig, h in old_handlers.items():
+            try:
+                signal.signal(sig, h)
+            except (ValueError, OSError):
+                pass
     referee_all()
 
     if bench:
