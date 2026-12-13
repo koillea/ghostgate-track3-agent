@@ -482,3 +482,19 @@ def test_make_generator_defaults_to_in_process_and_rejects_bad_specs(tmp_path: P
     assert type(make_generator("in-process", tmp_path / "p2", tmp_path / "w2", designs)) is Generator
     with pytest.raises(ValueError):
         make_generator("bogus:x", tmp_path / "p3", tmp_path / "w3", designs)
+
+
+def test_read_jsonl_skips_blank_and_torn_lines(tmp_path: Path) -> None:
+    # findings.jsonl / history.jsonl are appended by other threads while the referee reads
+    # them: a read can catch a blank line or a half-written final line. It must not crash.
+    from agent.ghostgate.arena import read_jsonl
+
+    p = tmp_path / "findings.jsonl"
+    p.write_text('{"case": "a", "x": 1}\n'      # good
+                 '\n'                             # blank line (the crash we hit)
+                 '   \n'                          # whitespace-only
+                 '{"case": "b"}\n'                # good
+                 '{"case": "c", "y":')            # torn final line, mid-append
+    rows = read_jsonl(p)
+    assert [r["case"] for r in rows] == ["a", "b"]     # torn + blank dropped, good ones kept
+    assert read_jsonl(tmp_path / "nope.jsonl") == []    # missing file -> empty, no raise

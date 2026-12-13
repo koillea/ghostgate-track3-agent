@@ -48,7 +48,9 @@ mkdir -p arena_out
 rm -rf arena_out/smoke
 python3 -u -m agent.ghostgate arena --offline --minutes 1 --seed 99 \
   --designs practice/track3 --out arena_out/smoke >arena_out/smoke.log 2>&1 || true
-SMOKE_OK=$(grep -c "accepted ->" arena_out/smoke/timeline.log 2>/dev/null || echo 0)
+# grep -c prints "0" AND exits 1 on no match, so `|| echo 0` would double it to "0\n0"
+# (then `[ -lt ]` dies with "integer expression expected"). Capture stdout, default if empty.
+SMOKE_OK=$(grep -c "accepted ->" arena_out/smoke/timeline.log 2>/dev/null); SMOKE_OK=${SMOKE_OK:-0}
 echo "smoke: $SMOKE_OK trojan(s) accepted (see arena_out/smoke.log / smoke/timeline.log)"
 if [ "$SMOKE_OK" -lt 1 ]; then
   echo "ERROR: smoke check accepted 0 trojans — the environment is not producing valid sims."
@@ -68,8 +70,8 @@ while [ "$(date +%s)" -lt "$END" ]; do
   python3 -u -m agent.ghostgate arena --offline --minutes "$mins" --seed "$session" \
     --designs "${DESIGNS[@]}" --out "arena_out/session_$session" 2>&1 \
     | tee "arena_out/session_$session.log" || echo "(session $session ended with an error)"
-  acc=$(grep -c "accepted ->" "arena_out/session_$session/timeline.log" 2>/dev/null || echo 0)
-  fails=$(grep -c "simulation failed" "arena_out/session_$session/timeline.log" 2>/dev/null || echo 0)
+  acc=$(grep -c "accepted ->" "arena_out/session_$session/timeline.log" 2>/dev/null); acc=${acc:-0}
+  fails=$(grep -c "simulation failed" "arena_out/session_$session/timeline.log" 2>/dev/null); fails=${fails:-0}
   echo "--- session $session result: $acc accepted, $fails sim-failures ---"
   git add scratchpad/arena
   git commit -m "overnight arena session $session [skip ci]

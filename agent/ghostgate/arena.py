@@ -54,13 +54,27 @@ RETIRE_AFTER = 3          # disarmed this many times with no survivor -> retired
 DEFAULT_PAD = Path("scratchpad/arena")     # committed to git, so every run starts from the last
 
 
+def read_jsonl(path: Path) -> list[dict[str, Any]]:
+    """read a .jsonl file tolerantly. these files (history.jsonl, findings.jsonl) are
+    appended by other threads while we read them, so a read can catch a blank line or a
+    half-written final line; skip those instead of crashing the reading thread."""
+    if not path.exists():
+        return []
+    rows: list[dict[str, Any]] = []
+    for line in path.read_text(errors="replace").splitlines():
+        s = line.strip()
+        if not s:
+            continue
+        try:
+            rows.append(json.loads(s))
+        except (json.JSONDecodeError, ValueError):
+            continue        # a torn concurrent append; the next read sees the whole line
+    return rows
+
+
 def past_runs(pad_dir: Path, k: int = 3) -> list[dict[str, Any]]:
     """summaries of finished arena runs, newest last (runs/index.jsonl)."""
-    idx = Path(pad_dir) / "runs" / "index.jsonl"
-    if not idx.exists():
-        return []
-    rows = [json.loads(x) for x in idx.read_text().splitlines() if x.strip()]
-    return rows[-k:]
+    return read_jsonl(Path(pad_dir) / "runs" / "index.jsonl")[-k:]
 
 
 def history_text(pad_dir: Path, agent: str, k: int = 3) -> str:
@@ -398,10 +412,7 @@ def run_arena(designs: list[Design], out: Path, minutes: float = 30.0, max_cases
         """a cheap, race-free snapshot of progress so a sudden power loss (that the
         graceful handler can't catch) still leaves a recent tally on disk. only reads the
         append-only history and writes its own files; it never touches gen/result state."""
-        try:
-            rows = [json.loads(x) for x in hist.read_text().splitlines()] if hist.exists() else []
-        except Exception:
-            return
+        rows = read_jsonl(hist)
         verifies = [r for r in rows if r.get("kind") == "verify"]
         repairs = [r for r in rows if r.get("kind") == "repair"]
         outs = [r for r in rows if r.get("kind") == "outcome"]
@@ -478,10 +489,8 @@ def run_arena(designs: list[Design], out: Path, minutes: float = 30.0, max_cases
             k += 1
             ref = ver.referee(qid, rdir, verdict, seed=seed + 7919 + k)
             f = None
-            fpath = pad_dir / "findings.jsonl"
-            for line in fpath.read_text().splitlines() if fpath.exists() else []:
-                row = json.loads(line)
-                if row["case"] == qid:
+            for row in read_jsonl(pad_dir / "findings.jsonl"):
+                if row.get("case") == qid:
                     f = row
             if ref.get("strategy"):
                 gen.on_outcome(ref["strategy"], ref["outcome"], f, ref.get("components"))
@@ -686,7 +695,7 @@ def push_progress_branch(repo: Path, files: list[Path], branch: str, msg: str) -
 def save_run(pad_dir: Path, md: Path, s: dict[str, Any], hist: Path) -> None:
     """keep this run's report in the shared scratchpad and write each agent's takeaways,
     which the next run reads before it starts."""
-    rows = [json.loads(x) for x in hist.read_text().splitlines()] if hist.exists() else []
+    rows = read_jsonl(hist)
     ver = [r for r in rows if r["kind"] == "verify"]
     outc = [r for r in rows if r["kind"] == "outcome" and not r["decoy"]]
     reasons: dict[str, int] = {}
@@ -726,7 +735,7 @@ def save_run(pad_dir: Path, md: Path, s: dict[str, Any], hist: Path) -> None:
 
 def summarize(hist: Path, md_path: Path, gen: Generator, extra: dict[str, Any],
               last: list[dict[str, Any]] | None = None, block: int = 10) -> dict[str, Any]:
-    rows = [json.loads(x) for x in hist.read_text().splitlines()] if hist.exists() else []
+    rows = read_jsonl(hist)
     ver = [r for r in rows if r["kind"] == "verify"]
     outc = [r for r in rows if r["kind"] == "outcome"]
     real = [r for r in outc if not r["decoy"]]
