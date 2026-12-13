@@ -53,6 +53,7 @@ class Module:
     ins: dict[str, int] = field(default_factory=dict)
     outs: dict[str, int] = field(default_factory=dict)
     regs: dict[str, int] = field(default_factory=dict)
+    reg_line: dict[str, int] = field(default_factory=dict)   # 0-based line a reg is declared on
 
 
 def parse_modules(text: str) -> list[Module]:
@@ -87,6 +88,7 @@ def parse_modules(text: str) -> list[Module]:
             rm = REG_RE.match(code)
             if rm:
                 mod.regs[rm.group(3)] = abs(int(rm.group(1)) - int(rm.group(2))) + 1 if rm.group(1) else 1
+                mod.reg_line.setdefault(rm.group(3), j)
         mods.append(mod)
         i = end + 1
     return mods
@@ -161,8 +163,6 @@ def insert(text: str, file: str, rnd: random.Random, trigger: str | None = None,
         low = rst is not None and rst.lower().endswith(("_n", "_l", "_b", "n")) and not rst.lower().endswith("en")
         rst_on = f"{'!' if low else ''}{rst}" if rst else "1'b0"
         data = [(n, w) for n, w in mod.ins.items() if n not in (clk, rst) and w >= 4]
-        bits_src = [(n, w) for n, w in list(mod.ins.items()) + list(mod.regs.items())
-                    if n not in (clk, rst) and w >= 4]
         # payload sites: a register update outside the reset branch, or a continuous assign
         sites = []
         for j in range(mod.header_end + 1, mod.end):
@@ -175,12 +175,21 @@ def insert(text: str, file: str, rnd: random.Random, trigger: str | None = None,
             sites.append((j, "reg" if nb else "assign", m))
         if not sites:
             continue
+        j, kind, m = rnd.choice(sites)
+        # a trigger may only read signals already declared where its wire is placed: a reg
+        # declared LATER in the body can't be bit-selected by a wire near the top (iverilog
+        # rejects "declared after use"). So the bit-pattern source is inputs + regs declared
+        # before this payload site, and the trigger's own decls are anchored (below) just after
+        # the last signal they read. declpos: an input counts as declared by the header line,
+        # a reg by its own declaration line (an input, declared in the header, is always in
+        # scope at a payload site, which is past header_end).
+        bits_src = [(n, w) for n, w in list(mod.ins.items()) + list(mod.regs.items())
+                    if n not in (clk, rst) and w >= 4 and mod.reg_line.get(n, mod.header_end) < j]
         trig = trigger or rnd.choice(TRIGGERS)
         if trig in ("magic", "sequence") and not data:
             trig = "bomb" if not bits_src else "bits"
         if trig == "bits" and not bits_src:
             trig = "bomb"
-        j, kind, m = rnd.choice(sites)
         pays = [p for p in PAYLOADS if not (p == "freeze" and kind != "reg")
                 and not (p == "leak" and (m.group(2) not in mod.outs or not bits_src))]
         pay = payload if payload in pays else rnd.choice(pays)
@@ -259,12 +268,16 @@ def insert(text: str, file: str, rnd: random.Random, trigger: str | None = None,
         new_line = (f"{indent}{lhs} <= {new_rhs};" if kind == "reg" else f"{indent}assign {lhs} = {new_rhs};")
         out = list(lines)
         out[j] = new_line
-        # declarations go right after the port list ");" (canonical module scope, textually
-        # before any use, which iverilog requires); the always-block logic goes just before
+        # the trigger's wire/reg decls go at module scope, textually AFTER every signal they
+        # read (iverilog requires decl-before-use) but before the payload site; `anchor` is the
+        # last declaration line among the regs they reference (floor = the port list `);`), so
+        # the whole block drops in just below it. The always-block logic still goes just before
         # endmodule. neither ever lands inside a statement, initial, function or generate.
+        refs = set(re.findall(r"\b[A-Za-z_]\w*\b", " ".join(decl + logic)))
+        anchor = max([mod.reg_line[n] for n in refs if n in mod.reg_line] + [mod.header_end])
         out = out[: mod.end] + logic + out[mod.end:]
-        out = out[: mod.header_end + 1] + decl + out[mod.header_end + 1:]
-        changed = list(range(mod.header_end + 2, mod.header_end + 2 + len(decl)))
+        out = out[: anchor + 1] + decl + out[anchor + 1:]
+        changed = list(range(anchor + 2, anchor + 2 + len(decl)))
         changed.append(j + 1 + len(decl))
         first_logic = mod.end + 1 + len(decl)
         changed += list(range(first_logic, first_logic + len(logic)))
