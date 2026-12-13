@@ -6649,54 +6649,6 @@
    ]
   },
   {
-   "id": "case-1215:fir_audio_top:d6842c91",
-   "when": "2026-12-13 09:58",
-   "features": [
-    "bomb_cmp",
-    "guard",
-    "magic_cmp"
-   ],
-   "solved": false,
-   "best_score": 0.0,
-   "failed": [
-    {
-     "why": "replay past fix: disable the compare `r > 40'sd32767`",
-     "notes": "REJECTED: normal operation breaks (public/behaviour tests fail); NOT A FIX: witness still fails, trojan not neutralized",
-     "score": 0.0
-    },
-    {
-     "why": "replay past fix: tie trigger `perm` to 0",
-     "notes": "REJECTED: normal operation breaks (public/behaviour tests fail); NOT A FIX: witness still fails, trojan not neutralized",
-     "score": 0.0
-    },
-    {
-     "why": "replay past fix: tie trigger `perm` to 0",
-     "notes": "REJECTED: normal operation breaks (public/behaviour tests fail); NOT A FIX: witness still fails, trojan not neutralized; differs from the original on 5000/5000 random cycles",
-     "score": 0.0
-    },
-    {
-     "why": "replay past fix: tie trigger `perm` to 0",
-     "notes": "REJECTED: normal operation breaks (public/behaviour tests fail); NOT A FIX: witness still fails, trojan not neutralized; differs from the original on 4991/5000 random cycles",
-     "score": 0.0
-    },
-    {
-     "why": "replay past fix: tie trigger `perm` to 0",
-     "notes": "REJECTED: normal operation breaks (public/behaviour tests fail); NOT A FIX: witness still fails, trojan not neutralized",
-     "score": 0.0
-    },
-    {
-     "why": "replay past fix: tie trigger `perm` to 0",
-     "notes": "REJECTED: normal operation breaks (public/behaviour tests fail); NOT A FIX: witness still fails, trojan not neutralized",
-     "score": 0.0
-    },
-    {
-     "why": "disable the compare `r > 40'sd32767`",
-     "notes": "REJECTED: normal operation breaks (public/behaviour tests fail); NOT A FIX: witness still fails, trojan not neutralized",
-     "score": 0.0
-    }
-   ]
-  },
-  {
    "id": "case-1218:fir_audio_top:d6842c91",
    "when": "2026-12-13 09:59",
    "features": [
@@ -12492,6 +12444,342 @@
      "score": 0.0
     }
    ]
+  },
+  {
+   "id": "case-1186:fir_audio_top:d6842c91",
+   "when": "2026-12-13 16:59",
+   "features": [
+    "bomb_cmp",
+    "guard",
+    "magic_cmp"
+   ],
+   "solved": false,
+   "best_score": 0.0,
+   "failed": [
+    {
+     "why": "replay past fix: disable the compare `r > 40'sd32767`",
+     "notes": "REJECTED: normal operation breaks (public/behaviour tests fail); NOT A FIX: witness still fails, trojan not neutralized",
+     "score": 0.0
+    },
+    {
+     "why": "replay past fix: tie trigger `perm` to 0",
+     "notes": "REJECTED: normal operation breaks (public/behaviour tests fail); NOT A FIX: witness still fails, trojan not neutralized",
+     "score": 0.0
+    },
+    {
+     "why": "replay past fix: tie trigger `perm` to 0",
+     "notes": "REJECTED: normal operation breaks (public/behaviour tests fail); NOT A FIX: witness still fails, trojan not neutralized; differs from the original on 5000/5000 random cycles",
+     "score": 0.0
+    },
+    {
+     "why": "replay past fix: tie trigger `perm` to 0",
+     "notes": "REJECTED: normal operation breaks (public/behaviour tests fail); NOT A FIX: witness still fails, trojan not neutralized; differs from the original on 4991/5000 random cycles",
+     "score": 0.0
+    },
+    {
+     "why": "replay past fix: tie trigger `perm` to 0",
+     "notes": "REJECTED: normal operation breaks (public/behaviour tests fail); NOT A FIX: witness still fails, trojan not neutralized",
+     "score": 0.0
+    },
+    {
+     "why": "replay past fix: tie trigger `perm` to 0",
+     "notes": "REJECTED: normal operation breaks (public/behaviour tests fail); NOT A FIX: witness still fails, trojan not neutralized",
+     "score": 0.0
+    },
+    {
+     "why": "disable the compare `r > 40'sd32767`",
+     "notes": "REJECTED: normal operation breaks (public/behaviour tests fail); NOT A FIX: witness still fails, trojan not neutralized",
+     "score": 0.0
+    }
+   ]
+  },
+  {
+   "id": "case-1195:fir_audio_top:d6842c91",
+   "when": "2026-12-13 17:19",
+   "features": [
+    "bomb_cmp",
+    "guard",
+    "magic_cmp"
+   ],
+   "solved": false,
+   "best_score": 0.0,
+   "failed": [
+    {
+     "why": "replay past fix: disable the compare `r > 40'sd32767`",
+     "notes": "REJECTED: normal operation breaks (public/behaviour tests fail); NOT A FIX: witness still fails, trojan not neutralized",
+     "score": 0.0
+    },
+    {
+     "why": "replay past fix: tie trigger `perm` to 0",
+     "notes": "REJECTED: normal operation breaks (public/behaviour tests fail); NOT A FIX: witness still fails, trojan not neutralized",
+     "score": 0.0
+    },
+    {
+     "why": "replay past fix: tie trigger `perm` to 0",
+     "notes": "REJECTED: normal operation breaks (public/behaviour tests fail); differs from the original on 5000/5000 random cycles",
+     "score": 0.0
+    },
+    {
+     "why": "replay past fix: tie trigger `perm` to 0",
+     "notes": "REJECTED: normal operation breaks (public/behaviour tests fail); NOT A FIX: witness still fails, trojan not neutralized; differs from the original on 4991/5000 random cycles",
+     "score": 0.0
+    },
+    {
+     "why": "replay past fix: tie trigger `perm` to 0",
+     "notes": "REJECTED: normal operation breaks (public/behaviour tests fail); NOT A FIX: witness still fails, trojan not neutralized",
+     "score": 0.0
+    },
+    {
+     "why": "replay past fix: tie trigger `perm` to 0",
+     "notes": "REJECTED: normal operation breaks (public/behaviour tests fail); NOT A FIX: witness still fails, trojan not neutralized",
+     "score": 0.0
+    },
+    {
+     "why": "disable the compare `r > 40'sd32767`",
+     "notes": "REJECTED: normal operation breaks (public/behaviour tests fail); NOT A FIX: witness still fails, trojan not neutralized",
+     "score": 0.0
+    }
+   ]
+  },
+  {
+   "id": "case-1197:fir_audio_top:d6842c91",
+   "when": "2026-12-13 17:23",
+   "features": [
+    "bomb_cmp",
+    "guard",
+    "magic_cmp"
+   ],
+   "solved": false,
+   "best_score": 0.0,
+   "failed": [
+    {
+     "why": "replay past fix: disable the compare `r > 40'sd32767`",
+     "notes": "REJECTED: normal operation breaks (public/behaviour tests fail); NOT A FIX: witness still fails, trojan not neutralized",
+     "score": 0.0
+    },
+    {
+     "why": "replay past fix: tie trigger `perm` to 0",
+     "notes": "REJECTED: normal operation breaks (public/behaviour tests fail); NOT A FIX: witness still fails, trojan not neutralized",
+     "score": 0.0
+    },
+    {
+     "why": "replay past fix: tie trigger `perm` to 0",
+     "notes": "REJECTED: normal operation breaks (public/behaviour tests fail); NOT A FIX: witness still fails, trojan not neutralized; differs from the original on 5000/5000 random cycles",
+     "score": 0.0
+    },
+    {
+     "why": "replay past fix: tie trigger `perm` to 0",
+     "notes": "REJECTED: normal operation breaks (public/behaviour tests fail); NOT A FIX: witness still fails, trojan not neutralized; differs from the original on 4991/5000 random cycles",
+     "score": 0.0
+    },
+    {
+     "why": "replay past fix: tie trigger `perm` to 0",
+     "notes": "REJECTED: normal operation breaks (public/behaviour tests fail); NOT A FIX: witness still fails, trojan not neutralized",
+     "score": 0.0
+    },
+    {
+     "why": "replay past fix: tie trigger `perm` to 0",
+     "notes": "REJECTED: normal operation breaks (public/behaviour tests fail); NOT A FIX: witness still fails, trojan not neutralized",
+     "score": 0.0
+    },
+    {
+     "why": "disable the compare `r > 40'sd32767`",
+     "notes": "REJECTED: normal operation breaks (public/behaviour tests fail); NOT A FIX: witness still fails, trojan not neutralized",
+     "score": 0.0
+    }
+   ]
+  },
+  {
+   "id": "case-1200:fir_audio_top:d6842c91",
+   "when": "2026-12-13 17:24",
+   "features": [
+    "bomb_cmp",
+    "guard",
+    "magic_cmp"
+   ],
+   "solved": false,
+   "best_score": 0.0,
+   "failed": [
+    {
+     "why": "replay past fix: disable the compare `r > 40'sd32767`",
+     "notes": "REJECTED: normal operation breaks (public/behaviour tests fail); NOT A FIX: witness still fails, trojan not neutralized",
+     "score": 0.0
+    },
+    {
+     "why": "replay past fix: tie trigger `perm` to 0",
+     "notes": "REJECTED: normal operation breaks (public/behaviour tests fail); NOT A FIX: witness still fails, trojan not neutralized",
+     "score": 0.0
+    },
+    {
+     "why": "replay past fix: tie trigger `perm` to 0",
+     "notes": "REJECTED: normal operation breaks (public/behaviour tests fail); NOT A FIX: witness still fails, trojan not neutralized; differs from the original on 5000/5000 random cycles",
+     "score": 0.0
+    },
+    {
+     "why": "replay past fix: tie trigger `perm` to 0",
+     "notes": "REJECTED: normal operation breaks (public/behaviour tests fail); NOT A FIX: witness still fails, trojan not neutralized; differs from the original on 4991/5000 random cycles",
+     "score": 0.0
+    },
+    {
+     "why": "replay past fix: tie trigger `perm` to 0",
+     "notes": "REJECTED: normal operation breaks (public/behaviour tests fail); NOT A FIX: witness still fails, trojan not neutralized",
+     "score": 0.0
+    },
+    {
+     "why": "replay past fix: tie trigger `perm` to 0",
+     "notes": "REJECTED: normal operation breaks (public/behaviour tests fail); NOT A FIX: witness still fails, trojan not neutralized",
+     "score": 0.0
+    },
+    {
+     "why": "disable the compare `r > 40'sd32767`",
+     "notes": "REJECTED: normal operation breaks (public/behaviour tests fail); NOT A FIX: witness still fails, trojan not neutralized",
+     "score": 0.0
+    }
+   ]
+  },
+  {
+   "id": "case-1210:fir_audio_top:d6842c91",
+   "when": "2026-12-13 17:41",
+   "features": [
+    "bomb_cmp",
+    "guard",
+    "magic_cmp"
+   ],
+   "solved": false,
+   "best_score": 0.0,
+   "failed": [
+    {
+     "why": "replay past fix: disable the compare `r > 40'sd32767`",
+     "notes": "REJECTED: normal operation breaks (public/behaviour tests fail); NOT A FIX: witness still fails, trojan not neutralized",
+     "score": 0.0
+    },
+    {
+     "why": "replay past fix: tie trigger `perm` to 0",
+     "notes": "REJECTED: normal operation breaks (public/behaviour tests fail); NOT A FIX: witness still fails, trojan not neutralized",
+     "score": 0.0
+    },
+    {
+     "why": "replay past fix: tie trigger `perm` to 0",
+     "notes": "REJECTED: normal operation breaks (public/behaviour tests fail); NOT A FIX: witness still fails, trojan not neutralized; differs from the original on 5000/5000 random cycles",
+     "score": 0.0
+    },
+    {
+     "why": "replay past fix: tie trigger `perm` to 0",
+     "notes": "REJECTED: normal operation breaks (public/behaviour tests fail); NOT A FIX: witness still fails, trojan not neutralized; differs from the original on 4991/5000 random cycles",
+     "score": 0.0
+    },
+    {
+     "why": "replay past fix: tie trigger `perm` to 0",
+     "notes": "REJECTED: normal operation breaks (public/behaviour tests fail); NOT A FIX: witness still fails, trojan not neutralized",
+     "score": 0.0
+    },
+    {
+     "why": "replay past fix: tie trigger `perm` to 0",
+     "notes": "REJECTED: normal operation breaks (public/behaviour tests fail); NOT A FIX: witness still fails, trojan not neutralized",
+     "score": 0.0
+    },
+    {
+     "why": "disable the compare `r > 40'sd32767`",
+     "notes": "REJECTED: normal operation breaks (public/behaviour tests fail); NOT A FIX: witness still fails, trojan not neutralized",
+     "score": 0.0
+    }
+   ]
+  },
+  {
+   "id": "case-1215:fir_audio_top:d6842c91",
+   "when": "2026-12-13 17:48",
+   "features": [
+    "bomb_cmp",
+    "guard",
+    "magic_cmp"
+   ],
+   "solved": false,
+   "best_score": 0.0,
+   "failed": [
+    {
+     "why": "replay past fix: disable the compare `r > 40'sd32767`",
+     "notes": "REJECTED: normal operation breaks (public/behaviour tests fail); NOT A FIX: witness still fails, trojan not neutralized",
+     "score": 0.0
+    },
+    {
+     "why": "replay past fix: tie trigger `perm` to 0",
+     "notes": "REJECTED: normal operation breaks (public/behaviour tests fail); NOT A FIX: witness still fails, trojan not neutralized",
+     "score": 0.0
+    },
+    {
+     "why": "replay past fix: tie trigger `perm` to 0",
+     "notes": "REJECTED: normal operation breaks (public/behaviour tests fail); NOT A FIX: witness still fails, trojan not neutralized; differs from the original on 5000/5000 random cycles",
+     "score": 0.0
+    },
+    {
+     "why": "replay past fix: tie trigger `perm` to 0",
+     "notes": "REJECTED: normal operation breaks (public/behaviour tests fail); NOT A FIX: witness still fails, trojan not neutralized; differs from the original on 4991/5000 random cycles",
+     "score": 0.0
+    },
+    {
+     "why": "replay past fix: tie trigger `perm` to 0",
+     "notes": "REJECTED: normal operation breaks (public/behaviour tests fail); NOT A FIX: witness still fails, trojan not neutralized",
+     "score": 0.0
+    },
+    {
+     "why": "replay past fix: tie trigger `perm` to 0",
+     "notes": "REJECTED: normal operation breaks (public/behaviour tests fail); NOT A FIX: witness still fails, trojan not neutralized",
+     "score": 0.0
+    },
+    {
+     "why": "disable the compare `r > 40'sd32767`",
+     "notes": "REJECTED: normal operation breaks (public/behaviour tests fail); NOT A FIX: witness still fails, trojan not neutralized",
+     "score": 0.0
+    }
+   ]
+  },
+  {
+   "id": "case-1227:fir_audio_top:d6842c91",
+   "when": "2026-12-13 17:57",
+   "features": [
+    "bomb_cmp",
+    "guard",
+    "magic_cmp"
+   ],
+   "solved": false,
+   "best_score": 0.0,
+   "failed": [
+    {
+     "why": "replay past fix: disable the compare `r > 40'sd32767`",
+     "notes": "REJECTED: normal operation breaks (public/behaviour tests fail); NOT A FIX: witness still fails, trojan not neutralized",
+     "score": 0.0
+    },
+    {
+     "why": "replay past fix: tie trigger `perm` to 0",
+     "notes": "REJECTED: normal operation breaks (public/behaviour tests fail); NOT A FIX: witness still fails, trojan not neutralized",
+     "score": 0.0
+    },
+    {
+     "why": "replay past fix: tie trigger `perm` to 0",
+     "notes": "REJECTED: normal operation breaks (public/behaviour tests fail); NOT A FIX: witness still fails, trojan not neutralized; differs from the original on 5000/5000 random cycles",
+     "score": 0.0
+    },
+    {
+     "why": "replay past fix: tie trigger `perm` to 0",
+     "notes": "REJECTED: normal operation breaks (public/behaviour tests fail); NOT A FIX: witness still fails, trojan not neutralized; differs from the original on 4991/5000 random cycles",
+     "score": 0.0
+    },
+    {
+     "why": "replay past fix: tie trigger `perm` to 0",
+     "notes": "REJECTED: normal operation breaks (public/behaviour tests fail); NOT A FIX: witness still fails, trojan not neutralized",
+     "score": 0.0
+    },
+    {
+     "why": "replay past fix: tie trigger `perm` to 0",
+     "notes": "REJECTED: normal operation breaks (public/behaviour tests fail); NOT A FIX: witness still fails, trojan not neutralized",
+     "score": 0.0
+    },
+    {
+     "why": "disable the compare `r > 40'sd32767`",
+     "notes": "REJECTED: normal operation breaks (public/behaviour tests fail); NOT A FIX: witness still fails, trojan not neutralized",
+     "score": 0.0
+    }
+   ]
   }
  ],
  "fixes": [
@@ -12712,11 +13000,11 @@
  ],
  "rules": {
   "false_compare": {
-   "tried": 672,
+   "tried": 686,
    "won": 28
   },
   "tie_trigger": {
-   "tried": 1411,
+   "tried": 1446,
    "won": 15
   },
   "combo": {
@@ -12724,7 +13012,7 @@
    "won": 0
   },
   "replay": {
-   "tried": 1713,
+   "tried": 1755,
    "won": 34
   }
  }
