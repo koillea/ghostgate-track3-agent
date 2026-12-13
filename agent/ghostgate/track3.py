@@ -223,11 +223,24 @@ class Track3Agent:
             tried.append(t)
             rescore_preserve([x.grade for x in tried])
             prev = best
-            # ties on the judges' fix checks go to the patch that exposes the whole
-            # insertion (localization is 40 pts), then to the smaller patch
-            best = max(tried, key=lambda x: (x.grade.score,
-                                             sum(len(v) for v in trojan_lines(task, x.patch, suspects).values()),
-                                             -x.patch.n_lines()))
+            # Pick the best. A patch that neutralizes the given witness and keeps the public
+            # tests scores ~100 even if it misses a SECOND, rarer trigger in the same core:
+            # our grading never fires that leftover, but the referee's fresh-seed search does
+            # (-> survived/side_effects). We have no clean reference to detect it directly, so
+            # among patches that truly pass and are within a small margin of the best (the
+            # margin only ever spans the `minimal`/`preserve` gap between an incomplete single
+            # and the complete combo), we prefer the one that neutralizes the most of the
+            # localized insertion. Then score, then the smaller patch. Non-passing candidates
+            # keep pure score order so the best unverified attempt is still reported.
+            def passed(x: Tried) -> bool:
+                return bool(x.grade.witness_ok and x.grade.public_ok)
+            top_pass = max((x.grade.score for x in tried if passed(x)), default=0.0)
+
+            def _rank(x: Tried) -> tuple[int, int, float, int]:
+                cov = sum(len(v) for v in trojan_lines(task, x.patch, suspects).values())
+                near = passed(x) and x.grade.score >= top_pass - 12
+                return (1 if passed(x) else 0, cov if near else 0, x.grade.score, -x.patch.n_lines())
+            best = max(tried, key=_rank)
             improved = best is t and best is not prev
             self.log("candidate", f"#{len(tried)} [{p.origin}] {p.why} -> {g.score}"
                                   f"{' (new best)' if improved else ''}", parts=g.parts, notes=g.notes,

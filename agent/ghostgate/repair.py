@@ -24,6 +24,7 @@ from .localize import (
     IDENT_RE,
     Suspect,
     hidden_state,
+    is_and_comparator,
     is_bomb,
     is_magic,
     strip_comment,
@@ -140,6 +141,34 @@ def false_compare(raw: str) -> list[tuple[str, str]]:
     return out
 
 
+def neutralize_bits(raw: str) -> list[tuple[str, str]]:
+    """replace a wide-AND bit-pattern trigger `(a[0]&~a[1]&...&a[7])` with a constant.
+
+    these hand-built comparators (the Trust-Hub `bits/*` family) have no `==`, so
+    false_compare misses them; and they usually sit in a `wire x = (...)` declaration or
+    fold straight into a payload expression (a `?:` guard, an `^` term), where tie_trigger
+    can't reach them either (ASSIGN_RE doesn't match a `wire ... =` decl, and zeroing the
+    whole payload register breaks normal behaviour). so the whole AND group is swapped for
+    a constant, killing the trojan path while leaving everything else intact:
+        wire t = (a&~b&c);         -> wire t = (1'b0);
+        key <= data ^ (a&~b&c);    -> key <= data ^ (1'b0);     (xor identity: clean)
+        (a&~b&c) ? trojan : clean  -> (1'b0) ? trojan : clean   (clean branch)
+    a bit-pattern comparator is like an `==` against a magic value: it is true only when
+    the exact pattern appears, so the trojan's inactive state is 0. we force it to 1'b0 and
+    never 1'b1 -- forcing it true would make the payload always-active, which still slips
+    past the witness (the pattern is rare) yet diverges from the clean design everywhere
+    else. an inverted guard `(bits) ? clean : trojan` would fire on almost every input and
+    the verifier rejects it as "always on", so it never reaches repair."""
+    line = strip_comment(raw).rstrip()
+    out: list[tuple[str, str]] = []
+    for s, e in _groups(line):
+        inner = line[s + 1:e]
+        if is_and_comparator(inner):
+            out.append((line[:s] + "(1'b0)" + line[e + 1:] + _comment(raw),
+                        f"disable the bit-pattern trigger `{inner.strip()[:36]}`"))
+    return out
+
+
 def rule_patches(task: Task, suspects: list[Suspect], limit: int = 12) -> list[Patch]:
     triggers: set[str] = set()
     for names in trigger_signals(task).values():
@@ -156,6 +185,8 @@ def rule_patches(task: Task, suspects: list[Suspect], limit: int = 12) -> list[P
             singles.append(Patch({s.file: {s.line: t[0]}}, t[1], tags=["tie_trigger"]))
         for new, why in false_compare(raw):
             singles.append(Patch({s.file: {s.line: new}}, why, tags=["false_compare"]))
+        for new, why in neutralize_bits(raw):
+            singles.append(Patch({s.file: {s.line: new}}, why, tags=["bits"]))
     # combos of the two best distinct-line singles (some trojans need both cut)
     combos: list[Patch] = []
     for i in range(min(4, len(singles))):
