@@ -30,6 +30,17 @@ TOTAL_HOURS=${TOTAL_HOURS:-11}
 SESSION_MIN=${SESSION_MIN:-240}
 REST_MIN=${REST_MIN:-90}
 END=$(( $(date +%s) + TOTAL_HOURS * 3600 ))
+
+# Thermal / manual kill switch. scripts/thermal-guard.sh runs on the Mac (outside the
+# container) and drops STOP_FILE if the laptop overheats; you can also `touch` it by hand.
+# When it appears we SIGTERM the running arena (it finishes in-flight work, writes its
+# report, commits and pushes) and don't start another session. The bind mount in Kenneth's
+# hwsec image is ./workspace <-> /workspace, so /workspace/.thermal-stop is visible to both.
+STOP_FILE=${STOP_FILE:-/workspace/.thermal-stop}
+WATCH_INTERVAL=${WATCH_INTERVAL:-20}
+# Clear a stale stop file from a previous run so we don't abort immediately.
+[ -e "$STOP_FILE" ] && { echo "note: clearing stale stop file $STOP_FILE"; rm -f "$STOP_FILE" 2>/dev/null || true; }
+echo "kill switch: watching $STOP_FILE every ${WATCH_INTERVAL}s (thermal-guard.sh on the Mac drops it; or touch it to stop)"
 git config user.name  >/dev/null 2>&1 || git config user.name  "ghostgate-arena"
 git config user.email >/dev/null 2>&1 || git config user.email "actions@users.noreply.github.com"
 
@@ -61,15 +72,33 @@ fi
 
 session=0
 while [ "$(date +%s)" -lt "$END" ]; do
+  if [ -e "$STOP_FILE" ]; then echo "=== kill switch ($STOP_FILE) set — ending the run before a new session ==="; break; fi
   remain_min=$(( (END - $(date +%s)) / 60 ))
   [ "$remain_min" -lt 10 ] && break
   session=$((session + 1))
   mins=$(( remain_min < SESSION_MIN ? remain_min : SESSION_MIN ))
   echo "=== session $session: ${mins} min offline  ($(date -u +%H:%MZ)) ==="
-  # -u = unbuffered, tee to a per-session log you can tail live; no grep pipe to swallow output.
+  # Run the arena in the background so we hold its real PID (a `| tee` pipeline would give
+  # us tee's PID instead); > >(tee ...) still streams live AND writes the per-session log.
+  # -u = unbuffered so the live tail isn't delayed.
   python3 -u -m agent.ghostgate arena --offline --minutes "$mins" --seed "$session" \
-    --designs "${DESIGNS[@]}" --out "arena_out/session_$session" 2>&1 \
-    | tee "arena_out/session_$session.log" || echo "(session $session ended with an error)"
+    --designs "${DESIGNS[@]}" --out "arena_out/session_$session" \
+    > >(tee "arena_out/session_$session.log") 2>&1 &
+  apid=$!
+  # Kill-switch watcher: if STOP_FILE appears while the arena runs, SIGTERM it ONCE. The
+  # arena traps SIGTERM, finishes in-flight work, writes its report, and exits cleanly so
+  # the commit+push below still happens.
+  ( while kill -0 "$apid" 2>/dev/null; do
+      if [ -e "$STOP_FILE" ]; then
+        echo "=== kill switch ($STOP_FILE) set — stopping the arena cleanly (SIGTERM) ==="
+        kill -TERM "$apid" 2>/dev/null
+        break
+      fi
+      sleep "$WATCH_INTERVAL"
+    done ) &
+  wpid=$!
+  wait "$apid" || echo "(session $session ended with an error)"
+  kill "$wpid" 2>/dev/null || true; wait "$wpid" 2>/dev/null || true
   acc=$(grep -c "accepted ->" "arena_out/session_$session/timeline.log" 2>/dev/null); acc=${acc:-0}
   fails=$(grep -c "simulation failed" "arena_out/session_$session/timeline.log" 2>/dev/null); fails=${fails:-0}
   echo "--- session $session result: $acc accepted, $fails sim-failures ---"
@@ -80,6 +109,7 @@ Co-Authored-By: Claude Opus 4.8 <noreply@anthropic.com>
 Claude-Session: https://claude.ai/code/session_01UyGDPKFDKqqEpB6JXK2obv" || echo "(nothing new to commit)"
   git pull --rebase --autostash origin scratchpad 2>/dev/null || true
   git push origin scratchpad || echo "PUSH FAILED — results are committed locally; push in the morning: git push origin scratchpad"
+  if [ -e "$STOP_FILE" ]; then echo "=== kill switch ($STOP_FILE) set — results pushed, not starting another session ==="; break; fi
   now=$(date +%s); [ "$now" -ge "$END" ] && break
   rest=$(( (END - now) / 60 )); rest=$(( rest < REST_MIN ? rest : REST_MIN ))
   [ "$rest" -gt 1 ] && { echo "=== resting ${rest} min ==="; sleep $((rest * 60)); }
