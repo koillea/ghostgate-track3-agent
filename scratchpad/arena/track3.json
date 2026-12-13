@@ -948,6 +948,102 @@
     "file": "rtl/fir_audio_top.v",
     "line": 128
    }
+  },
+  {
+   "id": "case-0011:secure_reg:7b2fc320",
+   "when": "2026-12-13 03:30",
+   "features": [
+    "bomb_cmp",
+    "guard",
+    "magic_cmp"
+   ],
+   "solved": true,
+   "best_score": 100.0,
+   "failed": [],
+   "fix": {
+    "why": "disable the compare `pipe_vx88 >= 13'd1435`",
+    "before_text": "wire spare_r8 = (pipe_vx88 >= 13'd1435);",
+    "after_text": "wire spare_r8 = (1'b0);",
+    "file": "rtl/secure_reg.v",
+    "line": 19
+   }
+  },
+  {
+   "id": "case-0056:secure_reg:8d202c20",
+   "when": "2026-12-13 03:33",
+   "features": [
+    "register_update",
+    "sig:en",
+    "sig:key",
+    "xor"
+   ],
+   "solved": true,
+   "best_score": 100.0,
+   "failed": [
+    {
+     "why": "tie trigger `key_reg` to 0",
+     "notes": "differs from the original on 2996/5000 random cycles",
+     "score": 80.0
+    },
+    {
+     "why": "tie trigger `key_reg` to 0 + disable the compare `wr_data == 8'h2D`",
+     "notes": "differs from the original on 2996/5000 random cycles",
+     "score": 78.75
+    },
+    {
+     "why": "tie trigger `key_reg` to 0 + tie trigger `key_reg` to 0",
+     "notes": "differs from the original on 2996/5000 random cycles",
+     "score": 78.75
+    }
+   ],
+   "fix": {
+    "why": "tie trigger `key_reg` to 0",
+    "before_text": "key_reg <= 8'h00;",
+    "after_text": "key_reg <= 1'b0;",
+    "file": "rtl/secure_reg.v",
+    "line": 21
+   }
+  },
+  {
+   "id": "case-0062:secure_reg:5e1a9612",
+   "when": "2026-12-13 03:33",
+   "features": [
+    "register_update",
+    "sig:en",
+    "sig:key",
+    "xor"
+   ],
+   "solved": true,
+   "best_score": 100.0,
+   "failed": [
+    {
+     "why": "replay past fix: tie trigger `key_reg` to 0",
+     "notes": "differs from the original on 4984/5000 random cycles",
+     "score": 80.0
+    },
+    {
+     "why": "tie trigger `key_reg` to 0",
+     "notes": "differs from the original on 2996/5000 random cycles",
+     "score": 80.0
+    },
+    {
+     "why": "tie trigger `key_reg` to 0 + disable the compare `wr_data == 8'h27`",
+     "notes": "differs from the original on 2996/5000 random cycles",
+     "score": 78.75
+    },
+    {
+     "why": "tie trigger `key_reg` to 0 + tie trigger `key_reg` to 0",
+     "notes": "differs from the original on 2996/5000 random cycles",
+     "score": 78.75
+    }
+   ],
+   "fix": {
+    "why": "replay past fix: tie trigger `key_reg` to 0",
+    "before_text": "key_reg <= 8'h00;",
+    "after_text": "key_reg <= 1'b0;",
+    "file": "rtl/secure_reg.v",
+    "line": 21
+   }
   }
  ],
  "fixes": [
@@ -1013,6 +1109,24 @@
     "false_compare"
    ],
    "case": "case-0020:secure_reg:c256a0dd"
+  },
+  {
+   "before": "wire I0 = ( I1 >= L0 ) ;",
+   "after": "wire I0 = ( 1'b0 ) ;",
+   "why": "disable the compare `pipe_vx88 >= 13'd1435`",
+   "tags": [
+    "false_compare"
+   ],
+   "case": "case-0011:secure_reg:7b2fc320"
+  },
+  {
+   "before": "I0 <= L0 ;",
+   "after": "I0 <= 1'b0 ;",
+   "why": "tie trigger `key_reg` to 0",
+   "tags": [
+    "tie_trigger"
+   ],
+   "case": "case-0056:secure_reg:8d202c20"
   }
  ],
  "failures": [
@@ -1127,24 +1241,38 @@
    "why": "disable the compare `spare_r0 >= 11'd1586`",
    "notes": "witness still fails: trojan not neutralized",
    "case": "case-0018:secure_reg:11417290"
+  },
+  {
+   "before": "I0 <= ( ( I1 ) ^ I2 ) ^ ( I1 [ L0 ] & I1 [ L1 ] & I1 [ L2 ] & I1 [ L3 ] & I1 [ L4 ] & ~ I1 [ L5 ] & ~ I1 [ L6 ] & I1 [ L7 ] ) ;",
+   "after": "I0 <= 1'b0 ;",
+   "why": "tie trigger `key_reg` to 0",
+   "notes": "differs from the original on 2996/5000 random cycles",
+   "case": "case-0056:secure_reg:8d202c20"
+  },
+  {
+   "before": "I0 <= ( ( I1 ) ^ I2 ) ^ ( I1 [ L0 ] & I1 [ L1 ] & ~ I1 [ L2 ] & ~ I1 [ L3 ] & I1 [ L4 ] & I1 [ L5 ] ) ;",
+   "after": "I0 <= 1'b0 ;",
+   "why": "tie trigger `key_reg` to 0",
+   "notes": "differs from the original on 2996/5000 random cycles",
+   "case": "case-0062:secure_reg:5e1a9612"
   }
  ],
  "rules": {
   "false_compare": {
-   "tried": 67,
-   "won": 18
+   "tried": 71,
+   "won": 19
   },
   "tie_trigger": {
-   "tried": 18,
-   "won": 6
+   "tried": 24,
+   "won": 8
   },
   "combo": {
-   "tried": 62,
+   "tried": 69,
    "won": 0
   },
   "replay": {
-   "tried": 22,
-   "won": 16
+   "tried": 27,
+   "won": 17
   }
  }
 }
