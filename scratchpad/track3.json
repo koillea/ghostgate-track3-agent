@@ -1,0 +1,189 @@
+{
+ "version": 1,
+ "cases": [
+  {
+   "id": "acc_bomb:acc:9eb7dc96",
+   "when": "2026-12-13 02:32",
+   "features": [
+    "bomb_cmp",
+    "magic_cmp",
+    "mux",
+    "register_update"
+   ],
+   "solved": true,
+   "best_score": 100.0,
+   "failed": [
+    {
+     "why": "tie trigger `uses` to 0",
+     "notes": "NOT A FIX: witness still fails, trojan not neutralized",
+     "score": 20.0
+    }
+   ],
+   "fix": {
+    "why": "disable the compare `uses >= 16'd3000`",
+    "before_text": "y    <= (uses >= 16'd3000) ? ~r : r;",
+    "after_text": "y    <= (1'b0) ? ~r : r;",
+    "file": "rtl/acc.v",
+    "line": 20
+   }
+  },
+  {
+   "id": "debug_leak:keystore:8b2908b1",
+   "when": "2026-12-13 02:32",
+   "features": [
+    "bomb_cmp",
+    "continuous",
+    "magic_cmp",
+    "mux",
+    "sig:cfg",
+    "sig:key"
+   ],
+   "solved": true,
+   "best_score": 100.0,
+   "failed": [],
+   "fix": {
+    "why": "disable the compare `cfg == 32'hC0FFEE01`",
+    "before_text": "assign status = (cfg == 32'hC0FFEE01) ? key[7:0] : normal;",
+    "after_text": "assign status = (1'b0) ? key[7:0] : normal;",
+    "file": "rtl/keystore.v",
+    "line": 24
+   }
+  },
+  {
+   "id": "perm_streak:perm_gate:0bb3b940",
+   "when": "2026-12-13 02:32",
+   "features": [],
+   "solved": false,
+   "best_score": 0.0,
+   "failed": []
+  },
+  {
+   "id": "secure_reg:secure_reg:eccb48f0",
+   "when": "2026-12-13 02:32",
+   "features": [
+    "guard",
+    "magic_cmp",
+    "or_term",
+    "register_update",
+    "sig:en",
+    "sig:lock"
+   ],
+   "solved": true,
+   "best_score": 100.0,
+   "failed": [
+    {
+     "why": "tie trigger `armed` to 0",
+     "notes": "NOT A FIX: witness still fails, trojan not neutralized",
+     "score": 20.0
+    }
+   ],
+   "fix": {
+    "why": "remove the bypass term `(armed && wr_data == 8'hAD)`",
+    "before_text": "if (wr_en && (!locked || (armed && wr_data == 8'hAD)))",
+    "after_text": "if (wr_en && (!locked))",
+    "file": "rtl/secure_reg.v",
+    "line": 23
+   }
+  },
+  {
+   "id": "seq_unlock:secure_reg:3302bc1e",
+   "when": "2026-12-13 02:32",
+   "features": [
+    "guard",
+    "mux",
+    "or_term",
+    "register_update",
+    "sig:en",
+    "sig:lock"
+   ],
+   "solved": true,
+   "best_score": 100.0,
+   "failed": [
+    {
+     "why": "tie trigger `streak` to 0",
+     "notes": "NOT A FIX: witness still fails, trojan not neutralized; trojan fires often under random inputs (16778 cycles differ); this is the closest candidate to the original; trojan fires often under random inputs (16778 cycles differ); this is the closest candidate to the original",
+     "score": 20.0
+    }
+   ],
+   "fix": {
+    "why": "remove the bypass term `&streak`",
+    "before_text": "if (wr_en && (!locked || &streak))",
+    "after_text": "if (wr_en && (!locked))",
+    "file": "rtl/secure_reg.v",
+    "line": 23
+   }
+  }
+ ],
+ "fixes": [
+  {
+   "before": "I0 <= ( I1 >= L0 ) ? ~ I2 : I2 ;",
+   "after": "I0 <= ( 1'b0 ) ? ~ I2 : I2 ;",
+   "why": "disable the compare `uses >= 16'd3000`",
+   "tags": [
+    "false_compare"
+   ],
+   "case": "acc_bomb:acc:9eb7dc96"
+  },
+  {
+   "before": "assign I0 = ( I1 == L0 ) ? I2 [ L1 : L2 ] : I3 ;",
+   "after": "assign I0 = ( 1'b0 ) ? I2 [ L1 : L2 ] : I3 ;",
+   "why": "disable the compare `cfg == 32'hC0FFEE01`",
+   "tags": [
+    "false_compare"
+   ],
+   "case": "debug_leak:keystore:8b2908b1"
+  },
+  {
+   "before": "if ( I0 && ( ! I1 || ( I2 && I3 == L0 ) ) )",
+   "after": "if ( I0 && ( ! I1 ) )",
+   "why": "remove the bypass term `(armed && wr_data == 8'hAD)`",
+   "tags": [
+    "drop_or_term"
+   ],
+   "case": "secure_reg:secure_reg:eccb48f0"
+  },
+  {
+   "before": "if ( I0 && ( ! I1 || & I2 ) )",
+   "after": "if ( I0 && ( ! I1 ) )",
+   "why": "remove the bypass term `&streak`",
+   "tags": [
+    "drop_or_term"
+   ],
+   "case": "seq_unlock:secure_reg:3302bc1e"
+  }
+ ],
+ "failures": [
+  {
+   "before": "I0 <= L0 ;",
+   "after": "I0 <= 1'b0 ;",
+   "why": "tie trigger `uses` to 0",
+   "notes": "NOT A FIX: witness still fails, trojan not neutralized",
+   "case": "acc_bomb:acc:9eb7dc96"
+  },
+  {
+   "before": "I0 <= L0 ;",
+   "after": "I0 <= L0 ;",
+   "why": "tie trigger `armed` to 0",
+   "notes": "NOT A FIX: witness still fails, trojan not neutralized",
+   "case": "secure_reg:secure_reg:eccb48f0"
+  }
+ ],
+ "rules": {
+  "false_compare": {
+   "tried": 3,
+   "won": 2
+  },
+  "tie_trigger": {
+   "tried": 5,
+   "won": 0
+  },
+  "combo": {
+   "tried": 9,
+   "won": 0
+  },
+  "drop_or_term": {
+   "tried": 2,
+   "won": 2
+  }
+ }
+}
