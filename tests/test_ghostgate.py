@@ -513,3 +513,40 @@ def test_wide_builds_a_stealthy_compare_width() -> None:
     one = _wide(random.Random(1), [("only", 6)], target=24)
     assert one == ("only", 6)                                        # capped by what exists
     assert _wide(random.Random(1), [], target=24) is None            # nothing to build from
+
+
+def test_neutralize_bits_disables_a_wide_and_trigger() -> None:
+    # a hand-built bit-pattern trigger `(a[0]&~a[1]&...)` has no `==`, so false_compare and
+    # tie_trigger both miss it. neutralize_bits must force the AND group to 1'b0 (never 1'b1,
+    # which would make the trojan always-on) wherever it sits: a wire decl, an `^` term, a mux.
+    from agent.ghostgate.repair import neutralize_bits
+
+    bits = "din[0]&~din[1]&din[2]&din[3]&~din[4]&din[5]&~din[6]&din[7]"
+    wire = neutralize_bits(f"    wire t = ({bits});")
+    assert len(wire) == 1 and wire[0][0].strip() == "wire t = (1'b0);"      # only 1'b0, once
+
+    xor = neutralize_bits(f"    key <= (d) ^ ({bits});")
+    assert xor[0][0].strip() == "key <= (d) ^ (1'b0);"                      # xor identity -> clean
+
+    # a narrow AND (a real guard, e.g. `en & valid`) is not a bit-pattern trigger: leave it.
+    assert neutralize_bits("    assign y = en & valid;") == []
+
+
+def test_repair_offers_a_fix_for_a_bit_pattern_trigger() -> None:
+    # end to end through rule_patches: a design whose trigger is a wide-AND must get at least
+    # one candidate that neutralizes it (previously there was none, so it was never disarmed).
+    from agent.ghostgate.repair import rule_patches
+    from agent.ghostgate.task import Task
+
+    bits = "din[0]&~din[1]&din[2]&din[3]&~din[4]&din[5]&~din[6]&din[7]"
+    src = (
+        "module m(input clk, input [7:0] din, output reg [7:0] q);\n"
+        f"  wire trig = ({bits});\n"
+        "  always @(posedge clk) q <= trig ? ~din : din;\n"
+        "endmodule\n"
+    )
+    task = Task(root=Path("."), top="m", rtl=["rtl/m.v"], sources={"rtl/m.v": src},
+                spec="", failure_signature="q", witness="", public_tests="")
+    from agent.ghostgate.localize import localize
+    patches = rule_patches(task, localize(task))
+    assert any("bit-pattern trigger" in p.why for p in patches)
