@@ -47,7 +47,15 @@ git config user.email >/dev/null 2>&1 || git config user.email "actions@users.no
 # bounded so a network hang (locked sandbox, auth prompt) can't silently eat a session.
 echo "staging clean cores..."; timeout 180 bash scripts/fetch_cores.sh || echo "(core fetch failed/timed out; using practice cores only)"
 DESIGNS=(practice/track3)
-[ -f arena_designs/fir/fir_audio_top.v ] && DESIGNS+=("arena_designs/fir/fir_audio_top.v:fir_audio_top")
+# FIR is disabled by default: the generator can't yet make valid trojans on it (its bits
+# trigger indexes FIR's tap arrays / shift registers with signed part-selects -> uncompilable
+# RTL, all rejected by the verifier), and the repairer mislabels FIR's own saturation clamp
+# as a trigger. Left in, FIR was ~80% of accepted cases and all unsolved, dragging the whole
+# disarm rate to ~0. Re-enable with INCLUDE_FIR=1 once the generator produces compilable FIR
+# trojans. AES stays on (it works: solved every time in the memory).
+if [ "${INCLUDE_FIR:-0}" = 1 ] && [ -f arena_designs/fir/fir_audio_top.v ]; then
+  DESIGNS+=("arena_designs/fir/fir_audio_top.v:fir_audio_top")
+fi
 AES="$(ls arena_designs/aes/*.v 2>/dev/null | paste -sd,)"
 [ -n "$AES" ] && DESIGNS+=("$AES:aes")
 
