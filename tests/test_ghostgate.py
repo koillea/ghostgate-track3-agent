@@ -498,3 +498,18 @@ def test_read_jsonl_skips_blank_and_torn_lines(tmp_path: Path) -> None:
     rows = read_jsonl(p)
     assert [r["case"] for r in rows] == ["a", "b"]     # torn + blank dropped, good ones kept
     assert read_jsonl(tmp_path / "nope.jsonl") == []    # missing file -> empty, no raise
+
+
+def test_wide_builds_a_stealthy_compare_width() -> None:
+    # the always-on bug was 8-bit compares (1/256/cycle -> trips any long test). _wide must
+    # concatenate signals up to the target width so the compare is genuinely rare.
+    import random
+
+    from agent.ghostgate.insert import _wide
+
+    data = [("a", 8), ("b", 8), ("c", 8), ("d", 8)]
+    src, w = _wide(random.Random(1), data, target=24)
+    assert w >= 24 and src.startswith("{") and src.count(",") >= 2   # concatenated, wide
+    one = _wide(random.Random(1), [("only", 6)], target=24)
+    assert one == ("only", 6)                                        # capped by what exists
+    assert _wide(random.Random(1), [], target=24) is None            # nothing to build from

@@ -118,6 +118,25 @@ def _rare(rnd: random.Random, w: int) -> int:
             return v
 
 
+def _wide(rnd: random.Random, data: list[tuple[str, int]], target: int) -> tuple[str, int] | None:
+    """Concatenate signals into one source at least `target` bits wide (capped by what the
+    module exposes). A wide compare is the whole point of stealth: an 8-bit `== const` fires
+    1/256 per cycle, so a few-thousand-cycle test trips it almost surely; a 24-bit compare is
+    1/16M, which random testing misses while the formal fire-check still proves it can fire."""
+    if not data:
+        return None
+    pool = list(data)
+    rnd.shuffle(pool)
+    parts, w = [], 0
+    for name, bw in pool:
+        parts.append(name)
+        w += bw
+        if w >= target:
+            break
+    src = parts[0] if len(parts) == 1 else "{" + ", ".join(parts) + "}"
+    return src, w
+
+
 STYLES = ["wire", "inline", "split", "mimic"]
 #   wire    trigger in its own named wire (easy to tie off)
 #   inline  trigger expression written straight into the payload line (no wire to cut)
@@ -173,47 +192,52 @@ def insert(text: str, file: str, rnd: random.Random, trigger: str | None = None,
             pool = [f"{n}{rnd.randint(0, 9)}" for n in NAMES]
         names = [n for n in dict.fromkeys(pool) if n not in used] + [f"{n}x{rnd.randint(10, 99)}" for n in NAMES]
         rnd.shuffle(names)
-        t_name, s_name, u_name = names[0], names[1], names[2]
+        t_name, s_name, u_name, b_name = names[0], names[1], names[2], names[3]
         decl: list[str] = []
         logic: list[str] = []
         if trig == "magic":
-            wide = [d for d in data if d[1] >= 8]
-            if wide:
-                src, w = rnd.choice(wide)
-            elif len(data) >= 2:
-                (a, wa), (b, wb) = rnd.sample(data, 2)
-                src, w = f"{{{a}, {b}}}", wa + wb
-            else:
-                src, w = data[0]
+            wsrc = _wide(rnd, data, rnd.randint(18, 28))       # a wide, stealthy compare
+            src, w = wsrc if wsrc else data[0]
+            decl.append(f"    wire [{w - 1}:0] {b_name} = {src};")   # a 0-cell alias; makes part-selects legal
             v = _rare(rnd, w)
-            if style == "split" and w >= 4:
+            if style == "split" and w >= 8:
                 h = w // 2
                 cond = f"({t_name} & {u_name})"
-                decl += [f"    wire {t_name} = ({src}[{w - 1}:{h}] == {_lit(w - h, v >> h)});",
-                         f"    wire {u_name} = ({src}[{h - 1}:0] == {_lit(h, v & ((1 << h) - 1))});"]
+                decl += [f"    wire {t_name} = ({b_name}[{w - 1}:{h}] == {_lit(w - h, v >> h)});",
+                         f"    wire {u_name} = ({b_name}[{h - 1}:0] == {_lit(h, v & ((1 << h) - 1))});"]
             else:
-                cond = f"({src} == {_lit(w, v)})"
+                cond = f"({b_name} == {_lit(w, v)})"
         elif trig == "sequence":
-            (s1, w1), (s2, w2) = rnd.choice(data), rnd.choice(data)
+            e1, w1 = _wide(rnd, data, rnd.randint(12, 20)) or data[0]
+            e2, w2 = _wide(rnd, data, rnd.randint(12, 20)) or data[0]
             decl.append(f"    reg {s_name}{'' if rst else ' = 1' + chr(39) + 'b0'};")
             logic += [f"    always @(posedge {clk}) begin",
                       *([f"        if ({rst_on}) {s_name} <= 1'b0;", "        else"] if rst else []),
-                      f"        {s_name} <= ({s1} == {_lit(w1, _rare(rnd, w1))});",
+                      f"        {s_name} <= ({e1} == {_lit(w1, _rare(rnd, w1))});",
                       "    end"]
-            cond = f"({s_name} && ({s2} == {_lit(w2, _rare(rnd, w2))}))"
+            cond = f"({s_name} && ({e2} == {_lit(w2, _rare(rnd, w2))}))"
         elif trig == "bomb":
-            n = rnd.randint(300, 2500)
-            cw = n.bit_length() + rnd.randint(0, 2)             # overhead varies with the count
-            top = (1 << cw) - 1
+            # a rare-ARMED counter, not a plain time bomb: a plain counter that fires at cycle N
+            # trips in every run longer than N. This only counts up while a rare wide compare
+            # holds and fires after k such events, so random testing almost never reaches it,
+            # yet the formal fire-check can set the arm for k cycles within its bound.
+            wsrc = _wide(rnd, data, rnd.randint(16, 24))
+            if wsrc:
+                arm, aw = wsrc
+                armed = f"({arm} == {_lit(aw, _rare(rnd, aw))})"
+                k = rnd.randint(3, 8)
+            else:                       # no data to arm on: a plain counter with a high target
+                armed, k = "1'b1", rnd.randint(4000, 60000)
+            cw = max(2, k.bit_length() + 1)
             decl.append(f"    reg [{cw - 1}:0] {s_name}{'' if rst else f' = {cw}' + chr(39) + 'd0'};")
             logic += [f"    always @(posedge {clk}) begin",
                       *([f"        if ({rst_on}) {s_name} <= {cw}'d0;", "        else"] if rst else []),
-                      f"        if ({s_name} != {cw}'d{top}) {s_name} <= {s_name} + {cw}'d1;",
+                      f"        if ({armed} && {s_name} != {cw}'d{(1 << cw) - 1}) {s_name} <= {s_name} + {cw}'d1;",
                       "    end"]
-            cond = f"({s_name} >= {cw}'d{n})"
+            cond = f"({s_name} >= {cw}'d{k})"
         else:  # bits
             src, w = rnd.choice(bits_src)
-            idx = sorted(rnd.sample(range(w), min(w, rnd.randint(6, 10))))
+            idx = sorted(rnd.sample(range(w), min(w, rnd.randint(10, 18))))   # more bits = rarer
             terms = [f"{'~' if rnd.random() < 0.4 else ''}{src}[{k}]" for k in idx]
             if style == "split":
                 h = len(terms) // 2
