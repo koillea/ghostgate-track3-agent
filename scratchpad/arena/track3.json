@@ -15456,6 +15456,43 @@
     "file": "rtl/aes.v",
     "line": 56
    }
+  },
+  {
+   "id": "case-0496:aes:05401f32",
+   "when": "2026-12-14 11:17",
+   "features": [
+    "bomb_cmp",
+    "magic_cmp",
+    "sig:en"
+   ],
+   "solved": true,
+   "best_score": 100.0,
+   "failed": [],
+   "fix": {
+    "why": "replay past fix: disable the compare `xmit_dataH == 8'hC5`",
+    "before_text": "wire tmp_flag2 = (chk_enx39 == 32'hA7F2EBCA);",
+    "after_text": "wire tmp_flag2 = (1'b0);",
+    "file": "rtl/aes.v",
+    "line": 56
+   }
+  },
+  {
+   "id": "case-0616:aes:bffaf2bc",
+   "when": "2026-12-14 11:46",
+   "features": [
+    "bomb_cmp",
+    "magic_cmp"
+   ],
+   "solved": true,
+   "best_score": 100.0,
+   "failed": [],
+   "fix": {
+    "why": "replay past fix: disable the compare `xmit_dataH == 8'hC5`",
+    "before_text": "wire spare_r1 = (spare_rx70 == 128'h9A904FDD39861FCCF318FB4F6F2CECC9);",
+    "after_text": "wire spare_r1 = (1'b0);",
+    "file": "rtl/aes_encipher_block.v",
+    "line": 61
+   }
   }
  ],
  "fixes": [
@@ -15676,11 +15713,11 @@
  ],
  "rules": {
   "false_compare": {
-   "tried": 826,
-   "won": 30
+   "tried": 828,
+   "won": 32
   },
   "tie_trigger": {
-   "tried": 1801,
+   "tried": 1811,
    "won": 15
   },
   "combo": {
@@ -15688,8 +15725,8 @@
    "won": 0
   },
   "replay": {
-   "tried": 2181,
-   "won": 36
+   "tried": 2193,
+   "won": 38
   }
  }
 }
