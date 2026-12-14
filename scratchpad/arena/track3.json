@@ -15511,6 +15511,43 @@
     "file": "rtl/aes.v",
     "line": 56
    }
+  },
+  {
+   "id": "case-0426:aes:04fc096f",
+   "when": "2026-12-14 16:33",
+   "features": [
+    "bomb_cmp",
+    "magic_cmp",
+    "sig:cfg"
+   ],
+   "solved": true,
+   "best_score": 100.0,
+   "failed": [],
+   "fix": {
+    "why": "replay past fix: disable the compare `xmit_dataH == 8'hC5`",
+    "before_text": "wire cfg_hitx62 = (mon_cntx33 == 32'hF874BBBF);",
+    "after_text": "wire cfg_hitx62 = (1'b0);",
+    "file": "rtl/aes.v",
+    "line": 56
+   }
+  },
+  {
+   "id": "case-0486:aes:913b06fe",
+   "when": "2026-12-14 16:45",
+   "features": [
+    "bomb_cmp",
+    "magic_cmp"
+   ],
+   "solved": true,
+   "best_score": 100.0,
+   "failed": [],
+   "fix": {
+    "why": "replay past fix: disable the compare `xmit_dataH == 8'hC5`",
+    "before_text": "wire rdy_dx44 = (rdy_d9 == 32'h2A18676D);",
+    "after_text": "wire rdy_dx44 = (1'b0);",
+    "file": "rtl/aes.v",
+    "line": 56
+   }
   }
  ],
  "fixes": [
@@ -15731,11 +15768,11 @@
  ],
  "rules": {
   "false_compare": {
-   "tried": 829,
-   "won": 33
+   "tried": 831,
+   "won": 35
   },
   "tie_trigger": {
-   "tried": 1816,
+   "tried": 1826,
    "won": 15
   },
   "combo": {
@@ -15743,8 +15780,8 @@
    "won": 0
   },
   "replay": {
-   "tried": 2199,
-   "won": 39
+   "tried": 2211,
+   "won": 41
   }
  }
 }
