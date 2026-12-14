@@ -15438,6 +15438,24 @@
      "score": 0.0
     }
    ]
+  },
+  {
+   "id": "case-1391:aes:fffdde14",
+   "when": "2026-12-14 10:18",
+   "features": [
+    "bomb_cmp",
+    "magic_cmp"
+   ],
+   "solved": true,
+   "best_score": 100.0,
+   "failed": [],
+   "fix": {
+    "why": "replay past fix: disable the compare `xmit_dataH == 8'hC5`",
+    "before_text": "wire dbg_qx90 = (seq_qx13 == 32'hB959F2CB);",
+    "after_text": "wire dbg_qx90 = (1'b0);",
+    "file": "rtl/aes.v",
+    "line": 56
+   }
   }
  ],
  "fixes": [
@@ -15658,11 +15676,11 @@
  ],
  "rules": {
   "false_compare": {
-   "tried": 825,
-   "won": 29
+   "tried": 826,
+   "won": 30
   },
   "tie_trigger": {
-   "tried": 1796,
+   "tried": 1801,
    "won": 15
   },
   "combo": {
@@ -15670,8 +15688,8 @@
    "won": 0
   },
   "replay": {
-   "tried": 2175,
-   "won": 35
+   "tried": 2181,
+   "won": 36
   }
  }
 }
