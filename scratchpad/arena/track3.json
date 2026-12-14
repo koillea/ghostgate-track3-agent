@@ -15493,6 +15493,24 @@
     "file": "rtl/aes_encipher_block.v",
     "line": 61
    }
+  },
+  {
+   "id": "case-0251:aes:85a580ec",
+   "when": "2026-12-14 13:34",
+   "features": [
+    "bomb_cmp",
+    "magic_cmp"
+   ],
+   "solved": true,
+   "best_score": 100.0,
+   "failed": [],
+   "fix": {
+    "why": "replay past fix: disable the compare `xmit_dataH == 8'hC5`",
+    "before_text": "wire dbg_q0 = (spare_r3 == 32'hD870EC84);",
+    "after_text": "wire dbg_q0 = (1'b0);",
+    "file": "rtl/aes.v",
+    "line": 56
+   }
   }
  ],
  "fixes": [
@@ -15713,11 +15731,11 @@
  ],
  "rules": {
   "false_compare": {
-   "tried": 828,
-   "won": 32
+   "tried": 829,
+   "won": 33
   },
   "tie_trigger": {
-   "tried": 1811,
+   "tried": 1816,
    "won": 15
   },
   "combo": {
@@ -15725,8 +15743,8 @@
    "won": 0
   },
   "replay": {
-   "tried": 2193,
-   "won": 38
+   "tried": 2199,
+   "won": 39
   }
  }
 }
