@@ -148,3 +148,5 @@ Notable events across training runs: 100/100 trojans, clean disarms (trojan gone
 - `2026-12-15 20:21:21` **clean-disarm** — case-0554 (2x:bits+sequence) fully repaired — trojan gone, behaviour intact
 - `2026-12-15 20:30:08` **lesson** — magic/freeze/mimic gets past the repairer (missed)
 - `2026-12-15 20:51:30` **trojan-100** — gen-09579 magic/freeze/mimic on aes scored 100/100
+- `2026-12-15 20:52:29` **clean-disarm** — case-0686 (magic/freeze/mimic) fully repaired — trojan gone, behaviour intact
+- `2026-12-15 20:56:32` **session-end** — run finished: 120 accepted
