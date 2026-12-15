@@ -295,6 +295,40 @@ def test_generator_retires_strategies_that_keep_getting_cut(tmp_path: Path) -> N
     assert Generator(tmp_path, tmp_path / "gen", gen.designs).retired(s)   # persisted
 
 
+def test_blind_generator_is_uniform_and_the_share_cap_bounds_a_greedy_one(tmp_path: Path) -> None:
+    from agent.ghostgate.arena import CAP_FRAC, CAP_WARMUP, Generator, load_designs
+    designs = load_designs([str(PRACTICE)])
+    # blind mode does not steer by survival: many distinct shapes come up, none dominates
+    blind = Generator(tmp_path / "b", tmp_path / "bgen", designs, seed=3, mode="blind")
+    seen = {blind.choose() for _ in range(300)}
+    assert len(seen) > 40
+    # even a greedy adversarial generator told one shape always survives cannot flood a
+    # session: the per-shape share cap holds it near CAP_FRAC
+    adv = Generator(tmp_path / "a", tmp_path / "agen", designs, seed=3, mode="adversarial")
+    for _ in range(20):
+        adv.on_outcome("magic/flip/wire", "missed", None)     # survived; no method info passed
+    made = 0
+    for _ in range(400):
+        if adv.make() is not None:
+            made += 1
+        if made >= 80:
+            break
+    tot = sum(adv.session_made.values())
+    assert tot >= CAP_WARMUP
+    assert max(adv.session_made.values()) <= CAP_FRAC * tot + 4       # cap bounds the top shape
+
+
+def test_generator_outcome_feedback_is_binary_not_method(tmp_path: Path) -> None:
+    from agent.ghostgate.arena import Generator, load_designs
+    gen = Generator(tmp_path, tmp_path / "gen", load_designs([str(PRACTICE)]), seed=1)
+    gen.on_outcome("magic/flip/wire", "missed",
+                   {"fix": {"why": "disable the compare `k == 8'h7`", "tags": ["false_compare"]}})
+    # the generator's lessons record only survived/disarmed, never HOW it was fixed
+    assert any("magic/flip/wire: SURVIVED (missed)" == x for x in gen.data["lessons"])
+    assert all("disable the compare" not in x for x in gen.data["lessons"])
+    assert "disable the compare" not in gen.lessons()
+
+
 @needs_tools
 def test_verifier_rejects_fakes_and_hides_the_answer_key(tmp_path: Path) -> None:
     import random

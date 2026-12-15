@@ -196,15 +196,18 @@ class ExternalGenerator(Generator):
 
 def make_generator(spec: str | None, pad_dir: Path, work: Path, designs: list[Design],
                    seed: int = 0, llm: LLM | None = None, cfg: Config | None = None,
-                   emit: Any = None) -> Generator:
+                   emit: Any = None, mode: str = "blind") -> Generator:
     """Build the generator named by ``spec``:
 
     - ``None`` / ``"in-process"`` -> the built-in insert.py Generator.
     - ``"cmd:<command>"``         -> run a program per output.
     - ``"watch:<dir>"``           -> pick up outputs a program drops in a directory.
+
+    ``mode`` ("blind" | "adversarial") only affects the built-in generator's shape choice;
+    external generators pick their own shapes, so it is ignored for them.
     """
     if not spec or spec == "in-process":
-        return Generator(pad_dir, work, designs, seed, llm, cfg)
+        return Generator(pad_dir, work, designs, seed, llm, cfg, mode=mode)
     if spec.startswith("cmd:"):
         return ExternalGenerator("cmd", spec[4:], pad_dir, work, designs, seed, llm, cfg, emit)
     if spec.startswith("watch:"):

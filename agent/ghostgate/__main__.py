@@ -49,6 +49,11 @@ def main(argv: list[str] | None = None) -> None:
                     help="arena: trojan source. in-process (built-in insert.py, default); "
                          "cmd:<command> (run a local program per output); or watch:<dir> (pick up "
                          "outputs a local program drops in a directory). See docs/GENERATOR.md")
+    ap.add_argument("--generator-mode", default="blind", choices=["blind", "adversarial"],
+                    help="arena: how the built-in generator picks shapes. blind (default): uniform, "
+                         "never steers by what survived, with a per-shape cooldown + share cap, so no "
+                         "one shape floods a run. adversarial: survival-weighted Thompson sampling "
+                         "(cooldown + cap still enforced) — the generator fights back")
     a = ap.parse_args(argv)
     cfg = Config()
     if a.model:
@@ -70,7 +75,7 @@ def main(argv: list[str] | None = None) -> None:
                       [Path(r) for r in a.references], Path(a.bench) if a.bench else None,
                       emit=lambda s, m: print(f"[{s}] {m}", flush=True),
                       progress_branch=(a.progress_branch or None),
-                      gen_spec=a.generator)
+                      gen_spec=a.generator, gen_mode=a.generator_mode)
         print(json.dumps({k: v for k, v in s.items() if not k.startswith("bench")}, indent=1))
         print(f"report: {a.out}/ARENA.md")
         return
