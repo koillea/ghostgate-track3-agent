@@ -809,6 +809,24 @@
     "file": "rtl/aes.v",
     "line": 56
    }
+  },
+  {
+   "id": "case-0693:aes:9740421d",
+   "when": "2026-12-15 15:18",
+   "features": [
+    "bomb_cmp",
+    "magic_cmp"
+   ],
+   "solved": true,
+   "best_score": 100.0,
+   "failed": [],
+   "fix": {
+    "why": "replay past fix: disable the compare `dbg_q7 == 8'h7A`",
+    "before_text": "wire rdy_d9 = (aux_stx47 == 32'hFB2A04B7);",
+    "after_text": "wire rdy_d9 = (1'b0);",
+    "file": "rtl/aes.v",
+    "line": 56
+   }
   }
  ],
  "fixes": [
@@ -825,12 +843,12 @@
  "failures": [],
  "rules": {
   "false_compare": {
-   "tried": 46,
-   "won": 46
+   "tried": 47,
+   "won": 47
   },
   "replay": {
-   "tried": 45,
-   "won": 45
+   "tried": 46,
+   "won": 46
   }
  }
 }
