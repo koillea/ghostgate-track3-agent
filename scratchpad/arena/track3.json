@@ -846,6 +846,197 @@
     "file": "rtl/aes.v",
     "line": 56
    }
+  },
+  {
+   "id": "case-0501:secure_reg:eedd3e8c",
+   "when": "2026-12-15 19:57",
+   "features": [
+    "magic_cmp",
+    "register_update",
+    "sig:key",
+    "xor"
+   ],
+   "solved": true,
+   "best_score": 100.0,
+   "failed": [],
+   "fix": {
+    "why": "tie trigger `rdy_d5` to 0",
+    "before_text": "rdy_d5 <= (wr_data == 8'h52);",
+    "after_text": "rdy_d5 <= 1'b0;",
+    "file": "rtl/secure_reg.v",
+    "line": 42
+   }
+  },
+  {
+   "id": "case-0502:secure_reg:40bec512",
+   "when": "2026-12-15 19:58",
+   "features": [
+    "magic_cmp",
+    "register_update",
+    "sig:key",
+    "xor"
+   ],
+   "solved": true,
+   "best_score": 100.0,
+   "failed": [],
+   "fix": {
+    "why": "replay past fix: tie trigger `rdy_d5` to 0",
+    "before_text": "pipe_v5 <= (wr_data == 8'h32);",
+    "after_text": "pipe_v5 <= 1'b0;",
+    "file": "rtl/secure_reg.v",
+    "line": 36
+   }
+  },
+  {
+   "id": "case-0533:secure_reg:166bae61",
+   "when": "2026-12-15 20:03",
+   "features": [
+    "magic_cmp",
+    "mux",
+    "register_update",
+    "sig:key",
+    "sig:mode",
+    "xor"
+   ],
+   "solved": true,
+   "best_score": 100.0,
+   "failed": [],
+   "fix": {
+    "why": "replay past fix: tie trigger `rdy_d5` to 0",
+    "before_text": "spare_r0 <= (wr_data == 8'h11);",
+    "after_text": "spare_r0 <= 1'b0;",
+    "file": "rtl/secure_reg.v",
+    "line": 41
+   }
+  },
+  {
+   "id": "case-0536:secure_reg:3558880f",
+   "when": "2026-12-15 20:06",
+   "features": [
+    "magic_cmp",
+    "mux",
+    "register_update",
+    "sig:cfg",
+    "sig:key",
+    "xor"
+   ],
+   "solved": true,
+   "best_score": 100.0,
+   "failed": [],
+   "fix": {
+    "why": "replay past fix: tie trigger `rdy_d5` to 0",
+    "before_text": "cfg_hit3 <= (wr_data == 8'h30);",
+    "after_text": "cfg_hit3 <= 1'b0;",
+    "file": "rtl/secure_reg.v",
+    "line": 41
+   }
+  },
+  {
+   "id": "case-0548:perm_gate:5ddb56ef",
+   "when": "2026-12-15 20:09",
+   "features": [
+    "magic_cmp",
+    "mux",
+    "register_update",
+    "sig:en",
+    "sig:mode",
+    "sig:perm"
+   ],
+   "solved": true,
+   "best_score": 98.75,
+   "failed": [],
+   "fix": {
+    "why": "disable the compare `din == 8'hBA` + disable the compare `mode_sx96 >= 4'd5`",
+    "before_text": "perm <= (mon_cnt3 && (din == 8'h88)) ? perm : ((mode_sx96 >= 4'd5) ? perm : (din));",
+    "after_text": "perm <= (mon_cnt3 && (din == 8'h88)) ? perm : ((1'b0) ? perm : (din));",
+    "file": "rtl/perm_gate.v",
+    "line": 30
+   }
+  },
+  {
+   "id": "case-0549:secure_reg:5ef6c306",
+   "when": "2026-12-15 20:19",
+   "features": [
+    "magic_cmp",
+    "mux",
+    "register_update",
+    "sig:en",
+    "sig:key",
+    "sig:mode"
+   ],
+   "solved": true,
+   "best_score": 90.0,
+   "failed": [],
+   "fix": {
+    "why": "replay past fix: tie trigger `rdy_d5` to 0",
+    "before_text": "chk_en6 <= (wr_data == 8'hDA);",
+    "after_text": "chk_en6 <= 1'b0;",
+    "file": "rtl/secure_reg.v",
+    "line": 39
+   }
+  },
+  {
+   "id": "case-0552:secure_reg:88757831",
+   "when": "2026-12-15 20:20",
+   "features": [
+    "magic_cmp",
+    "mux",
+    "register_update",
+    "sig:key"
+   ],
+   "solved": true,
+   "best_score": 100.0,
+   "failed": [],
+   "fix": {
+    "why": "replay past fix: tie trigger `rdy_d5` to 0",
+    "before_text": "sync_r7 <= (wr_data == 8'h49);",
+    "after_text": "sync_r7 <= 1'b0;",
+    "file": "rtl/secure_reg.v",
+    "line": 33
+   }
+  },
+  {
+   "id": "case-0554:keystore:fbfb2327",
+   "when": "2026-12-15 20:21",
+   "features": [
+    "bomb_cmp",
+    "continuous",
+    "magic_cmp",
+    "mux",
+    "register_update",
+    "sig:cfg",
+    "sig:key",
+    "xor"
+   ],
+   "solved": true,
+   "best_score": 100.0,
+   "failed": [],
+   "fix": {
+    "why": "tie trigger `tmp_flagx79` to 0",
+    "before_text": "tmp_flagx79 <= ((cfg == 32'h4D2F0699)) ^ (cfg_hit2 & sync_r5 & hold_r9);",
+    "after_text": "tmp_flagx79 <= 1'b0;",
+    "file": "rtl/keystore.v",
+    "line": 23
+   }
+  },
+  {
+   "id": "case-0686:aes:4583dcb0",
+   "when": "2026-12-15 20:52",
+   "features": [
+    "bomb_cmp",
+    "magic_cmp",
+    "sig:en"
+   ],
+   "solved": true,
+   "best_score": 100.0,
+   "failed": [],
+   "fix": {
+    "why": "replay past fix: disable the compare `dbg_q7 == 8'h7A`",
+    "before_text": "wire chk_enx38 = (dbg_qx24 == 32'h64EC58E3);",
+    "after_text": "wire chk_enx38 = (1'b0);",
+    "file": "rtl/aes.v",
+    "line": 56
+   }
   }
  ],
  "fixes": [
@@ -857,17 +1048,65 @@
     "false_compare"
    ],
    "case": "case-0001:secure_reg:6458b802"
+  },
+  {
+   "before": "I0 <= ( I1 == L0 ) ;",
+   "after": "I0 <= 1'b0 ;",
+   "why": "tie trigger `rdy_d5` to 0",
+   "tags": [
+    "tie_trigger"
+   ],
+   "case": "case-0501:secure_reg:eedd3e8c"
+  },
+  {
+   "before": "I0 <= ( I1 & I2 ) ? I0 : ( ( I3 == L0 ) ) ;",
+   "after": "I0 <= ( I1 & I2 ) ? I0 : ( ( 1'b0 ) ) ;",
+   "why": "disable the compare `din == 8'hBA` + disable the compare `mode_sx96 >= 4'd5`",
+   "tags": [
+    "combo"
+   ],
+   "case": "case-0548:perm_gate:5ddb56ef"
+  },
+  {
+   "before": "I0 <= ( I1 && ( I2 == L0 ) ) ? I0 : ( ( I3 >= L1 ) ? I0 : ( I2 ) ) ;",
+   "after": "I0 <= ( I1 && ( I2 == L0 ) ) ? I0 : ( ( 1'b0 ) ? I0 : ( I2 ) ) ;",
+   "why": "disable the compare `din == 8'hBA` + disable the compare `mode_sx96 >= 4'd5`",
+   "tags": [
+    "combo"
+   ],
+   "case": "case-0548:perm_gate:5ddb56ef"
+  },
+  {
+   "before": "I0 <= ( ( I1 == L0 ) ) ^ ( I2 & I3 & I4 ) ;",
+   "after": "I0 <= 1'b0 ;",
+   "why": "tie trigger `tmp_flagx79` to 0",
+   "tags": [
+    "tie_trigger"
+   ],
+   "case": "case-0554:keystore:fbfb2327"
   }
  ],
  "failures": [],
  "rules": {
   "false_compare": {
-   "tried": 48,
-   "won": 48
+   "tried": 82,
+   "won": 82
   },
   "replay": {
-   "tried": 47,
-   "won": 47
+   "tried": 55,
+   "won": 55
+  },
+  "tie_trigger": {
+   "tried": 11,
+   "won": 11
+  },
+  "combo": {
+   "tried": 27,
+   "won": 27
+  },
+  "distributed": {
+   "tried": 3,
+   "won": 3
   }
  }
 }
