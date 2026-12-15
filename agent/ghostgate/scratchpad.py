@@ -3,7 +3,9 @@ scratchpad.py - the agent's memory across runs: what each trojan looked like, wh
 fix worked, which fixes failed and why. it rebuilds on that the next time:
 
     record(...)        after every run: the case (features + suspect lines), the winning
-                       fix, every failed fix with its failing checks, and rule win/loss counts
+                       fix, every failed fix with its failing checks, and rule win/loss counts.
+                       a fix "wins" when it actually disarms and keeps normal behaviour
+                       (grade.valid), NOT when it reaches a perfect score.
     rule_order(tags)   rules that kept winning are tried first (laplace-smoothed win rate)
     replays(...)       fixes that worked before are re-applied to lines with the same shape:
                        a line is abstracted (names -> I0, I1, constants -> L0, ...) so an old
@@ -164,7 +166,10 @@ class Scratchpad:
                 continue
             by_shape.setdefault(fx["before"], []).append(fx)
         # every line is checked, not just suspects: a remembered shape is evidence on its
-        # own (this is how a fix the llm found once becomes free the next time).
+        # own, and this is the ONLY thing that can patch a design the localizer finds nothing
+        # on (no spec, no magic constant). suspect lines are preferred in the ordering below;
+        # over-patching a legit line is held off by grading (a replay that perturbs behaviour
+        # fails the witness/public gate) and by the minimal-patch tie-break in track3.
         rank = {(s.file, s.line): i for i, s in enumerate(suspects)}
         for f, src in sources.items():
             for n, raw in enumerate(src.splitlines(), 1):
@@ -207,18 +212,23 @@ class Scratchpad:
     # ------------------------------------------------------------ writing
 
     def record(self, case_id: str, sources: dict[str, str], suspects: list[Suspect],
-               tried: list[tuple[Any, Any]], best: tuple[Any, Any] | None, solved_at: float) -> None:
-        """tried / best are (Patch, Grade) pairs. a fix counts as a win when it reaches
-        solved_at; everything below it is a failure lesson."""
+               tried: list[tuple[Any, Any]], best: tuple[Any, Any] | None) -> None:
+        """tried / best are (Patch, Grade) pairs. a fix counts as a win when it actually
+        DISARMS and keeps normal behaviour (grade.valid) - not when it reaches a perfect
+        score. a valid disarm that merely loses a few area/minimal/localization points must
+        never be logged as a failure: doing that poisons the very rule that fixed the trojan,
+        and over a long self-play run the repairer stops using its own winning move (how a
+        single surviving shape snowballs). every valid candidate counts toward its rule's
+        win-rate, not only the one selected as best, so a good rule is never under-counted."""
         def lines_of(p: Any) -> list[tuple[str, int, str, str]]:
             return [(f, n, sources[f].splitlines()[n - 1], new) for f, e in p.edits.items() for n, new in e.items()]
 
-        win = best is not None and best[1].score >= solved_at
-        for p, _g in tried:
+        win = best is not None and bool(best[1].valid)
+        for p, g in tried:
             for t in p.tags or ["llm"]:
                 r = self.data["rules"].setdefault(t, {"tried": 0, "won": 0})
                 r["tried"] += 1
-                if win and best is not None and p is best[0]:
+                if g.valid:
                     r["won"] += 1
         feats: set[str] = set()
         for s in suspects[:3]:
@@ -237,8 +247,9 @@ class Scratchpad:
                 case["fix"] = {"why": p.why, "before_text": before.strip(), "after_text": after.strip(),
                                "file": f, "line": n}
         for p, g in tried:
-            if g.score >= solved_at:
-                continue          # other passing fixes are not failures
+            if g.valid:
+                continue          # a fix that disarms AND keeps normal behaviour is never a failure,
+                                  # whatever its score (losing area/minimal points is not a failure)
             notes = "; ".join(g.notes) or f"score {g.score}"
             case["failed"].append({"why": p.why, "notes": notes, "score": g.score})
             if p.n_lines() == 1:
