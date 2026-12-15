@@ -240,6 +240,20 @@ def test_inserter_covers_every_strategy_and_reports_its_lines(tmp_path: Path) ->
         b.write_text(src)
         assert set(answer_key(a, b)) <= set(tj.changed)
     assert len(seen) >= 70     # leak/freeze are swapped out where the site can't take them
+    assert "distributed" in STYLES and any(s.endswith("/distributed") for s in seen)  # ported style
+    # bits draws across several signals when the core exposes them (the "AND of rare nets" shape)
+    two = ("module two(\n"
+           "  input clk,\n"
+           "  input [7:0] a,\n"
+           "  input [7:0] b,\n"
+           "  output reg [15:0] y\n"
+           ");\n"
+           "  always @(posedge clk)\n"
+           "    y <= {a, b} + 16'd1;\n"
+           "endmodule\n")
+    multi = any((tj := insert(two, "two.v", random.Random(s), "bits", "flip", "wire")) is not None
+                and "a[" in tj.text and "b[" in tj.text for s in range(12))
+    assert multi      # at least one seed ANDs bits from both a and b
 
 
 def test_generator_varies_type_and_count_across_outputs(tmp_path: Path) -> None:

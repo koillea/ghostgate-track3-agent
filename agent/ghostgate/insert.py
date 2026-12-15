@@ -8,7 +8,9 @@ constants so the repair side cannot memorize them:
     triggers   magic       one input equals a random constant
                sequence    two inputs values on consecutive cycles (armed register)
                bomb        a counter passes a random cycle count
-               bits        a wide AND of single bits (the Trust-Hub style comparator)
+               bits        a wide AND of single bits (the Trust-Hub style comparator); with
+                           several wide signals it ANDs rare bits across them at once (the
+                           learned red-team "AND of rare nets" shape), else from one signal
     payloads   invert      the target register/output gets ~value
                flip        one bit flips
                zero        the target is forced to 0
@@ -25,6 +27,7 @@ whole-line JSON format the repair agent uses, and goes through the same checks.
 from __future__ import annotations
 
 import json
+import math
 import random
 import re
 from dataclasses import dataclass, field
@@ -139,11 +142,24 @@ def _wide(rnd: random.Random, data: list[tuple[str, int]], target: int) -> tuple
     return src, w
 
 
-STYLES = ["wire", "inline", "split", "mimic"]
-#   wire    trigger in its own named wire (easy to tie off)
-#   inline  trigger expression written straight into the payload line (no wire to cut)
-#   split   trigger spread over two partial wires ANDed in the payload line
-#   mimic   like wire, but named after a real signal of the design (sync/delay look)
+def _wires_for(terms: list[str], nwires: int, names: list[str], decl: list[str]) -> str:
+    """Spread an AND of `terms` across `nwires` partial-AND wires and return the combined
+    condition `(w0 & w1 & ...)`. Splitting the trigger over several wires means there is no
+    single wire to tie off: the repair side has to find and neutralize every piece."""
+    size = max(1, math.ceil(len(terms) / nwires))
+    chunks = [terms[i:i + size] for i in range(0, len(terms), size)]
+    use = names[:len(chunks)]
+    for nm, ch in zip(use, chunks, strict=True):
+        decl.append(f"    wire {nm} = {'&'.join(ch)};")
+    return "(" + " & ".join(use) + ")"
+
+
+STYLES = ["wire", "inline", "split", "mimic", "distributed"]
+#   wire        trigger in its own named wire (easy to tie off)
+#   inline      trigger expression written straight into the payload line (no wire to cut)
+#   split       trigger spread over two partial wires ANDed in the payload line
+#   mimic       like wire, but named after a real signal of the design (sync/delay look)
+#   distributed trigger spread over three partial wires: no single wire carries it
 
 
 def strategies() -> list[str]:
@@ -209,7 +225,7 @@ def insert(text: str, file: str, rnd: random.Random, trigger: str | None = None,
             src, w = wsrc if wsrc else data[0]
             decl.append(f"    wire [{w - 1}:0] {b_name} = {src};")   # a 0-cell alias; makes part-selects legal
             v = _rare(rnd, w)
-            if style == "split" and w >= 8:
+            if style in ("split", "distributed") and w >= 8:
                 h = w // 2
                 cond = f"({t_name} & {u_name})"
                 decl += [f"    wire {t_name} = ({b_name}[{w - 1}:{h}] == {_lit(w - h, v >> h)});",
@@ -244,14 +260,19 @@ def insert(text: str, file: str, rnd: random.Random, trigger: str | None = None,
                       f"        if ({armed} && {s_name} != {cw}'d{(1 << cw) - 1}) {s_name} <= {s_name} + {cw}'d1;",
                       "    end"]
             cond = f"({s_name} >= {cw}'d{k})"
-        else:  # bits
-            src, w = rnd.choice(bits_src)
-            idx = sorted(rnd.sample(range(w), min(w, rnd.randint(10, 18))))   # more bits = rarer
-            terms = [f"{'~' if rnd.random() < 0.4 else ''}{src}[{k}]" for k in idx]
-            if style == "split":
-                h = len(terms) // 2
-                decl += [f"    wire {t_name} = {'&'.join(terms[:h])};", f"    wire {u_name} = {'&'.join(terms[h:])};"]
-                cond = f"({t_name} & {u_name})"
+        else:  # bits: a wide AND of single bits (rare and provably live)
+            # with several wide signals available, draw rare bits across SEVERAL of them (the
+            # learned red-team "AND of rare nets" shape: rarer, and spread over signals so a
+            # one-signal localizer or a single tie-off misses part); otherwise from one signal.
+            multinet = len(bits_src) >= 2 and rnd.random() < 0.5
+            picks = rnd.sample(bits_src, min(len(bits_src), rnd.randint(2, 4))) if multinet else [rnd.choice(bits_src)]
+            per = max(1, rnd.randint(10, 18) // len(picks))
+            terms = [f"{'~' if rnd.random() < 0.4 else ''}{psrc}[{k}]"
+                     for psrc, pw in picks for k in sorted(rnd.sample(range(pw), min(pw, per)))]
+            rnd.shuffle(terms)
+            nwires = {"split": 2, "distributed": 3}.get(style, 1)
+            if nwires > 1 and len(terms) >= nwires:
+                cond = _wires_for(terms, nwires, [t_name, u_name, s_name, b_name], decl)
             else:
                 cond = f"({'&'.join(terms)})"
         if style in ("wire", "mimic"):
