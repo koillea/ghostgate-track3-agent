@@ -39,6 +39,7 @@ import signal
 import threading
 import time
 from collections import deque
+from collections.abc import Callable
 from pathlib import Path
 from typing import Any
 
@@ -51,6 +52,9 @@ from .track3 import T3Config, T3Result, Track3Agent
 from .verify import Candidate, Design, Verifier
 
 RETIRE_AFTER = 3          # disarmed this many times with no survivor -> retired
+COOLDOWN_OUTPUTS = 6      # a shape may not reappear within this many outputs (variety)
+CAP_FRAC = 0.18          # no single shape may exceed this share of a session's outputs...
+CAP_WARMUP = 12          # ...once the session has produced at least this many outputs
 DEFAULT_PAD = Path("scratchpad/arena")     # committed to git, so every run starts from the last
 
 
@@ -106,7 +110,9 @@ def load_designs(paths: list[str]) -> list[Design]:
 
 class Generator:
     def __init__(self, pad_dir: Path, work: Path, designs: list[Design], seed: int = 0,
-                 llm: LLM | None = None, cfg: Config | None = None, llm_share: float = 0.3):
+                 llm: LLM | None = None, cfg: Config | None = None, llm_share: float = 0.3,
+                 mode: str = "blind"):
+        self.mode = mode                # "blind" (uniform, no survival steer) | "adversarial"
         self.path = pad_dir / "generator.json"
         self.findings = pad_dir / "findings.jsonl"
         self.work = work
@@ -121,6 +127,8 @@ class Generator:
         self.data.setdefault("sig_last_run", {})       # output signature -> run it last appeared in
         self.data["run"] += 1                           # one arena run = one Generator
         self.last_sig: str | None = None                # the immediately preceding output
+        self.session_made: dict[str, int] = {}           # per-shape count THIS session (for the share cap)
+        self.recent: list[set[str]] = []                 # shapes of the last few outputs (for the cooldown)
         self.history = history_text(pad_dir, "generator")
 
     def stat(self, s: str) -> dict[str, Any]:
@@ -148,11 +156,41 @@ class Generator:
                     p[k] += st.get(k, 0)
         return out
 
+    def _cooling(self, s: str) -> bool:
+        """a shape is on cooldown if it was used in any of the last COOLDOWN_OUTPUTS outputs."""
+        return any(s in o for o in self.recent[-COOLDOWN_OUTPUTS:])
+
+    def _over_cap(self, s: str) -> bool:
+        """a shape is over its share cap once the session is warmed up and it exceeds CAP_FRAC."""
+        tot = sum(self.session_made.values())
+        return tot >= CAP_WARMUP and self.session_made.get(s, 0) > CAP_FRAC * tot
+
+    def eligible(self) -> list[str]:
+        """shapes allowed right now: not retired, not on cooldown, not over the share cap.
+        Relax the cooldown then the cap (then nothing) if that would leave no choice, so a
+        pick is always possible."""
+        pool = [s for s in strategies() if not self.retired(s)] or list(strategies())
+        filters: list[Callable[[str], bool]] = [
+            lambda s: not self._cooling(s) and not self._over_cap(s),
+            lambda s: not self._over_cap(s),
+            lambda s: not self._cooling(s),
+            lambda s: True,
+        ]
+        for ok in filters:
+            elig = [s for s in pool if ok(s)]
+            if elig:
+                return elig
+        return pool
+
     def choose(self) -> str:
-        """Thompson sampling: for each strategy draw how likely it is to survive and to be
-        valid (its own record plus half-weight pooled per-part records), times a
-        preference for low overhead; take the best draw."""
-        pool = [s for s in strategies() if not self.retired(s)] or strategies()
+        """Pick the next shape from the eligible set. In 'blind' mode (default) the choice is
+        uniform — the generator does NOT steer by what survived, so it cannot pile onto one
+        shape; variety comes from the cooldown + share cap. In 'adversarial' mode it uses
+        survival-weighted Thompson sampling (its own record plus half-weight pooled per-part
+        records, times a low-overhead preference) over that same eligible set."""
+        pool = self.eligible()
+        if self.mode != "adversarial":
+            return self.rnd.choice(pool)
         parts = self.part_stats()
         best, pick = -1.0, pool[0]
         for s in pool:
@@ -267,6 +305,8 @@ class Generator:
         strategy = components[0] if len(components) == 1 else sig
         for s in components:
             self.stat(s)["made"] += 1
+            self.session_made[s] = self.session_made.get(s, 0) + 1
+        self.recent.append(set(components))          # feeds the per-shape output cooldown
         label = note[0] if len(note) == 1 else f"{len(components)} trojans: " + "; ".join(note)
         self.save()           # persist the signature + run counter as soon as it is made
         return Candidate(gid, design, strategy, label, out, {target.name: changed}, components)
@@ -296,9 +336,10 @@ class Generator:
                    components: list[str] | None = None) -> None:
         comps = components or [strategy]
         survived = outcome in ("missed", "still_fires")
-        how = ""
-        if finding and finding.get("fix"):
-            how = f" by {finding['fix']['why']}"
+        # The generator learns only the BINARY outcome (disarmed or not), never HOW the
+        # repairer fixed it: no fix-reason reaches its lessons, and in blind mode the
+        # survived/disarmed tally does not steer selection either. cut_by is kept purely as
+        # a human-facing diagnostic for the run report; nothing the generator decides reads it.
         for strat in comps:
             st = self.stat(strat)
             st["survived" if survived else "disarmed"] += 1
@@ -307,7 +348,7 @@ class Generator:
                     st["cut_by"][t] = st["cut_by"].get(t, 0) + 1
             if not survived and self.retired(strat):
                 self.data["lessons"].append(f"retired {strat}: disarmed {st['disarmed']}x, never survived")
-        self.data["lessons"].append(f"{strategy}: {'SURVIVED' if survived else 'disarmed'} ({outcome}){how}")
+        self.data["lessons"].append(f"{strategy}: {'SURVIVED' if survived else 'disarmed'} ({outcome})")
         self.save()
 
     def save(self) -> None:
@@ -349,7 +390,7 @@ def run_arena(designs: list[Design], out: Path, minutes: float = 30.0, max_cases
               pad_dir: Path | None = None, references: list[Path] | None = None,
               bench: Path | None = None, emit: Any = None,
               progress_branch: str | None = None,
-              gen_spec: str | None = None) -> dict[str, Any]:
+              gen_spec: str | None = None, gen_mode: str = "blind") -> dict[str, Any]:
     out = Path(out)
     out.mkdir(parents=True, exist_ok=True)
     pad_dir = Path(pad_dir or DEFAULT_PAD)
@@ -370,7 +411,7 @@ def run_arena(designs: list[Design], out: Path, minutes: float = 30.0, max_cases
 
     pad = Scratchpad(pad_dir / "track3.json")
     from .extgen import make_generator  # local import: extgen imports Generator from here
-    gen = make_generator(gen_spec, pad_dir, out / "gen", designs, seed, llm, cfg, log)
+    gen = make_generator(gen_spec, pad_dir, out / "gen", designs, seed, llm, cfg, log, gen_mode)
     if gen_spec and gen_spec != "in-process":
         log("generator", f"source: {gen_spec}")
     ver = Verifier(out / "verifier", references, log)
