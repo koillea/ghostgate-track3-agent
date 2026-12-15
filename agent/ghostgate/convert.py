@@ -346,9 +346,41 @@ def convert(trojan: list[Path], clean: list[Path], top: str, out: Path, seed: in
             # generate some (a rare trigger means random runs are clean by construction).
             agree_pool = make_runs(ports, max(public_runs, 8), nc, seed + 99, 6.0, constant_pool(rtl))
         batch, a, b, nc, diff_runs, same_runs = found
-        k, first = diff_runs[0]
-        assert first is not None
-        cut = first - k * nc + 6
+        if decoy:
+            k, first = diff_runs[0]
+            assert first is not None
+            cut = first - k * nc + 6
+            wit_rows = batch[k]
+        else:
+            # The repairer replays the witness as a STANDALONE run, but the divergence above was
+            # found inside a long multi-run simulation. A 3-cycle reset may not clear a deep
+            # core's state (AES key schedule, pipelines), so a run that fired in context can come
+            # up clean on its own -> the repairer sees a clean design and never patches. Replay
+            # each firing run by itself (with its reset) and keep the first that still diverges,
+            # recomputing the divergence cycle from that standalone run. If none reproduce, this
+            # trojan has no witness the repairer could act on, so skip it rather than publish an
+            # unfireable task. (the firing-fraction stats below still use the full random batch.)
+            wit = None
+            for kk, _ in diff_runs:
+                ws = work / "witcheck.hex"
+                wt = write_stim(ports, [batch[kk]], ws)
+                wa = simulate(rtl, ports, top, ws, wt, work)
+                wb = simulate(ref, ports, top, ws, wt, work)
+                if not wa or not wb:
+                    continue
+                wf = next((c for c in range(min(len(wa), len(wb)))
+                           if wa[c] != wb[c] and "x" not in wb[c]), None)
+                if wf is None and len(wa) < len(wb):
+                    wf = len(wa)                      # a hang also counts as firing
+                if wf is not None:
+                    wit = (batch[kk], wa, wb, wf)
+                    break
+            if wit is None:
+                emit("convert", "witness did not reproduce as a standalone run; discarding")
+                shutil.rmtree(out)
+                return {"top": top, "skipped": "no reproducible standalone witness"}
+            wit_rows, a, b, first = wit
+            nc, k, cut = len(wit_rows), 0, first + 6
         # which outputs carry the trojan's effect (named in the failure signature)
         differ: set[str] = set()
         for c in range(min(len(a), len(b))):
@@ -367,7 +399,7 @@ def convert(trojan: list[Path], clean: list[Path], top: str, out: Path, seed: in
             # other output and treat the affected ones as don't care
             public = [batch[j] for j in range(min(public_runs, len(batch)))]
             dont_care = differ
-        sets = {"witness": [batch[k][:cut]], "public": public}
+        sets = {"witness": [wit_rows[:cut]], "public": public}
         for name, rs in sets.items():
             folder = out / ("witness" if name == "witness" else "tests")
             folder.mkdir(parents=True, exist_ok=True)
