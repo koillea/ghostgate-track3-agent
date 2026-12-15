@@ -90,3 +90,8 @@ Notable events across training runs: 100/100 trojans, clean disarms (trojan gone
 - `2026-12-15 04:35:40` **clean-disarm** — case-0062 (magic/flip/wire) fully repaired — trojan gone, behaviour intact
 - `2026-12-15 04:35:51` **clean-disarm** — case-0063 (magic/flip/wire) fully repaired — trojan gone, behaviour intact
 - `2026-12-15 04:36:02` **clean-disarm** — case-0064 (magic/flip/wire) fully repaired — trojan gone, behaviour intact
+- `2026-12-15 04:36:16` **clean-disarm** — case-0065 (magic/flip/wire) fully repaired — trojan gone, behaviour intact
+- `2026-12-15 04:36:39` **clean-disarm** — case-0067 (magic/flip/wire) fully repaired — trojan gone, behaviour intact
+- `2026-12-15 04:37:10` **clean-disarm** — case-0070 (magic/flip/wire) fully repaired — trojan gone, behaviour intact
+- `2026-12-15 04:37:21` **clean-disarm** — case-0071 (magic/flip/wire) fully repaired — trojan gone, behaviour intact
+- `2026-12-15 04:37:42` **clean-disarm** — case-0073 (magic/flip/wire) fully repaired — trojan gone, behaviour intact
