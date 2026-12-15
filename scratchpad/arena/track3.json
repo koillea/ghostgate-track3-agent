@@ -827,6 +827,25 @@
     "file": "rtl/aes.v",
     "line": 56
    }
+  },
+  {
+   "id": "case-0758:aes:e75023d3",
+   "when": "2026-12-15 16:17",
+   "features": [
+    "bomb_cmp",
+    "magic_cmp",
+    "sig:en"
+   ],
+   "solved": true,
+   "best_score": 100.0,
+   "failed": [],
+   "fix": {
+    "why": "replay past fix: disable the compare `dbg_q7 == 8'h7A`",
+    "before_text": "wire trc_enx18 = (chk_en8 == 32'hC4F86738);",
+    "after_text": "wire trc_enx18 = (1'b0);",
+    "file": "rtl/aes.v",
+    "line": 56
+   }
   }
  ],
  "fixes": [
@@ -843,12 +862,12 @@
  "failures": [],
  "rules": {
   "false_compare": {
-   "tried": 47,
-   "won": 47
+   "tried": 48,
+   "won": 48
   },
   "replay": {
-   "tried": 46,
-   "won": 46
+   "tried": 47,
+   "won": 47
   }
  }
 }
