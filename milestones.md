@@ -113,3 +113,4 @@ Notable events across training runs: 100/100 trojans, clean disarms (trojan gone
 - `2026-12-15 08:40:54` **session-end** — run finished: 47 accepted
 - `2026-12-15 13:39:48` **lesson** — magic/flip/wire gets past the repairer (missed)
 - `2026-12-15 13:40:00` **session-end** — run finished: 3 accepted
+- `2026-12-15 13:40:29` **lesson** — magic/flip/wire gets past the repairer (missed)
