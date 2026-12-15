@@ -10,6 +10,8 @@ rules, each one small and reversible:
     drop_or_term    if (wr_en && (!locked || (armed && d == 8'hAD)))  ->  if (wr_en && (!locked))
     tie_trigger     armed <= wr_en && (wr_data == 8'hDE);             ->  armed <= 1'b0;
     false_compare   ... (x == 8'hDE) ...                              ->  ... (1'b0) ...
+    neutralize_bits ... (a&~b&c&d&e&f) ...                            ->  ... (1'b0) ...
+    neutralize_group ... ^ (w0 & w1 & w2) ...   (distributed trigger) ->  ... ^ (1'b0) ...
     combos          two of the above on the top suspects
 """
 
@@ -169,6 +171,30 @@ def neutralize_bits(raw: str) -> list[tuple[str, str]]:
     return out
 
 
+def neutralize_group(raw: str, triggers: set[str]) -> list[tuple[str, str]]:
+    """replace a parenthesized AND of trigger wires `(w0 & w1 & w2)` with (1'b0).
+
+    a `distributed` trojan spreads its trigger over several narrow bit-AND wires and then
+    ANDs them together where the payload is applied (`data ^ (w0 & w1 & w2)`, or
+    `(w0 & w1 & w2) ? trojan : clean`). no single wire is a wide comparator, so
+    neutralize_bits misses it; but the combined group is pure AND of >=2 trigger signals,
+    and forcing it to 0 disarms the whole trojan in one line (xor identity / clean branch),
+    leaving the now-dead fragment wires harmless."""
+    line = strip_comment(raw).rstrip()
+    out: list[tuple[str, str]] = []
+    for s, e in _groups(line):
+        inner = line[s + 1:e]
+        if any(x in inner for x in ("|", "?", "==", "!=", "<", ">", "&&", "+", "-", "^")):
+            continue
+        terms = [t.strip() for t in top_level_split(inner, "&")]
+        bare = [t.lstrip("~").strip() for t in terms]
+        if len(terms) >= 2 and all(t and t.replace("~", "").strip().isidentifier() for t in terms) \
+                and sum(1 for n in bare if n in triggers) >= 2:
+            out.append((line[:s] + "(1'b0)" + line[e + 1:] + _comment(raw),
+                        f"disable the distributed trigger `{inner.strip()[:36]}`"))
+    return out
+
+
 def rule_patches(task: Task, suspects: list[Suspect], limit: int = 12) -> list[Patch]:
     triggers: set[str] = set()
     for names in trigger_signals(task).values():
@@ -187,6 +213,8 @@ def rule_patches(task: Task, suspects: list[Suspect], limit: int = 12) -> list[P
             singles.append(Patch({s.file: {s.line: new}}, why, tags=["false_compare"]))
         for new, why in neutralize_bits(raw):
             singles.append(Patch({s.file: {s.line: new}}, why, tags=["bits"]))
+        for new, why in neutralize_group(raw, triggers):
+            singles.append(Patch({s.file: {s.line: new}}, why, tags=["distributed"]))
     # combos of the two best distinct-line singles (some trojans need both cut)
     combos: list[Patch] = []
     for i in range(min(4, len(singles))):

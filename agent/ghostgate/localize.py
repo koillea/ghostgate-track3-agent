@@ -4,6 +4,7 @@ localize.py - rank the lines most likely to hold the trojan, with a reason for e
 free heuristics first (no model call), each adds to a line's suspicion score:
     magic      comparison against an unusual wide constant  (x == 8'hDE)   classic trigger
     bomb       counter compared to a large constant          (cnt == 32'd1_000_000)
+    distributed several narrow bit-AND fragment wires ANDed together  (w0 & w1 & w2)
     trigger    register whose next value comes from a magic/bomb compare  (armed <= ...)
     uses       line that reads a trigger register                          payload site
     bypass     an `||` term added to a guard of a sensitive write          (!locked || ...)
@@ -106,9 +107,41 @@ def is_and_comparator(expr: str) -> bool:
         and "|" not in expr and "?" not in expr
 
 
+BIT_SEL_RE = re.compile(r"~?\s*[A-Za-z_]\w*\s*\[\s*\d+\s*\]")
+RHS_DEF_RE = re.compile(r"^\s*(?:assign\s+|(?:wire|logic|reg)\b(?:\s*\[[^\]]*\])?\s+)?"
+                        r"([A-Za-z_]\w*)\s*=\s*(.+?);")
+
+
+def is_bit_fragment(expr: str) -> bool:
+    """a pure AND of single-bit selects, e.g. `a[1] & ~b[2] & a[3]`: >=2 bit terms, no
+    other operator. A `distributed` trojan splits one wide comparator into several of
+    these narrow fragment wires, each too small for is_and_comparator to catch alone."""
+    e = expr.strip()
+    while e.startswith("(") and e.endswith(")"):
+        e = e[1:-1].strip()
+    if any(x in e for x in ("|", "?", "+", "-", "*", "/", "^", "==", "!=", "<", ">", "&&")):
+        return False
+    terms = [t.strip() for t in top_level_split(e, "&")]
+    return len(terms) >= 2 and all(BIT_SEL_RE.fullmatch(t) for t in terms)
+
+
+def _and_groups(line: str) -> list[list[str]]:
+    """for each parenthesized group, its top-level `&` operands (trimmed)."""
+    out: list[list[str]] = []
+    stack: list[int] = []
+    for i, c in enumerate(line):
+        if c == "(":
+            stack.append(i)
+        elif c == ")" and stack:
+            s = stack.pop()
+            out.append([t.strip() for t in top_level_split(line[s + 1:i], "&")])
+    return out
+
+
 def trigger_signals(task: Task) -> dict[str, set[str]]:
     """signals that exist to fire a trojan: set by a magic/bomb compare or a wide AND
-    comparator, plus anything built only from those (ena = t1 & t2 & t3)."""
+    comparator, plus anything built only from those (ena = t1 & t2 & t3). Also the narrow
+    bit-AND fragment wires of a `distributed` trigger, when >=2 of them are ANDed together."""
     out: dict[str, set[str]] = defaultdict(set)
     for f, src in task.sources.items():
         assigns = []
@@ -119,6 +152,18 @@ def trigger_signals(task: Task) -> dict[str, set[str]]:
             assigns.append((m.group(1), m.group(3)))
             if is_magic(m.group(3)) or is_bomb(m.group(3)) or is_and_comparator(m.group(3)):
                 out[f].add(m.group(1))
+        # distributed trigger: collect pure-bit-AND fragment wires, then mark any that are
+        # ANDed together (>=2) in some group (the payload's `(w0 & w1 & w2)`) as trigger state.
+        frags = {}
+        for raw in src.splitlines():
+            dm = RHS_DEF_RE.match(strip_comment(raw))
+            if dm and is_bit_fragment(dm.group(2)):
+                frags[dm.group(1)] = dm.group(2)
+        for raw in src.splitlines():
+            for grp in _and_groups(strip_comment(raw)):
+                used = [t for t in grp if t in frags]
+                if len(used) >= 2:
+                    out[f].update(used)
         changed = True
         while changed:
             changed = False
