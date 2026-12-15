@@ -139,8 +139,9 @@ def _seq_case(tmp: Path) -> tuple[Scratchpad, Patch, Patch]:
     bad = Patch({"rtl/secure_reg.v": {23: "            if (wr_en)"}}, "drop the lock", tags=["drop_or_term"])
     pad = Scratchpad(tmp / "pad.json")
     pad.record("case-a", task.sources, localize(task),
-               [(bad, Grade(40.0, notes=["public tests broke"])), (good, Grade(100.0))],
-               (good, Grade(100.0)), 98.0)
+               [(bad, Grade(40.0, public_ok=False, notes=["public tests broke"])),
+                (good, Grade(100.0, valid=True))],
+               (good, Grade(100.0, valid=True)))
     pad.save()
     return Scratchpad(tmp / "pad.json"), good, bad
 

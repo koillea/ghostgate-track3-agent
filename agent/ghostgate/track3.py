@@ -313,7 +313,7 @@ class Track3Agent:
             self.pad.exclude = None
             self.pad.record(case_id, task.sources, suspects,
                             [(t.patch, t.grade) for t in tried],
-                            (best.patch, best.grade) if best else None, self.t3.target_score)
+                            (best.patch, best.grade) if best else None)
             self.pad.save()
             self.log("scratchpad", f"saved to {self.pad.path}: {self.pad.summary()}")
         self._write(task, res, Path(out_dir))
