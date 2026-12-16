@@ -360,13 +360,29 @@ class Track3Agent:
                    f"**Verified fix (behaviour intact + trojan gone):** {'yes' if g.valid else 'no'}", ""]
             if g.notes:
                 md += ["**Open issues:** " + "; ".join(g.notes), ""]
+            if not g.valid and self.llm is None:
+                md += ["This run was **offline** (rules only); the rule patch above wasn't a verified "
+                       "fix. A local model may find a better one: re-run with `--ollama-host "
+                       "http://host.docker.internal:11434`.", ""]
             md += [f"**Trojan lines (reported localization):** {trojan_lines(task, best.patch, res.suspects)}", ""]
             md += ["```diff", best.patch.diff(task.sources).rstrip(), "```", ""]
         elif res.verdict == "clean":
             md += ["**Verdict: clean.** The witness passes on the unpatched design and no line looks like "
                    "a trigger, so no patch was made.", ""]
         else:
-            md += ["No candidate could be built.", ""]
+            top = res.suspects[0] if res.suspects else None
+            why = ("the rule set matched none of the suspect lines (the trigger's shape isn't one "
+                   "the offline rules rewrite)" if res.suspects else
+                   "localization found no suspect line to patch")
+            md += [f"**Verdict: no-fix.** No candidate could be built: {why}.", ""]
+            if top:
+                md += [f"Most suspect line was `{top.file}:{top.line}` — `{top.text.strip()[:80]}` "
+                       f"({', '.join(top.reasons)}).", ""]
+            if self.llm is None:
+                md += ["This run was **offline** (rules only). For a trigger shape the rules don't "
+                       "cover, re-run with a local model to get LLM-generated patch candidates: "
+                       "`python -m agent.ghostgate track3 <task> --ollama-host "
+                       "http://host.docker.internal:11434`.", ""]
         if res.practice:
             md += ["**Practice check (answer key / clean reference):** " +
                    ", ".join(f"{k} {v}" for k, v in res.practice.items()), ""]
