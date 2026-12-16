@@ -235,7 +235,8 @@ tests/                   pytest suite, fully offline (fake model, no network, no
 
 ```bash
 pip install -e ".[dev]"        # pytest, mypy, ruff (the agent itself stays stdlib only)
-python -m pytest               # ~200 tests, about 2 seconds, no network
+python -m pytest               # ~250 tests, no network; ~25s native (real iverilog/yosys
+                               #   runs dominate), noticeably slower under CPU emulation
 mypy                           # strict
 ruff check agent tests
 ```
