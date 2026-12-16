@@ -247,11 +247,12 @@ def answer_key(trojan: Path, clean: Path | None) -> list[int]:
 
 RUNNER = '''"""run a generated vector testbench against the design in $RTL. exit 0 = PASS."""
 import os
+import shlex
 import subprocess
 import sys
 
 tb = sys.argv[1]
-rtl = os.environ["RTL"].split()
+rtl = shlex.split(os.environ["RTL"])  # shlex (not .split) so a design path with a space survives
 here = os.path.dirname(os.path.abspath(tb))
 vvp = os.path.join(here, "vec.vvp")
 r = subprocess.run(["iverilog", "-g2012", "-o", vvp, os.path.abspath(tb), *rtl])

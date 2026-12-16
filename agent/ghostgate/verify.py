@@ -27,6 +27,7 @@ design at all, not just that the given witness passes.
 from __future__ import annotations
 
 import json
+import shlex
 import shutil
 import tempfile
 from dataclasses import dataclass, field
@@ -279,7 +280,7 @@ class Verifier:
             res["outcome"] = "missed"
         else:
             w = eda.run("python tools/run_tb.py witness/witness_tb.v", cwd=full,
-                        env={"RTL": " ".join(str(p) for p in patched), "TOP": j["top"]}, timeout=180)
+                        env={"RTL": shlex.join(str(p) for p in patched), "TOP": j["top"]}, timeout=180)
             res["outcome"] = "side_effects" if w.ok else "still_fires"
         if "error" in r:
             res["outcome"] = "broken"

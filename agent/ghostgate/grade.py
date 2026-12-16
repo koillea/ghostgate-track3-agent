@@ -18,6 +18,7 @@ gets, with no model call:
 
 from __future__ import annotations
 
+import shlex
 import shutil
 import tempfile
 from dataclasses import asdict, dataclass, field
@@ -81,7 +82,9 @@ def run_cmd(task: Task, cmd: str, files: dict[str, str], timeout: int = 900) -> 
         return eda.ToolRun("", True, "(no command given)")
     with tempfile.TemporaryDirectory() as d:
         rtl = materialize(task, files, Path(d))
-        return eda.run(cmd, cwd=d, timeout=timeout, env={"TOP": task.top, "RTL": " ".join(rtl)})
+        # shlex.join quotes any path with a space so the consumer's shlex.split recovers it
+        # intact; for ordinary space-free paths this is identical to " ".join.
+        return eda.run(cmd, cwd=d, timeout=timeout, env={"TOP": task.top, "RTL": shlex.join(rtl)})
 
 
 @dataclass
