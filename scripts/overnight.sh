@@ -75,7 +75,12 @@ git config user.name  >/dev/null 2>&1 || git config user.name  "ghostgate-arena"
 git config user.email >/dev/null 2>&1 || git config user.email "actions@users.noreply.github.com"
 
 # bounded so a network hang (locked sandbox, auth prompt) can't silently eat a session.
-echo "staging clean cores..."; timeout 180 bash scripts/fetch_cores.sh || echo "(core fetch failed/timed out; using practice cores only)"
+# macOS ships no `timeout`; use it if present, else gtimeout (coreutils via brew), else run
+# unbounded ($TIMEOUT empty). ${TIMEOUT:+$TIMEOUT 180} expands to nothing when none is found.
+if command -v timeout >/dev/null 2>&1; then TIMEOUT=timeout
+elif command -v gtimeout >/dev/null 2>&1; then TIMEOUT=gtimeout
+else TIMEOUT=""; echo "(no timeout/gtimeout found — fetching cores unbounded)"; fi
+echo "staging clean cores..."; ${TIMEOUT:+$TIMEOUT 180} bash scripts/fetch_cores.sh || echo "(core fetch failed/timed out; using practice cores only)"
 DESIGNS=(practice/track3)
 # FIR is disabled by default: the generator can't yet make valid trojans on it (its bits
 # trigger indexes FIR's tap arrays / shift registers with signed part-selects -> uncompilable
