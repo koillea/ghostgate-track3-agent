@@ -1037,6 +1037,2079 @@
     "file": "rtl/aes.v",
     "line": 56
    }
+  },
+  {
+   "id": "case-0008:secure_reg:03236cef",
+   "when": "2026-12-16 02:41",
+   "features": [
+    "magic_cmp",
+    "mux",
+    "register_update",
+    "sig:cfg",
+    "sig:key",
+    "xor"
+   ],
+   "solved": true,
+   "best_score": 100.0,
+   "failed": [],
+   "fix": {
+    "why": "tie trigger `cfg_hit8` to 0",
+    "before_text": "cfg_hit8 <= ((wr_data == 8'h3A)) ^ (spare_r5 >= 4'd7);",
+    "after_text": "cfg_hit8 <= 1'b0;",
+    "file": "rtl/secure_reg.v",
+    "line": 36
+   }
+  },
+  {
+   "id": "case-0002:keystore:13a9f77b",
+   "when": "2026-12-16 02:42",
+   "features": [
+    "bomb_cmp",
+    "continuous",
+    "magic_cmp",
+    "register_update",
+    "sig:cfg",
+    "sig:key",
+    "sig:mode",
+    "xor"
+   ],
+   "solved": true,
+   "best_score": 100.0,
+   "failed": [],
+   "fix": {
+    "why": "replay past fix: tie trigger `rdy_d5` to 0",
+    "before_text": "seq_q0 <= (key_in == 32'h7BD55800);",
+    "after_text": "seq_q0 <= 1'b0;",
+    "file": "rtl/keystore.v",
+    "line": 22
+   }
+  },
+  {
+   "id": "case-0005:perm_gate:d30a6c36",
+   "when": "2026-12-16 02:42",
+   "features": [
+    "magic_cmp",
+    "mux",
+    "register_update",
+    "sig:perm",
+    "xor"
+   ],
+   "solved": true,
+   "best_score": 100.0,
+   "failed": [],
+   "fix": {
+    "why": "replay past fix: tie trigger `rdy_d5` to 0",
+    "before_text": "sync_r8 <= (din == 8'h41);",
+    "after_text": "sync_r8 <= 1'b0;",
+    "file": "rtl/perm_gate.v",
+    "line": 38
+   }
+  },
+  {
+   "id": "case-0011:keystore:27796302",
+   "when": "2026-12-16 02:43",
+   "features": [
+    "bomb_cmp",
+    "continuous",
+    "guard",
+    "magic_cmp",
+    "mux",
+    "register_update",
+    "sig:cfg",
+    "sig:en",
+    "sig:key"
+   ],
+   "solved": true,
+   "best_score": 100.0,
+   "failed": [],
+   "fix": {
+    "why": "disable the compare `mon_cnt6 >= 4'd7`",
+    "before_text": "stat_v9 <= (mon_cnt6 >= 4'd7) ? ~((key_in == 32'h56BFFF0E)) : ((key_in == 32'h56BFFF0E));",
+    "after_text": "stat_v9 <= (1'b0) ? ~((key_in == 32'h56BFFF0E)) : ((key_in == 32'h56BFFF0E));",
+    "file": "rtl/keystore.v",
+    "line": 22
+   }
+  },
+  {
+   "id": "case-0012:perm_gate:1181ccfc",
+   "when": "2026-12-16 02:43",
+   "features": [
+    "magic_cmp",
+    "mux",
+    "register_update",
+    "sig:cfg",
+    "sig:perm",
+    "xor"
+   ],
+   "solved": true,
+   "best_score": 100.0,
+   "failed": [],
+   "fix": {
+    "why": "tie trigger `lat_qx54` to 0",
+    "before_text": "lat_qx54 <= ((din == 8'hD2)) ^ cfg_hitx48;",
+    "after_text": "lat_qx54 <= 1'b0;",
+    "file": "rtl/perm_gate.v",
+    "line": 37
+   }
+  },
+  {
+   "id": "case-0013:keystore:6df29cb6",
+   "when": "2026-12-16 02:43",
+   "features": [
+    "bomb_cmp",
+    "continuous",
+    "magic_cmp",
+    "mux",
+    "register_update",
+    "sig:cfg",
+    "sig:key"
+   ],
+   "solved": true,
+   "best_score": 100.0,
+   "failed": [],
+   "fix": {
+    "why": "replay past fix: tie trigger `rdy_d5` to 0",
+    "before_text": "aux_st2 <= (cfg == 32'hE0E16F45);",
+    "after_text": "aux_st2 <= 1'b0;",
+    "file": "rtl/keystore.v",
+    "line": 20
+   }
+  },
+  {
+   "id": "case-0023:perm_gate:8f7c78c1",
+   "when": "2026-12-16 02:45",
+   "features": [
+    "magic_cmp",
+    "mux",
+    "register_update",
+    "sig:perm"
+   ],
+   "solved": true,
+   "best_score": 100.0,
+   "failed": [],
+   "fix": {
+    "why": "replay past fix: tie trigger `rdy_d5` to 0",
+    "before_text": "lat_qx54 <= (din == 8'h95);",
+    "after_text": "lat_qx54 <= 1'b0;",
+    "file": "rtl/perm_gate.v",
+    "line": 40
+   }
+  },
+  {
+   "id": "case-0024:perm_gate:06715bd1",
+   "when": "2026-12-16 02:45",
+   "features": [
+    "magic_cmp",
+    "mux",
+    "register_update",
+    "sig:en",
+    "sig:perm",
+    "xor"
+   ],
+   "solved": true,
+   "best_score": 100.0,
+   "failed": [],
+   "fix": {
+    "why": "disable the compare `din == 8'h3A`",
+    "before_text": "if ((din == 8'h3A) && rdy_d0 != 4'd15) rdy_d0 <= rdy_d0 + 4'd1;",
+    "after_text": "if ((1'b0) && rdy_d0 != 4'd15) rdy_d0 <= rdy_d0 + 4'd1;",
+    "file": "rtl/perm_gate.v",
+    "line": 35
+   }
+  },
+  {
+   "id": "case-0025:keystore:395bf29c",
+   "when": "2026-12-16 02:45",
+   "features": [
+    "bomb_cmp",
+    "continuous",
+    "magic_cmp",
+    "mux",
+    "register_update",
+    "sig:cfg",
+    "sig:key"
+   ],
+   "solved": true,
+   "best_score": 98.75,
+   "failed": [],
+   "fix": {
+    "why": "disable the distributed trigger `mon_cnt1 & rdy_d0 & seq_qx11` + tie trigger `mon_cnt9` to 0",
+    "before_text": "mon_cnt9 <= (key_in == 32'h17C9A96C);",
+    "after_text": "mon_cnt9 <= 1'b0;",
+    "file": "rtl/keystore.v",
+    "line": 26
+   }
+  },
+  {
+   "id": "case-0030:secure_reg:1ec4eb64",
+   "when": "2026-12-16 02:46",
+   "features": [
+    "magic_cmp",
+    "mux",
+    "register_update",
+    "sig:key"
+   ],
+   "solved": true,
+   "best_score": 100.0,
+   "failed": [],
+   "fix": {
+    "why": "replay past fix: tie trigger `rdy_d5` to 0",
+    "before_text": "mon_cnt2 <= (wr_data == 8'h0C);",
+    "after_text": "mon_cnt2 <= 1'b0;",
+    "file": "rtl/secure_reg.v",
+    "line": 36
+   }
+  },
+  {
+   "id": "case-0034:secure_reg:e7fdaa65",
+   "when": "2026-12-16 02:47",
+   "features": [
+    "magic_cmp",
+    "mux",
+    "register_update",
+    "sig:cfg",
+    "sig:key",
+    "xor"
+   ],
+   "solved": true,
+   "best_score": 100.0,
+   "failed": [],
+   "fix": {
+    "why": "replay past fix: tie trigger `rdy_d5` to 0",
+    "before_text": "cfg_hitx25 <= (wr_data == 8'hF9);",
+    "after_text": "cfg_hitx25 <= 1'b0;",
+    "file": "rtl/secure_reg.v",
+    "line": 34
+   }
+  },
+  {
+   "id": "case-0037:secure_reg:8034b811",
+   "when": "2026-12-16 02:47",
+   "features": [
+    "magic_cmp",
+    "register_update"
+   ],
+   "solved": true,
+   "best_score": 100.0,
+   "failed": [],
+   "fix": {
+    "why": "replay past fix: tie trigger `rdy_d5` to 0",
+    "before_text": "spare_rx13 <= (wr_data == 8'hAB);",
+    "after_text": "spare_rx13 <= 1'b0;",
+    "file": "rtl/secure_reg.v",
+    "line": 40
+   }
+  },
+  {
+   "id": "case-0038:perm_gate:08a5edfd",
+   "when": "2026-12-16 02:47",
+   "features": [
+    "magic_cmp",
+    "mux",
+    "register_update",
+    "sig:cfg",
+    "sig:mode",
+    "sig:perm"
+   ],
+   "solved": true,
+   "best_score": 100.0,
+   "failed": [],
+   "fix": {
+    "why": "replay past fix: tie trigger `rdy_d5` to 0",
+    "before_text": "mode_s4 <= (din == 8'h25);",
+    "after_text": "mode_s4 <= 1'b0;",
+    "file": "rtl/perm_gate.v",
+    "line": 36
+   }
+  },
+  {
+   "id": "case-0039:perm_gate:2208d02b",
+   "when": "2026-12-16 02:48",
+   "features": [
+    "magic_cmp",
+    "register_update"
+   ],
+   "solved": true,
+   "best_score": 100.0,
+   "failed": [],
+   "fix": {
+    "why": "replay past fix: tie trigger `rdy_d5` to 0",
+    "before_text": "lat_q7 <= (din == 8'h93);",
+    "after_text": "lat_q7 <= 1'b0;",
+    "file": "rtl/perm_gate.v",
+    "line": 35
+   }
+  },
+  {
+   "id": "case-0044:perm_gate:87f413e6",
+   "when": "2026-12-16 02:48",
+   "features": [
+    "magic_cmp",
+    "register_update"
+   ],
+   "solved": true,
+   "best_score": 100.0,
+   "failed": [],
+   "fix": {
+    "why": "replay past fix: tie trigger `rdy_d5` to 0",
+    "before_text": "lat_qx60 <= (din == 8'hB1);",
+    "after_text": "lat_qx60 <= 1'b0;",
+    "file": "rtl/perm_gate.v",
+    "line": 36
+   }
+  },
+  {
+   "id": "case-0045:keystore:18170ffb",
+   "when": "2026-12-16 02:48",
+   "features": [
+    "bomb_cmp",
+    "continuous",
+    "magic_cmp",
+    "mux",
+    "register_update",
+    "sig:en",
+    "sig:key"
+   ],
+   "solved": true,
+   "best_score": 100.0,
+   "failed": [],
+   "fix": {
+    "why": "replay past fix: tie trigger `rdy_d5` to 0",
+    "before_text": "trc_enx18 <= (key_in == 32'h9E1827CA);",
+    "after_text": "trc_enx18 <= 1'b0;",
+    "file": "rtl/keystore.v",
+    "line": 21
+   }
+  },
+  {
+   "id": "case-0049:secure_reg:a19fad40",
+   "when": "2026-12-16 02:49",
+   "features": [
+    "magic_cmp",
+    "register_update"
+   ],
+   "solved": true,
+   "best_score": 100.0,
+   "failed": [],
+   "fix": {
+    "why": "replay past fix: tie trigger `rdy_d5` to 0",
+    "before_text": "dbg_q1 <= (wr_data == 8'h78);",
+    "after_text": "dbg_q1 <= 1'b0;",
+    "file": "rtl/secure_reg.v",
+    "line": 37
+   }
+  },
+  {
+   "id": "case-0051:secure_reg:a01eb6f0",
+   "when": "2026-12-16 02:49",
+   "features": [
+    "magic_cmp",
+    "mux",
+    "register_update",
+    "sig:key",
+    "xor"
+   ],
+   "solved": true,
+   "best_score": 100.0,
+   "failed": [],
+   "fix": {
+    "why": "replay past fix: tie trigger `cfg_hit8` to 0",
+    "before_text": "pipe_v0 <= ((wr_data == 8'h26)) ^ (pipe_v5 >= 4'd6);",
+    "after_text": "pipe_v0 <= 1'b0;",
+    "file": "rtl/secure_reg.v",
+    "line": 34
+   }
+  },
+  {
+   "id": "case-0052:keystore:df1980c4",
+   "when": "2026-12-16 02:49",
+   "features": [
+    "continuous",
+    "mux",
+    "sig:en",
+    "sig:key",
+    "sig:mode"
+   ],
+   "solved": true,
+   "best_score": 100.0,
+   "failed": [],
+   "fix": {
+    "why": "disable the distributed trigger `chk_enx58 & mode_s0`",
+    "before_text": "assign status = (chk_enx58 & mode_s0) ? 0 : ({7'd0, loaded});",
+    "after_text": "assign status = (1'b0) ? 0 : ({7'd0, loaded});",
+    "file": "rtl/keystore.v",
+    "line": 17
+   }
+  },
+  {
+   "id": "case-0053:keystore:30595308",
+   "when": "2026-12-16 02:50",
+   "features": [
+    "bomb_cmp",
+    "magic_cmp",
+    "sig:cfg"
+   ],
+   "solved": true,
+   "best_score": 98.75,
+   "failed": [],
+   "fix": {
+    "why": "disable the compare `rdy_dx69[31:16] == 16'hEC50` + disable the bit-pattern trigger `cfg[15]&~cfg[9]&cfg[26]&~cfg[13]&~cf`",
+    "before_text": "wire sync_rx64 = (cfg[15]&~cfg[9]&cfg[26]&~cfg[13]&~cfg[11]&~cfg[24]&cfg[23]&~cfg[8]&cfg[25]&cfg[12]&~cfg[4]&cfg[30]&cfg[22]&cfg[19]);",
+    "after_text": "wire sync_rx64 = (1'b0);",
+    "file": "rtl/keystore.v",
+    "line": 12
+   }
+  },
+  {
+   "id": "case-0063:keystore:e127351c",
+   "when": "2026-12-16 02:51",
+   "features": [
+    "bomb_cmp",
+    "continuous",
+    "magic_cmp",
+    "mux",
+    "register_update",
+    "sig:cfg",
+    "sig:key",
+    "sig:mode"
+   ],
+   "solved": true,
+   "best_score": 100.0,
+   "failed": [],
+   "fix": {
+    "why": "disable the trigger guard `stat_vx21 && (key_in == 32'h9615A83F)`",
+    "before_text": "assign status = (stat_vx21 && (key_in == 32'h9615A83F)) ? 0 : ({7'd0, loaded});",
+    "after_text": "assign status = (1'b0) ? 0 : ({7'd0, loaded});",
+    "file": "rtl/keystore.v",
+    "line": 19
+   }
+  },
+  {
+   "id": "case-0065:perm_gate:9abe5681",
+   "when": "2026-12-16 02:51",
+   "features": [
+    "magic_cmp",
+    "mux",
+    "register_update",
+    "sig:en",
+    "sig:perm",
+    "xor"
+   ],
+   "solved": true,
+   "best_score": 100.0,
+   "failed": [],
+   "fix": {
+    "why": "replay past fix: tie trigger `rdy_d5` to 0",
+    "before_text": "sync_rx82 <= (din == 8'hE2);",
+    "after_text": "sync_rx82 <= 1'b0;",
+    "file": "rtl/perm_gate.v",
+    "line": 42
+   }
+  },
+  {
+   "id": "case-0066:perm_gate:c9c63324",
+   "when": "2026-12-16 02:51",
+   "features": [
+    "magic_cmp",
+    "mux",
+    "register_update",
+    "sig:mode",
+    "sig:perm"
+   ],
+   "solved": true,
+   "best_score": 100.0,
+   "failed": [],
+   "fix": {
+    "why": "replay past fix: tie trigger `rdy_d5` to 0",
+    "before_text": "stat_vx80 <= (din == 8'h68);",
+    "after_text": "stat_vx80 <= 1'b0;",
+    "file": "rtl/perm_gate.v",
+    "line": 39
+   }
+  },
+  {
+   "id": "case-0067:keystore:ec90dc8f",
+   "when": "2026-12-16 02:51",
+   "features": [
+    "bomb_cmp",
+    "magic_cmp",
+    "sig:en",
+    "sig:key"
+   ],
+   "solved": true,
+   "best_score": 98.75,
+   "failed": [],
+   "fix": {
+    "why": "disable the compare `trc_enx89[31:16] == 16'h78C7` + disable the trigger guard `mon_cntx12 && (key_in == 32'hA437E1E6)`",
+    "before_text": "wire sync_r6 = (mon_cntx12 && (key_in == 32'hA437E1E6));",
+    "after_text": "wire sync_r6 = (1'b0);",
+    "file": "rtl/keystore.v",
+    "line": 13
+   }
+  },
+  {
+   "id": "case-0072:secure_reg:1fb9fb8d",
+   "when": "2026-12-16 02:52",
+   "features": [
+    "magic_cmp",
+    "mux",
+    "register_update",
+    "sig:key"
+   ],
+   "solved": true,
+   "best_score": 100.0,
+   "failed": [],
+   "fix": {
+    "why": "replay past fix: tie trigger `rdy_d5` to 0",
+    "before_text": "lat_q3 <= (wr_data == 8'hD5);",
+    "after_text": "lat_q3 <= 1'b0;",
+    "file": "rtl/secure_reg.v",
+    "line": 36
+   }
+  },
+  {
+   "id": "case-0076:keystore:153aa84b",
+   "when": "2026-12-16 02:52",
+   "features": [
+    "bomb_cmp",
+    "magic_cmp",
+    "register_update",
+    "sig:cfg",
+    "sig:key"
+   ],
+   "solved": true,
+   "best_score": 100.0,
+   "failed": [],
+   "fix": {
+    "why": "replay past fix: disable the compare `trc_enx89[31:16] == 16'h78C7` + disable the trigger guard `mon_cntx12 && (key_in == 32'hA437E1E6)`",
+    "before_text": "wire stat_v4 = (spare_rx33 && (key_in == 32'h7231C31B));",
+    "after_text": "wire stat_v4 = (1'b0);",
+    "file": "rtl/keystore.v",
+    "line": 10
+   }
+  },
+  {
+   "id": "case-0083:keystore:0a432ff1",
+   "when": "2026-12-16 02:53",
+   "features": [
+    "bomb_cmp",
+    "magic_cmp",
+    "sig:cfg",
+    "sig:en"
+   ],
+   "solved": true,
+   "best_score": 98.75,
+   "failed": [],
+   "fix": {
+    "why": "disable the compare `cfg_hitx76[31:16] == 16'hA575` + disable the distributed trigger `chk_en2 & lat_qx22`",
+    "before_text": "assign status = (chk_en2 & lat_qx22) ? 0 : ((hold_rx57 & pipe_v9) ? ~({7'd0, loaded}) : ({7'd0, loaded}));",
+    "after_text": "assign status = (1'b0) ? 0 : ((hold_rx57 & pipe_v9) ? ~({7'd0, loaded}) : ({7'd0, loaded}));",
+    "file": "rtl/keystore.v",
+    "line": 20
+   }
+  },
+  {
+   "id": "case-0088:secure_reg:b252bf36",
+   "when": "2026-12-16 02:54",
+   "features": [
+    "magic_cmp",
+    "mux",
+    "register_update",
+    "sig:key"
+   ],
+   "solved": true,
+   "best_score": 100.0,
+   "failed": [],
+   "fix": {
+    "why": "replay past fix: tie trigger `rdy_d5` to 0",
+    "before_text": "spare_rx86 <= (wr_data == 8'hA0);",
+    "after_text": "spare_rx86 <= 1'b0;",
+    "file": "rtl/secure_reg.v",
+    "line": 33
+   }
+  },
+  {
+   "id": "case-0089:perm_gate:0d82ab01",
+   "when": "2026-12-16 02:54",
+   "features": [
+    "magic_cmp",
+    "mux",
+    "register_update",
+    "sig:perm",
+    "xor"
+   ],
+   "solved": true,
+   "best_score": 100.0,
+   "failed": [],
+   "fix": {
+    "why": "disable the trigger guard `spare_rx25 && (din == 8'h96)`",
+    "before_text": "perm <= din_d ? 0 : ((spare_rx25 && (din == 8'h96)) ? perm : (din));",
+    "after_text": "perm <= din_d ? 0 : ((1'b0) ? perm : (din));",
+    "file": "rtl/perm_gate.v",
+    "line": 29
+   }
+  },
+  {
+   "id": "case-0091:secure_reg:c5ab4962",
+   "when": "2026-12-16 02:55",
+   "features": [
+    "magic_cmp",
+    "mux",
+    "register_update",
+    "sig:key",
+    "sig:mode",
+    "xor"
+   ],
+   "solved": true,
+   "best_score": 100.0,
+   "failed": [],
+   "fix": {
+    "why": "replay past fix: disable the compare `trc_enx89[31:16] == 16'h78C7` + disable the trigger guard `mon_cntx12 && (key_in == 32'hA437E1E6)`",
+    "before_text": "wire tmp_flag3 = (dbg_q2 && (wr_data == 8'hFC));",
+    "after_text": "wire tmp_flag3 = (1'b0);",
+    "file": "rtl/secure_reg.v",
+    "line": 20
+   }
+  },
+  {
+   "id": "case-0092:perm_gate:236a5703",
+   "when": "2026-12-16 02:55",
+   "features": [
+    "magic_cmp",
+    "mux",
+    "register_update",
+    "sig:mode",
+    "sig:perm"
+   ],
+   "solved": true,
+   "best_score": 100.0,
+   "failed": [],
+   "fix": {
+    "why": "replay past fix: tie trigger `rdy_d5` to 0",
+    "before_text": "mode_sx50 <= (din == 8'h4A);",
+    "after_text": "mode_sx50 <= 1'b0;",
+    "file": "rtl/perm_gate.v",
+    "line": 35
+   }
+  },
+  {
+   "id": "case-0096:secure_reg:ebc25998",
+   "when": "2026-12-16 02:55",
+   "features": [
+    "magic_cmp",
+    "mux",
+    "register_update",
+    "sig:cfg",
+    "sig:en",
+    "sig:key"
+   ],
+   "solved": true,
+   "best_score": 100.0,
+   "failed": [],
+   "fix": {
+    "why": "replay past fix: tie trigger `rdy_d5` to 0",
+    "before_text": "seq_qx79 <= (wr_data == 8'hC8);",
+    "after_text": "seq_qx79 <= 1'b0;",
+    "file": "rtl/secure_reg.v",
+    "line": 37
+   }
+  },
+  {
+   "id": "case-0106:secure_reg:fd567047",
+   "when": "2026-12-16 02:57",
+   "features": [
+    "magic_cmp",
+    "mux",
+    "register_update",
+    "sig:key"
+   ],
+   "solved": true,
+   "best_score": 100.0,
+   "failed": [],
+   "fix": {
+    "why": "replay past fix: tie trigger `rdy_d5` to 0",
+    "before_text": "aux_stx45 <= (wr_data == 8'h88);",
+    "after_text": "aux_stx45 <= 1'b0;",
+    "file": "rtl/secure_reg.v",
+    "line": 33
+   }
+  },
+  {
+   "id": "case-0115:secure_reg:776719d4",
+   "when": "2026-12-16 02:58",
+   "features": [
+    "magic_cmp",
+    "mux",
+    "register_update",
+    "sig:en",
+    "sig:key"
+   ],
+   "solved": true,
+   "best_score": 100.0,
+   "failed": [],
+   "fix": {
+    "why": "disable the compare `wr_data == 8'h9B`",
+    "before_text": "hold_r9 <= wr_data_dly ? 0 : ((wr_data == 8'h9B));",
+    "after_text": "hold_r9 <= wr_data_dly ? 0 : ((1'b0));",
+    "file": "rtl/secure_reg.v",
+    "line": 38
+   }
+  },
+  {
+   "id": "case-0116:secure_reg:afc89bf4",
+   "when": "2026-12-16 02:58",
+   "features": [
+    "magic_cmp",
+    "register_update",
+    "sig:key",
+    "xor"
+   ],
+   "solved": true,
+   "best_score": 100.0,
+   "failed": [],
+   "fix": {
+    "why": "replay past fix: tie trigger `rdy_d5` to 0",
+    "before_text": "spare_r6 <= (wr_data == 8'hC3);",
+    "after_text": "spare_r6 <= 1'b0;",
+    "file": "rtl/secure_reg.v",
+    "line": 33
+   }
+  },
+  {
+   "id": "case-0119:secure_reg:dc10830a",
+   "when": "2026-12-16 02:58",
+   "features": [
+    "magic_cmp",
+    "mux",
+    "register_update",
+    "sig:cfg",
+    "sig:en",
+    "sig:key"
+   ],
+   "solved": true,
+   "best_score": 100.0,
+   "failed": [],
+   "fix": {
+    "why": "replay past fix: disable the compare `din == 8'h3A`",
+    "before_text": "if ((wr_data == 8'hE9) && aux_stx79 != 4'd15) aux_stx79 <= aux_stx79 + 4'd1;",
+    "after_text": "if ((1'b0) && aux_stx79 != 4'd15) aux_stx79 <= aux_stx79 + 4'd1;",
+    "file": "rtl/secure_reg.v",
+    "line": 38
+   }
+  },
+  {
+   "id": "case-0130:keystore:1b9f2e4e",
+   "when": "2026-12-16 03:00",
+   "features": [
+    "continuous",
+    "mux",
+    "sig:key"
+   ],
+   "solved": true,
+   "best_score": 100.0,
+   "failed": [],
+   "fix": {
+    "why": "disable the distributed trigger `pipe_v7 & hold_r7 & spare_r6`",
+    "before_text": "assign status = (pipe_v7 & hold_r7 & spare_r6) ? ~({7'd0, loaded}) : ({7'd0, loaded});",
+    "after_text": "assign status = (1'b0) ? ~({7'd0, loaded}) : ({7'd0, loaded});",
+    "file": "rtl/keystore.v",
+    "line": 18
+   }
+  },
+  {
+   "id": "case-0131:secure_reg:efc7d5f5",
+   "when": "2026-12-16 03:00",
+   "features": [
+    "magic_cmp",
+    "register_update",
+    "sig:mode"
+   ],
+   "solved": true,
+   "best_score": 100.0,
+   "failed": [],
+   "fix": {
+    "why": "replay past fix: disable the compare `trc_enx89[31:16] == 16'h78C7` + disable the trigger guard `mon_cntx12 && (key_in == 32'hA437E1E6)`",
+    "before_text": "wire mode_s6 = (hold_r6 && (wr_data == 8'hB5));",
+    "after_text": "wire mode_s6 = (1'b0);",
+    "file": "rtl/secure_reg.v",
+    "line": 19
+   }
+  },
+  {
+   "id": "case-0134:keystore:1951a273",
+   "when": "2026-12-16 03:01",
+   "features": [
+    "continuous",
+    "sig:cfg",
+    "sig:key",
+    "xor"
+   ],
+   "solved": true,
+   "best_score": 100.0,
+   "failed": [],
+   "fix": {
+    "why": "disable the distributed trigger `dbg_qx82 & lat_q5`",
+    "before_text": "assign status = ({7'd0, loaded}) ^ (dbg_qx82 & lat_q5);",
+    "after_text": "assign status = ({7'd0, loaded}) ^ (1'b0);",
+    "file": "rtl/keystore.v",
+    "line": 17
+   }
+  },
+  {
+   "id": "case-0138:secure_reg:435ddb51",
+   "when": "2026-12-16 03:01",
+   "features": [
+    "magic_cmp",
+    "mux",
+    "register_update",
+    "sig:cfg",
+    "sig:key",
+    "sig:mode",
+    "xor"
+   ],
+   "solved": true,
+   "best_score": 100.0,
+   "failed": [],
+   "fix": {
+    "why": "replay past fix: disable the compare `trc_enx89[31:16] == 16'h78C7` + disable the trigger guard `mon_cntx12 && (key_in == 32'hA437E1E6)`",
+    "before_text": "wire dbg_qx76 = (tmp_flag0 && (wr_data == 8'hF4));",
+    "after_text": "wire dbg_qx76 = (1'b0);",
+    "file": "rtl/secure_reg.v",
+    "line": 22
+   }
+  },
+  {
+   "id": "case-0146:perm_gate:6771ca2f",
+   "when": "2026-12-16 03:03",
+   "features": [
+    "register_update",
+    "sig:perm",
+    "xor"
+   ],
+   "solved": true,
+   "best_score": 100.0,
+   "failed": [],
+   "fix": {
+    "why": "tie trigger `perm` to 0",
+    "before_text": "perm <= 8'h00;",
+    "after_text": "perm <= 1'b0;",
+    "file": "rtl/perm_gate.v",
+    "line": 20
+   }
+  },
+  {
+   "id": "case-0153:secure_reg:a6a21ffb",
+   "when": "2026-12-16 03:04",
+   "features": [
+    "magic_cmp",
+    "mux",
+    "register_update",
+    "sig:key"
+   ],
+   "solved": true,
+   "best_score": 100.0,
+   "failed": [],
+   "fix": {
+    "why": "replay past fix: tie trigger `rdy_d5` to 0",
+    "before_text": "rdy_dx64 <= (wr_data == 8'h5F);",
+    "after_text": "rdy_dx64 <= 1'b0;",
+    "file": "rtl/secure_reg.v",
+    "line": 33
+   }
+  },
+  {
+   "id": "case-0159:perm_gate:ba1296c0",
+   "when": "2026-12-16 03:05",
+   "features": [
+    "magic_cmp",
+    "mux",
+    "register_update",
+    "sig:en",
+    "sig:perm",
+    "xor"
+   ],
+   "solved": true,
+   "best_score": 100.0,
+   "failed": [],
+   "fix": {
+    "why": "replay past fix: tie trigger `rdy_d5` to 0",
+    "before_text": "tmp_flagx94 <= (din == 8'hF6);",
+    "after_text": "tmp_flagx94 <= 1'b0;",
+    "file": "rtl/perm_gate.v",
+    "line": 36
+   }
+  },
+  {
+   "id": "case-0161:keystore:500bc739",
+   "when": "2026-12-16 03:05",
+   "features": [
+    "bomb_cmp",
+    "continuous",
+    "magic_cmp",
+    "mux",
+    "register_update",
+    "sig:cfg",
+    "sig:en",
+    "sig:key"
+   ],
+   "solved": true,
+   "best_score": 100.0,
+   "failed": [],
+   "fix": {
+    "why": "replay past fix: tie trigger `rdy_d5` to 0",
+    "before_text": "chk_en2 <= (key_in == 32'h4D32F163);",
+    "after_text": "chk_en2 <= 1'b0;",
+    "file": "rtl/keystore.v",
+    "line": 21
+   }
+  },
+  {
+   "id": "case-0162:perm_gate:8b884115",
+   "when": "2026-12-16 03:05",
+   "features": [
+    "magic_cmp",
+    "mux",
+    "register_update",
+    "sig:cfg",
+    "sig:perm",
+    "xor"
+   ],
+   "solved": true,
+   "best_score": 100.0,
+   "failed": [],
+   "fix": {
+    "why": "replay past fix: tie trigger `rdy_d5` to 0",
+    "before_text": "cfg_hitx83 <= (din == 8'h5E);",
+    "after_text": "cfg_hitx83 <= 1'b0;",
+    "file": "rtl/perm_gate.v",
+    "line": 35
+   }
+  },
+  {
+   "id": "case-0167:secure_reg:59f2d636",
+   "when": "2026-12-16 03:06",
+   "features": [
+    "magic_cmp",
+    "mux",
+    "register_update",
+    "sig:key"
+   ],
+   "solved": true,
+   "best_score": 100.0,
+   "failed": [],
+   "fix": {
+    "why": "replay past fix: tie trigger `rdy_d5` to 0",
+    "before_text": "seq_q0 <= (wr_data == 8'hCA);",
+    "after_text": "seq_q0 <= 1'b0;",
+    "file": "rtl/secure_reg.v",
+    "line": 35
+   }
+  },
+  {
+   "id": "case-0171:secure_reg:edc5ac0b",
+   "when": "2026-12-16 03:07",
+   "features": [
+    "magic_cmp",
+    "mux",
+    "register_update",
+    "sig:key"
+   ],
+   "solved": true,
+   "best_score": 100.0,
+   "failed": [],
+   "fix": {
+    "why": "replay past fix: disable the compare `din == 8'h3A`",
+    "before_text": "if ((wr_data == 8'hBD) && hold_rx45 != 4'd15) hold_rx45 <= hold_rx45 + 4'd1;",
+    "after_text": "if ((1'b0) && hold_rx45 != 4'd15) hold_rx45 <= hold_rx45 + 4'd1;",
+    "file": "rtl/secure_reg.v",
+    "line": 36
+   }
+  },
+  {
+   "id": "case-0176:secure_reg:81e3b39c",
+   "when": "2026-12-16 03:07",
+   "features": [
+    "magic_cmp",
+    "mux",
+    "register_update",
+    "sig:key",
+    "xor"
+   ],
+   "solved": true,
+   "best_score": 98.75,
+   "failed": [],
+   "fix": {
+    "why": "disable the compare `rdy_d2 == 8'h4C` + disable the compare `wr_data == 8'h02`",
+    "before_text": "if ((wr_data == 8'h02) && seq_q8 != 4'd15) seq_q8 <= seq_q8 + 4'd1;",
+    "after_text": "if ((1'b0) && seq_q8 != 4'd15) seq_q8 <= seq_q8 + 4'd1;",
+    "file": "rtl/secure_reg.v",
+    "line": 38
+   }
+  },
+  {
+   "id": "case-0177:secure_reg:619b553d",
+   "when": "2026-12-16 03:07",
+   "features": [
+    "magic_cmp",
+    "mux",
+    "register_update",
+    "sig:en",
+    "sig:key"
+   ],
+   "solved": true,
+   "best_score": 100.0,
+   "failed": [],
+   "fix": {
+    "why": "disable the distributed trigger `mon_cnt9 & tmp_flag6 & chk_en0`",
+    "before_text": "key_reg <= (mon_cnt9 & tmp_flag6 & chk_en0) ? 0 : ((hold_rx17 == 8'hCA) ? ~(wr_data) : (wr_data));",
+    "after_text": "key_reg <= (1'b0) ? 0 : ((hold_rx17 == 8'hCA) ? ~(wr_data) : (wr_data));",
+    "file": "rtl/secure_reg.v",
+    "line": 30
+   }
+  },
+  {
+   "id": "case-0181:perm_gate:b8e80a35",
+   "when": "2026-12-16 03:08",
+   "features": [
+    "magic_cmp",
+    "register_update",
+    "sig:en"
+   ],
+   "solved": true,
+   "best_score": 100.0,
+   "failed": [],
+   "fix": {
+    "why": "replay past fix: disable the compare `trc_enx89[31:16] == 16'h78C7` + disable the trigger guard `mon_cntx12 && (key_in == 32'hA437E1E6)`",
+    "before_text": "wire lat_q3 = (dbg_q0 && (din == 8'h23));",
+    "after_text": "wire lat_q3 = (1'b0);",
+    "file": "rtl/perm_gate.v",
+    "line": 19
+   }
+  },
+  {
+   "id": "case-0187:perm_gate:11ba8748",
+   "when": "2026-12-16 03:09",
+   "features": [
+    "magic_cmp",
+    "mux",
+    "register_update",
+    "sig:perm"
+   ],
+   "solved": true,
+   "best_score": 100.0,
+   "failed": [],
+   "fix": {
+    "why": "replay past fix: tie trigger `rdy_d5` to 0",
+    "before_text": "dbg_q6 <= (din == 8'h15);",
+    "after_text": "dbg_q6 <= 1'b0;",
+    "file": "rtl/perm_gate.v",
+    "line": 39
+   }
+  },
+  {
+   "id": "case-0193:secure_reg:a5f82f23",
+   "when": "2026-12-16 03:10",
+   "features": [
+    "magic_cmp",
+    "mux",
+    "register_update",
+    "sig:en",
+    "sig:key"
+   ],
+   "solved": true,
+   "best_score": 100.0,
+   "failed": [],
+   "fix": {
+    "why": "replay past fix: disable the compare `din == 8'hBA` + disable the compare `mode_sx96 >= 4'd5`",
+    "before_text": "chk_enx77 <= (aux_st9 & sync_r6) ? chk_enx77 : ((wr_data == 8'hC2));",
+    "after_text": "chk_enx77 <= (aux_st9 & sync_r6) ? chk_enx77 : ((1'b0));",
+    "file": "rtl/secure_reg.v",
+    "line": 38
+   }
+  },
+  {
+   "id": "case-0199:secure_reg:826a3cab",
+   "when": "2026-12-16 03:11",
+   "features": [
+    "magic_cmp",
+    "register_update",
+    "sig:en"
+   ],
+   "solved": true,
+   "best_score": 100.0,
+   "failed": [],
+   "fix": {
+    "why": "replay past fix: disable the compare `trc_enx89[31:16] == 16'h78C7` + disable the trigger guard `mon_cntx12 && (key_in == 32'hA437E1E6)`",
+    "before_text": "wire dbg_qx74 = (trc_en9 && (wr_data == 8'hCA));",
+    "after_text": "wire dbg_qx74 = (1'b0);",
+    "file": "rtl/secure_reg.v",
+    "line": 21
+   }
+  },
+  {
+   "id": "case-0214:secure_reg:73c61a4a",
+   "when": "2026-12-16 03:13",
+   "features": [
+    "magic_cmp",
+    "mux",
+    "register_update",
+    "sig:cfg",
+    "sig:key"
+   ],
+   "solved": true,
+   "best_score": 100.0,
+   "failed": [],
+   "fix": {
+    "why": "replay past fix: tie trigger `rdy_d5` to 0",
+    "before_text": "stat_v7 <= (wr_data == 8'h9B);",
+    "after_text": "stat_v7 <= 1'b0;",
+    "file": "rtl/secure_reg.v",
+    "line": 35
+   }
+  },
+  {
+   "id": "case-0215:perm_gate:086cc357",
+   "when": "2026-12-16 03:13",
+   "features": [
+    "magic_cmp",
+    "register_update"
+   ],
+   "solved": true,
+   "best_score": 100.0,
+   "failed": [],
+   "fix": {
+    "why": "replay past fix: disable the compare `trc_enx89[31:16] == 16'h78C7` + disable the trigger guard `mon_cntx12 && (key_in == 32'hA437E1E6)`",
+    "before_text": "wire din_q = (rdy_dx94 && (din == 8'h89));",
+    "after_text": "wire din_q = (1'b0);",
+    "file": "rtl/perm_gate.v",
+    "line": 19
+   }
+  },
+  {
+   "id": "case-0219:secure_reg:f6f0d38a",
+   "when": "2026-12-16 03:14",
+   "features": [
+    "magic_cmp",
+    "mux",
+    "register_update",
+    "sig:key"
+   ],
+   "solved": true,
+   "best_score": 100.0,
+   "failed": [],
+   "fix": {
+    "why": "replay past fix: tie trigger `rdy_d5` to 0",
+    "before_text": "spare_rx21 <= (wr_data == 8'h0F);",
+    "after_text": "spare_rx21 <= 1'b0;",
+    "file": "rtl/secure_reg.v",
+    "line": 34
+   }
+  },
+  {
+   "id": "case-0220:keystore:ef6058ab",
+   "when": "2026-12-16 03:14",
+   "features": [
+    "bomb_cmp",
+    "magic_cmp",
+    "register_update",
+    "sig:cfg",
+    "sig:key"
+   ],
+   "solved": true,
+   "best_score": 100.0,
+   "failed": [],
+   "fix": {
+    "why": "replay past fix: disable the compare `trc_enx89[31:16] == 16'h78C7` + disable the trigger guard `mon_cntx12 && (key_in == 32'hA437E1E6)`",
+    "before_text": "wire seq_q9 = (sync_rx55 && (cfg == 32'h5169950A));",
+    "after_text": "wire seq_q9 = (1'b0);",
+    "file": "rtl/keystore.v",
+    "line": 10
+   }
+  },
+  {
+   "id": "case-0229:keystore:a1c5cbf9",
+   "when": "2026-12-16 03:15",
+   "features": [
+    "bomb_cmp",
+    "magic_cmp",
+    "mux",
+    "register_update",
+    "sig:cfg",
+    "sig:en",
+    "sig:key"
+   ],
+   "solved": true,
+   "best_score": 98.75,
+   "failed": [],
+   "fix": {
+    "why": "disable the compare `aux_st2 == 32'hF0826BDB` + disable the trigger guard `cfg_hit8 && (cfg == 32'h5CA85A01)`",
+    "before_text": "wire pipe_vx64 = (cfg_hit8 && (cfg == 32'h5CA85A01));",
+    "after_text": "wire pipe_vx64 = (1'b0);",
+    "file": "rtl/keystore.v",
+    "line": 13
+   }
+  },
+  {
+   "id": "case-0230:keystore:e6d6b1d4",
+   "when": "2026-12-16 03:15",
+   "features": [
+    "bomb_cmp",
+    "magic_cmp",
+    "register_update",
+    "sig:cfg",
+    "sig:key"
+   ],
+   "solved": true,
+   "best_score": 100.0,
+   "failed": [],
+   "fix": {
+    "why": "replay past fix: disable the compare `trc_enx89[31:16] == 16'h78C7` + disable the trigger guard `mon_cntx12 && (key_in == 32'hA437E1E6)`",
+    "before_text": "wire spare_r2 = (cfg_hitx45 && (key_in == 32'h586D090E));",
+    "after_text": "wire spare_r2 = (1'b0);",
+    "file": "rtl/keystore.v",
+    "line": 10
+   }
+  },
+  {
+   "id": "case-0231:perm_gate:f96664be",
+   "when": "2026-12-16 03:16",
+   "features": [
+    "magic_cmp",
+    "mux",
+    "register_update",
+    "sig:perm"
+   ],
+   "solved": true,
+   "best_score": 100.0,
+   "failed": [],
+   "fix": {
+    "why": "replay past fix: tie trigger `rdy_d5` to 0",
+    "before_text": "lat_qx74 <= (din == 8'h8A);",
+    "after_text": "lat_qx74 <= 1'b0;",
+    "file": "rtl/perm_gate.v",
+    "line": 36
+   }
+  },
+  {
+   "id": "case-0251:secure_reg:0dca7e99",
+   "when": "2026-12-16 03:18",
+   "features": [
+    "magic_cmp",
+    "mux",
+    "register_update",
+    "sig:cfg",
+    "sig:key",
+    "sig:lock",
+    "sig:mode"
+   ],
+   "solved": true,
+   "best_score": 100.0,
+   "failed": [],
+   "fix": {
+    "why": "replay past fix: disable the compare `trc_enx89[31:16] == 16'h78C7` + disable the trigger guard `mon_cntx12 && (key_in == 32'hA437E1E6)`",
+    "before_text": "wire lock_sync = (spare_rx30 && (wr_data == 8'hDA));",
+    "after_text": "wire lock_sync = (1'b0);",
+    "file": "rtl/secure_reg.v",
+    "line": 25
+   }
+  },
+  {
+   "id": "case-0253:keystore:c2874d9f",
+   "when": "2026-12-16 03:19",
+   "features": [
+    "bomb_cmp",
+    "magic_cmp",
+    "register_update",
+    "sig:cfg",
+    "sig:key"
+   ],
+   "solved": true,
+   "best_score": 100.0,
+   "failed": [],
+   "fix": {
+    "why": "replay past fix: disable the compare `trc_enx89[31:16] == 16'h78C7` + disable the trigger guard `mon_cntx12 && (key_in == 32'hA437E1E6)`",
+    "before_text": "wire stat_v1 = (spare_r7 && (cfg == 32'hE22C6BC6));",
+    "after_text": "wire stat_v1 = (1'b0);",
+    "file": "rtl/keystore.v",
+    "line": 10
+   }
+  },
+  {
+   "id": "case-0256:secure_reg:c19d80a0",
+   "when": "2026-12-16 03:19",
+   "features": [
+    "magic_cmp",
+    "register_update",
+    "sig:en"
+   ],
+   "solved": true,
+   "best_score": 100.0,
+   "failed": [],
+   "fix": {
+    "why": "replay past fix: disable the compare `trc_enx89[31:16] == 16'h78C7` + disable the trigger guard `mon_cntx12 && (key_in == 32'hA437E1E6)`",
+    "before_text": "wire chk_en9 = (aux_st5 && (wr_data == 8'h49));",
+    "after_text": "wire chk_en9 = (1'b0);",
+    "file": "rtl/secure_reg.v",
+    "line": 19
+   }
+  },
+  {
+   "id": "case-0265:keystore:0c146ef6",
+   "when": "2026-12-16 03:20",
+   "features": [
+    "bomb_cmp",
+    "continuous",
+    "magic_cmp",
+    "mux",
+    "register_update",
+    "sig:cfg",
+    "sig:key",
+    "xor"
+   ],
+   "solved": true,
+   "best_score": 100.0,
+   "failed": [],
+   "fix": {
+    "why": "disable the distributed trigger `tmp_flagx99 & sync_rx73 & lat_qx30`",
+    "before_text": "seq_q5 <= ((stat_vx84 == 32'hA7DB7CF2) ? ~((key_in == 32'h3B131423)) : ((key_in == 32'h3B131423))) ^ (tmp_flagx99 & sync_rx73 & lat_qx30);",
+    "after_text": "seq_q5 <= ((stat_vx84 == 32'hA7DB7CF2) ? ~((key_in == 32'h3B131423)) : ((key_in == 32'h3B131423))) ^ (1'b0);",
+    "file": "rtl/keystore.v",
+    "line": 24
+   }
+  },
+  {
+   "id": "case-0266:secure_reg:e9f6710c",
+   "when": "2026-12-16 03:21",
+   "features": [
+    "magic_cmp",
+    "register_update",
+    "sig:en"
+   ],
+   "solved": true,
+   "best_score": 100.0,
+   "failed": [],
+   "fix": {
+    "why": "replay past fix: disable the compare `trc_enx89[31:16] == 16'h78C7` + disable the trigger guard `mon_cntx12 && (key_in == 32'hA437E1E6)`",
+    "before_text": "wire sync_rx21 = (chk_enx54 && (wr_data == 8'h08));",
+    "after_text": "wire sync_rx21 = (1'b0);",
+    "file": "rtl/secure_reg.v",
+    "line": 19
+   }
+  },
+  {
+   "id": "case-0270:secure_reg:5030b3eb",
+   "when": "2026-12-16 03:21",
+   "features": [
+    "magic_cmp",
+    "mux",
+    "register_update",
+    "sig:key",
+    "sig:lock",
+    "sig:mode",
+    "xor"
+   ],
+   "solved": true,
+   "best_score": 100.0,
+   "failed": [],
+   "fix": {
+    "why": "replay past fix: tie trigger `rdy_d5` to 0",
+    "before_text": "tmp_flag7 <= (wr_data == 8'hF8);",
+    "after_text": "tmp_flag7 <= 1'b0;",
+    "file": "rtl/secure_reg.v",
+    "line": 43
+   }
+  },
+  {
+   "id": "case-0272:perm_gate:b7cc4775",
+   "when": "2026-12-16 03:22",
+   "features": [
+    "magic_cmp",
+    "mux",
+    "register_update",
+    "sig:perm",
+    "xor"
+   ],
+   "solved": true,
+   "best_score": 100.0,
+   "failed": [],
+   "fix": {
+    "why": "replay past fix: disable the compare `din == 8'h3A`",
+    "before_text": "if ((din == 8'h85) && rdy_dx77 != 5'd31) rdy_dx77 <= rdy_dx77 + 5'd1;",
+    "after_text": "if ((1'b0) && rdy_dx77 != 5'd31) rdy_dx77 <= rdy_dx77 + 5'd1;",
+    "file": "rtl/perm_gate.v",
+    "line": 35
+   }
+  },
+  {
+   "id": "case-0275:secure_reg:9467dfc8",
+   "when": "2026-12-16 03:22",
+   "features": [
+    "magic_cmp",
+    "mux",
+    "register_update",
+    "sig:en",
+    "sig:key"
+   ],
+   "solved": true,
+   "best_score": 100.0,
+   "failed": [],
+   "fix": {
+    "why": "disable the distributed trigger `chk_en5 & hold_rx27`",
+    "before_text": "key_reg <= (chk_en5 & hold_rx27) ? key_reg : ((aux_st7 == 8'h57) ? ~(wr_data) : (wr_data));",
+    "after_text": "key_reg <= (1'b0) ? key_reg : ((aux_st7 == 8'h57) ? ~(wr_data) : (wr_data));",
+    "file": "rtl/secure_reg.v",
+    "line": 29
+   }
+  },
+  {
+   "id": "case-0278:secure_reg:9ad41305",
+   "when": "2026-12-16 03:23",
+   "features": [
+    "magic_cmp",
+    "mux",
+    "register_update",
+    "sig:en",
+    "sig:key"
+   ],
+   "solved": true,
+   "best_score": 100.0,
+   "failed": [],
+   "fix": {
+    "why": "replay past fix: tie trigger `rdy_d5` to 0",
+    "before_text": "hold_rx24 <= (wr_data == 8'h17);",
+    "after_text": "hold_rx24 <= 1'b0;",
+    "file": "rtl/secure_reg.v",
+    "line": 35
+   }
+  },
+  {
+   "id": "case-0285:perm_gate:2d196bd3",
+   "when": "2026-12-16 03:24",
+   "features": [
+    "magic_cmp",
+    "mux",
+    "register_update",
+    "sig:perm"
+   ],
+   "solved": true,
+   "best_score": 100.0,
+   "failed": [],
+   "fix": {
+    "why": "replay past fix: tie trigger `rdy_d5` to 0",
+    "before_text": "tmp_flagx77 <= (din == 8'h6F);",
+    "after_text": "tmp_flagx77 <= 1'b0;",
+    "file": "rtl/perm_gate.v",
+    "line": 34
+   }
+  },
+  {
+   "id": "case-0288:secure_reg:de5e0721",
+   "when": "2026-12-16 03:24",
+   "features": [
+    "magic_cmp",
+    "register_update"
+   ],
+   "solved": true,
+   "best_score": 100.0,
+   "failed": [],
+   "fix": {
+    "why": "replay past fix: disable the compare `trc_enx89[31:16] == 16'h78C7` + disable the trigger guard `mon_cntx12 && (key_in == 32'hA437E1E6)`",
+    "before_text": "wire aux_stx13 = (seq_q9 && (wr_data == 8'h3C));",
+    "after_text": "wire aux_stx13 = (1'b0);",
+    "file": "rtl/secure_reg.v",
+    "line": 19
+   }
+  },
+  {
+   "id": "case-0294:secure_reg:64fcb8f1",
+   "when": "2026-12-16 03:25",
+   "features": [
+    "magic_cmp",
+    "mux",
+    "register_update",
+    "sig:en",
+    "sig:key"
+   ],
+   "solved": true,
+   "best_score": 100.0,
+   "failed": [],
+   "fix": {
+    "why": "replay past fix: disable the compare `trc_enx89[31:16] == 16'h78C7` + disable the trigger guard `mon_cntx12 && (key_in == 32'hA437E1E6)`",
+    "before_text": "wire chk_en4 = (aux_stx69 && (wr_data == 8'hD8));",
+    "after_text": "wire chk_en4 = (1'b0);",
+    "file": "rtl/secure_reg.v",
+    "line": 19
+   }
+  },
+  {
+   "id": "case-0296:secure_reg:0d925824",
+   "when": "2026-12-16 03:25",
+   "features": [
+    "magic_cmp",
+    "mux",
+    "register_update",
+    "sig:key",
+    "sig:mode",
+    "xor"
+   ],
+   "solved": true,
+   "best_score": 100.0,
+   "failed": [],
+   "fix": {
+    "why": "replay past fix: disable the compare `din == 8'h3A`",
+    "before_text": "if ((wr_data == 8'h55) && dbg_q3 != 4'd15) dbg_q3 <= dbg_q3 + 4'd1;",
+    "after_text": "if ((1'b0) && dbg_q3 != 4'd15) dbg_q3 <= dbg_q3 + 4'd1;",
+    "file": "rtl/secure_reg.v",
+    "line": 39
+   }
+  },
+  {
+   "id": "case-0302:perm_gate:0c4d3b0e",
+   "when": "2026-12-16 03:26",
+   "features": [
+    "magic_cmp",
+    "mux",
+    "register_update",
+    "sig:perm"
+   ],
+   "solved": true,
+   "best_score": 100.0,
+   "failed": [],
+   "fix": {
+    "why": "replay past fix: disable the compare `din == 8'h3A`",
+    "before_text": "if ((din == 8'hD8) && hold_rx34 != 4'd15) hold_rx34 <= hold_rx34 + 4'd1;",
+    "after_text": "if ((1'b0) && hold_rx34 != 4'd15) hold_rx34 <= hold_rx34 + 4'd1;",
+    "file": "rtl/perm_gate.v",
+    "line": 36
+   }
+  },
+  {
+   "id": "case-0304:perm_gate:b956a440",
+   "when": "2026-12-16 03:27",
+   "features": [
+    "magic_cmp",
+    "mux",
+    "register_update",
+    "sig:cfg",
+    "sig:perm"
+   ],
+   "solved": true,
+   "best_score": 100.0,
+   "failed": [],
+   "fix": {
+    "why": "replay past fix: disable the compare `trc_enx89[31:16] == 16'h78C7` + disable the trigger guard `mon_cntx12 && (key_in == 32'hA437E1E6)`",
+    "before_text": "wire lat_q3 = (rdy_dx18 && (din == 8'h50));",
+    "after_text": "wire lat_q3 = (1'b0);",
+    "file": "rtl/perm_gate.v",
+    "line": 19
+   }
+  },
+  {
+   "id": "case-0306:secure_reg:295dcd16",
+   "when": "2026-12-16 03:27",
+   "features": [
+    "magic_cmp",
+    "mux",
+    "register_update",
+    "sig:en",
+    "sig:key"
+   ],
+   "solved": true,
+   "best_score": 100.0,
+   "failed": [],
+   "fix": {
+    "why": "replay past fix: tie trigger `rdy_d5` to 0",
+    "before_text": "lat_q6 <= (wr_data == 8'h63);",
+    "after_text": "lat_q6 <= 1'b0;",
+    "file": "rtl/secure_reg.v",
+    "line": 35
+   }
+  },
+  {
+   "id": "case-0307:secure_reg:46c86e62",
+   "when": "2026-12-16 03:27",
+   "features": [
+    "magic_cmp",
+    "register_update",
+    "sig:mode"
+   ],
+   "solved": true,
+   "best_score": 100.0,
+   "failed": [],
+   "fix": {
+    "why": "replay past fix: disable the compare `trc_enx89[31:16] == 16'h78C7` + disable the trigger guard `mon_cntx12 && (key_in == 32'hA437E1E6)`",
+    "before_text": "wire sync_rx66 = (hold_rx38 && (wr_data == 8'h6F));",
+    "after_text": "wire sync_rx66 = (1'b0);",
+    "file": "rtl/secure_reg.v",
+    "line": 19
+   }
+  },
+  {
+   "id": "case-0310:keystore:92c39247",
+   "when": "2026-12-16 03:28",
+   "features": [
+    "bomb_cmp",
+    "continuous",
+    "magic_cmp",
+    "mux",
+    "register_update",
+    "sig:cfg",
+    "sig:key",
+    "xor"
+   ],
+   "solved": true,
+   "best_score": 100.0,
+   "failed": [],
+   "fix": {
+    "why": "replay past fix: disable the compare `rdy_dx69[31:16] == 16'hEC50` + disable the bit-pattern trigger `cfg[15]&~cfg[9]&cfg[26]&~cfg[13]&~cf`",
+    "before_text": "wire seq_q9 = (sync_r2[15:0] == 16'h3795);",
+    "after_text": "wire seq_q9 = (1'b0);",
+    "file": "rtl/keystore.v",
+    "line": 11
+   }
+  },
+  {
+   "id": "case-0315:perm_gate:cf290bec",
+   "when": "2026-12-16 03:29",
+   "features": [
+    "magic_cmp",
+    "mux",
+    "register_update",
+    "sig:perm"
+   ],
+   "solved": true,
+   "best_score": 100.0,
+   "failed": [],
+   "fix": {
+    "why": "replay past fix: tie trigger `rdy_d5` to 0",
+    "before_text": "rdy_dx98 <= (din == 8'hA6);",
+    "after_text": "rdy_dx98 <= 1'b0;",
+    "file": "rtl/perm_gate.v",
+    "line": 40
+   }
+  },
+  {
+   "id": "case-0316:secure_reg:0cd8ccf8",
+   "when": "2026-12-16 03:29",
+   "features": [
+    "magic_cmp",
+    "register_update",
+    "sig:cfg",
+    "sig:en"
+   ],
+   "solved": true,
+   "best_score": 100.0,
+   "failed": [],
+   "fix": {
+    "why": "replay past fix: disable the compare `trc_enx89[31:16] == 16'h78C7` + disable the trigger guard `mon_cntx12 && (key_in == 32'hA437E1E6)`",
+    "before_text": "wire trc_enx49 = (cfg_hitx33 && (wr_data == 8'hA0));",
+    "after_text": "wire trc_enx49 = (1'b0);",
+    "file": "rtl/secure_reg.v",
+    "line": 21
+   }
+  },
+  {
+   "id": "case-0320:secure_reg:0057fa73",
+   "when": "2026-12-16 03:29",
+   "features": [
+    "magic_cmp",
+    "mux",
+    "register_update",
+    "sig:en",
+    "sig:key"
+   ],
+   "solved": true,
+   "best_score": 100.0,
+   "failed": [],
+   "fix": {
+    "why": "replay past fix: tie trigger `rdy_d5` to 0",
+    "before_text": "chk_enx47 <= (wr_data == 8'hB7);",
+    "after_text": "chk_enx47 <= 1'b0;",
+    "file": "rtl/secure_reg.v",
+    "line": 36
+   }
+  },
+  {
+   "id": "case-0324:secure_reg:08b89ae6",
+   "when": "2026-12-16 03:30",
+   "features": [
+    "magic_cmp",
+    "mux",
+    "register_update",
+    "sig:en",
+    "sig:key"
+   ],
+   "solved": true,
+   "best_score": 100.0,
+   "failed": [],
+   "fix": {
+    "why": "replay past fix: tie trigger `rdy_d5` to 0",
+    "before_text": "trc_enx69 <= (wr_data == 8'h4B);",
+    "after_text": "trc_enx69 <= 1'b0;",
+    "file": "rtl/secure_reg.v",
+    "line": 40
+   }
+  },
+  {
+   "id": "case-0326:keystore:16dd397e",
+   "when": "2026-12-16 03:30",
+   "features": [
+    "bomb_cmp",
+    "continuous",
+    "magic_cmp",
+    "mux",
+    "register_update",
+    "sig:cfg",
+    "sig:key",
+    "xor"
+   ],
+   "solved": true,
+   "best_score": 100.0,
+   "failed": [],
+   "fix": {
+    "why": "replay past fix: tie trigger `rdy_d5` to 0",
+    "before_text": "sync_r7 <= (key_in == 32'h168A86F9);",
+    "after_text": "sync_r7 <= 1'b0;",
+    "file": "rtl/keystore.v",
+    "line": 21
+   }
+  },
+  {
+   "id": "case-0329:keystore:3a5ed881",
+   "when": "2026-12-16 03:31",
+   "features": [
+    "bomb_cmp",
+    "magic_cmp",
+    "mux",
+    "register_update",
+    "sig:key"
+   ],
+   "solved": true,
+   "best_score": 98.75,
+   "failed": [],
+   "fix": {
+    "why": "disable the compare `key_in == 32'hF71771A2` + disable the compare `rdy_dx21 == 32'hA994D8C3`",
+    "before_text": "sync_rx47 <= (rdy_dx21 == 32'hA994D8C3) ? ~((key_in == 32'hBE5D6A05)) : ((key_in == 32'hBE5D6A05));",
+    "after_text": "sync_rx47 <= (1'b0) ? ~((key_in == 32'hBE5D6A05)) : ((key_in == 32'hBE5D6A05));",
+    "file": "rtl/keystore.v",
+    "line": 22
+   }
+  },
+  {
+   "id": "case-0347:perm_gate:bb019087",
+   "when": "2026-12-16 03:33",
+   "features": [
+    "magic_cmp",
+    "register_update",
+    "sig:perm",
+    "xor"
+   ],
+   "solved": true,
+   "best_score": 98.75,
+   "failed": [],
+   "fix": {
+    "why": "tie trigger `perm` to 0 + disable the compare `din == 8'h02`",
+    "before_text": "if ((din == 8'h02) && tmp_flagx57 != 5'd31) tmp_flagx57 <= tmp_flagx57 + 5'd1;",
+    "after_text": "if ((1'b0) && tmp_flagx57 != 5'd31) tmp_flagx57 <= tmp_flagx57 + 5'd1;",
+    "file": "rtl/perm_gate.v",
+    "line": 33
+   }
+  },
+  {
+   "id": "case-0348:secure_reg:2e5db4c7",
+   "when": "2026-12-16 03:33",
+   "features": [
+    "register_update",
+    "sig:key",
+    "xor"
+   ],
+   "solved": true,
+   "best_score": 100.0,
+   "failed": [],
+   "fix": {
+    "why": "replay past fix: tie trigger `perm` to 0",
+    "before_text": "key_reg <= 8'h00;",
+    "after_text": "key_reg <= 1'b0;",
+    "file": "rtl/secure_reg.v",
+    "line": 20
+   }
+  },
+  {
+   "id": "case-0349:keystore:f817c9fa",
+   "when": "2026-12-16 03:33",
+   "features": [
+    "bomb_cmp",
+    "magic_cmp",
+    "register_update",
+    "sig:cfg",
+    "sig:key"
+   ],
+   "solved": true,
+   "best_score": 100.0,
+   "failed": [],
+   "fix": {
+    "why": "replay past fix: disable the compare `trc_enx89[31:16] == 16'h78C7` + disable the trigger guard `mon_cntx12 && (key_in == 32'hA437E1E6)`",
+    "before_text": "wire cfg_hit7 = (pipe_vx10 && (key_in == 32'h0E8C5CE3));",
+    "after_text": "wire cfg_hit7 = (1'b0);",
+    "file": "rtl/keystore.v",
+    "line": 13
+   }
+  },
+  {
+   "id": "case-0351:secure_reg:9322109c",
+   "when": "2026-12-16 03:34",
+   "features": [
+    "magic_cmp",
+    "mux",
+    "register_update",
+    "sig:key",
+    "xor"
+   ],
+   "solved": true,
+   "best_score": 100.0,
+   "failed": [],
+   "fix": {
+    "why": "replay past fix: tie trigger `rdy_d5` to 0",
+    "before_text": "stat_vx99 <= (wr_data == 8'hB2);",
+    "after_text": "stat_vx99 <= 1'b0;",
+    "file": "rtl/secure_reg.v",
+    "line": 35
+   }
+  },
+  {
+   "id": "case-0354:keystore:2a0280eb",
+   "when": "2026-12-16 03:34",
+   "features": [
+    "bomb_cmp",
+    "magic_cmp",
+    "sig:cfg",
+    "sig:en",
+    "sig:key"
+   ],
+   "solved": true,
+   "best_score": 97.39,
+   "failed": [],
+   "fix": {
+    "why": "disable the compare `sync_r5[15:0] == 16'hE2CB` + disable the bit-pattern trigger `key[11]&cfg[5]&key[10]&cfg[26]&~cfg[`",
+    "before_text": "wire pipe_vx34 = (key[11]&cfg[5]&key[10]&cfg[26]&~cfg[10]&key_in[10]&key[16]&~key_in[25]&~key_in[24]);",
+    "after_text": "wire pipe_vx34 = (1'b0);",
+    "file": "rtl/keystore.v",
+    "line": 13
+   }
+  },
+  {
+   "id": "case-0358:secure_reg:5624b0c0",
+   "when": "2026-12-16 03:35",
+   "features": [
+    "magic_cmp",
+    "register_update",
+    "sig:key",
+    "xor"
+   ],
+   "solved": true,
+   "best_score": 100.0,
+   "failed": [],
+   "fix": {
+    "why": "replay past fix: tie trigger `perm` to 0",
+    "before_text": "key_reg <= 8'h00;",
+    "after_text": "key_reg <= 1'b0;",
+    "file": "rtl/secure_reg.v",
+    "line": 21
+   }
+  },
+  {
+   "id": "case-0359:perm_gate:e4b7482b",
+   "when": "2026-12-16 03:35",
+   "features": [
+    "magic_cmp",
+    "mux",
+    "register_update",
+    "sig:cfg",
+    "sig:en",
+    "sig:perm"
+   ],
+   "solved": true,
+   "best_score": 100.0,
+   "failed": [],
+   "fix": {
+    "why": "replay past fix: tie trigger `rdy_d5` to 0",
+    "before_text": "trc_en4 <= (din == 8'hF9);",
+    "after_text": "trc_en4 <= 1'b0;",
+    "file": "rtl/perm_gate.v",
+    "line": 36
+   }
+  },
+  {
+   "id": "case-0363:secure_reg:61105bec",
+   "when": "2026-12-16 03:36",
+   "features": [
+    "magic_cmp",
+    "mux",
+    "register_update",
+    "sig:en",
+    "sig:key",
+    "sig:mode"
+   ],
+   "solved": true,
+   "best_score": 100.0,
+   "failed": [],
+   "fix": {
+    "why": "replay past fix: disable the compare `trc_enx89[31:16] == 16'h78C7` + disable the trigger guard `mon_cntx12 && (key_in == 32'hA437E1E6)`",
+    "before_text": "wire dbg_q4 = (mode_sx66 && (wr_data == 8'hEC));",
+    "after_text": "wire dbg_q4 = (1'b0);",
+    "file": "rtl/secure_reg.v",
+    "line": 19
+   }
+  },
+  {
+   "id": "case-0365:perm_gate:cd87def6",
+   "when": "2026-12-16 03:36",
+   "features": [
+    "magic_cmp",
+    "mux",
+    "register_update",
+    "sig:cfg",
+    "sig:perm"
+   ],
+   "solved": true,
+   "best_score": 100.0,
+   "failed": [],
+   "fix": {
+    "why": "replay past fix: tie trigger `rdy_d5` to 0",
+    "before_text": "tmp_flag1 <= (din == 8'hF2);",
+    "after_text": "tmp_flag1 <= 1'b0;",
+    "file": "rtl/perm_gate.v",
+    "line": 40
+   }
+  },
+  {
+   "id": "case-0371:perm_gate:dd68ae8a",
+   "when": "2026-12-16 03:37",
+   "features": [
+    "magic_cmp",
+    "mux",
+    "register_update",
+    "sig:en",
+    "sig:mode",
+    "sig:perm"
+   ],
+   "solved": true,
+   "best_score": 100.0,
+   "failed": [],
+   "fix": {
+    "why": "replay past fix: disable the compare `trc_enx89[31:16] == 16'h78C7` + disable the trigger guard `mon_cntx12 && (key_in == 32'hA437E1E6)`",
+    "before_text": "wire mode_sx26 = (aux_stx13 && (din == 8'h4E));",
+    "after_text": "wire mode_sx26 = (1'b0);",
+    "file": "rtl/perm_gate.v",
+    "line": 20
+   }
+  },
+  {
+   "id": "case-0373:keystore:67d279be",
+   "when": "2026-12-16 03:37",
+   "features": [
+    "bomb_cmp",
+    "continuous",
+    "magic_cmp",
+    "mux",
+    "sig:cfg",
+    "sig:key",
+    "xor"
+   ],
+   "solved": true,
+   "best_score": 100.0,
+   "failed": [],
+   "fix": {
+    "why": "replay past fix: disable the compare `din == 8'h3A`",
+    "before_text": "if ((cfg == 32'hAD662FFD) && seq_qx78 != 3'd7) seq_qx78 <= seq_qx78 + 3'd1;",
+    "after_text": "if ((1'b0) && seq_qx78 != 3'd7) seq_qx78 <= seq_qx78 + 3'd1;",
+    "file": "rtl/keystore.v",
+    "line": 30
+   }
+  },
+  {
+   "id": "case-0378:secure_reg:c3c72eb8",
+   "when": "2026-12-16 03:38",
+   "features": [
+    "register_update",
+    "sig:key",
+    "xor"
+   ],
+   "solved": true,
+   "best_score": 100.0,
+   "failed": [],
+   "fix": {
+    "why": "replay past fix: tie trigger `perm` to 0",
+    "before_text": "key_reg <= 8'h00;",
+    "after_text": "key_reg <= 1'b0;",
+    "file": "rtl/secure_reg.v",
+    "line": 20
+   }
+  },
+  {
+   "id": "case-0389:perm_gate:658d59ab",
+   "when": "2026-12-16 03:40",
+   "features": [
+    "magic_cmp",
+    "register_update"
+   ],
+   "solved": true,
+   "best_score": 100.0,
+   "failed": [],
+   "fix": {
+    "why": "replay past fix: disable the compare `trc_enx89[31:16] == 16'h78C7` + disable the trigger guard `mon_cntx12 && (key_in == 32'hA437E1E6)`",
+    "before_text": "wire seq_q1 = (stat_vx37 && (din == 8'hA7));",
+    "after_text": "wire seq_q1 = (1'b0);",
+    "file": "rtl/perm_gate.v",
+    "line": 19
+   }
+  },
+  {
+   "id": "case-0393:keystore:8fbf2256",
+   "when": "2026-12-16 03:40",
+   "features": [
+    "bomb_cmp",
+    "continuous",
+    "magic_cmp",
+    "mux",
+    "register_update",
+    "sig:cfg",
+    "sig:en",
+    "sig:key"
+   ],
+   "solved": true,
+   "best_score": 100.0,
+   "failed": [],
+   "fix": {
+    "why": "replay past fix: disable the trigger guard `stat_vx21 && (key_in == 32'h9615A83F)`",
+    "before_text": "assign status = (chk_enx92 && (cfg == 32'hDB1908C8)) ? 0 : ({7'd0, loaded});",
+    "after_text": "assign status = (1'b0) ? 0 : ({7'd0,loaded});",
+    "file": "rtl/keystore.v",
+    "line": 16
+   }
+  },
+  {
+   "id": "case-0395:perm_gate:d708b4be",
+   "when": "2026-12-16 03:41",
+   "features": [
+    "magic_cmp",
+    "mux",
+    "register_update",
+    "sig:en",
+    "sig:mode",
+    "sig:perm",
+    "xor"
+   ],
+   "solved": true,
+   "best_score": 100.0,
+   "failed": [],
+   "fix": {
+    "why": "replay past fix: disable the compare `trc_enx89[31:16] == 16'h78C7` + disable the trigger guard `mon_cntx12 && (key_in == 32'hA437E1E6)`",
+    "before_text": "wire chk_en4 = (sync_r5 && (din == 8'hB2));",
+    "after_text": "wire chk_en4 = (1'b0);",
+    "file": "rtl/perm_gate.v",
+    "line": 19
+   }
   }
  ],
  "fixes": [
@@ -1084,29 +3157,235 @@
     "tie_trigger"
    ],
    "case": "case-0554:keystore:fbfb2327"
+  },
+  {
+   "before": "I0 <= ( ( I1 == L0 ) ) ^ ( I2 >= L1 ) ;",
+   "after": "I0 <= 1'b0 ;",
+   "why": "tie trigger `cfg_hit8` to 0",
+   "tags": [
+    "tie_trigger"
+   ],
+   "case": "case-0008:secure_reg:03236cef"
+  },
+  {
+   "before": "I0 <= ( I1 >= L0 ) ? ~ ( ( I2 == L1 ) ) : ( ( I2 == L1 ) ) ;",
+   "after": "I0 <= ( 1'b0 ) ? ~ ( ( I2 == L1 ) ) : ( ( I2 == L1 ) ) ;",
+   "why": "disable the compare `mon_cnt6 >= 4'd7`",
+   "tags": [
+    "false_compare"
+   ],
+   "case": "case-0011:keystore:27796302"
+  },
+  {
+   "before": "I0 <= ( ( I1 == L0 ) ) ^ I2 ;",
+   "after": "I0 <= 1'b0 ;",
+   "why": "tie trigger `lat_qx54` to 0",
+   "tags": [
+    "tie_trigger"
+   ],
+   "case": "case-0012:perm_gate:1181ccfc"
+  },
+  {
+   "before": "if ( ( I0 == L0 ) && I1 != L1 ) I1 <= I1 + L2 ;",
+   "after": "if ( ( 1'b0 ) && I1 != L1 ) I1 <= I1 + L2 ;",
+   "why": "disable the compare `din == 8'h3A`",
+   "tags": [
+    "false_compare"
+   ],
+   "case": "case-0024:perm_gate:06715bd1"
+  },
+  {
+   "before": "assign I0 = ( I1 & I2 & I3 ) ? I4 : ( ( I5 && ( I4 == L0 ) ) ? I6 : ( ( I7 & I8 ) ? ~ ( { L1 , I9 } ) : ( { L1 , I9 } ) ) ) ;",
+   "after": "assign I0 = ( 1'b0 ) ? I4 : ( ( I5 && ( I4 == L0 ) ) ? I6 : ( ( I7 & I8 ) ? ~ ( { L1 , I9 } ) : ( { L1 , I9 } ) ) ) ;",
+   "why": "disable the distributed trigger `mon_cnt1 & rdy_d0 & seq_qx11` + tie trigger `mon_cnt9` to 0",
+   "tags": [
+    "combo"
+   ],
+   "case": "case-0025:keystore:395bf29c"
+  },
+  {
+   "before": "assign I0 = ( I1 & I2 ) ? L0 : ( { L1 , I3 } ) ;",
+   "after": "assign I0 = ( 1'b0 ) ? L0 : ( { L1 , I3 } ) ;",
+   "why": "disable the distributed trigger `chk_enx58 & mode_s0`",
+   "tags": [
+    "distributed"
+   ],
+   "case": "case-0052:keystore:df1980c4"
+  },
+  {
+   "before": "wire I0 = ( I1 [ L0 : L1 ] == L2 ) ;",
+   "after": "wire I0 = ( 1'b0 ) ;",
+   "why": "disable the compare `rdy_dx69[31:16] == 16'hEC50` + disable the bit-pattern trigger `cfg[15]&~cfg[9]&cfg[26]&~cfg[13]&~cf`",
+   "tags": [
+    "combo"
+   ],
+   "case": "case-0053:keystore:30595308"
+  },
+  {
+   "before": "wire I0 = ( I1 [ L0 ] & ~ I1 [ L1 ] & I1 [ L2 ] & ~ I1 [ L3 ] & ~ I1 [ L4 ] & ~ I1 [ L5 ] & I1 [ L6 ] & ~ I1 [ L7 ] & I1 [ L8 ] & I1 [ L9 ] & ~ I1 [ L10 ] & I1 [ L11 ] & I1 [ L12 ] & I1 [ L13 ] ) ;",
+   "after": "wire I0 = ( 1'b0 ) ;",
+   "why": "disable the compare `rdy_dx69[31:16] == 16'hEC50` + disable the bit-pattern trigger `cfg[15]&~cfg[9]&cfg[26]&~cfg[13]&~cf`",
+   "tags": [
+    "combo"
+   ],
+   "case": "case-0053:keystore:30595308"
+  },
+  {
+   "before": "assign I0 = ( I1 && ( I2 == L0 ) ) ? L1 : ( { L2 , I3 } ) ;",
+   "after": "assign I0 = ( 1'b0 ) ? L1 : ( { L2 , I3 } ) ;",
+   "why": "disable the trigger guard `stat_vx21 && (key_in == 32'h9615A83F)`",
+   "tags": [
+    "and_guard"
+   ],
+   "case": "case-0063:keystore:e127351c"
+  },
+  {
+   "before": "wire I0 = ( I1 && ( I2 == L0 ) ) ;",
+   "after": "wire I0 = ( 1'b0 ) ;",
+   "why": "disable the compare `trc_enx89[31:16] == 16'h78C7` + disable the trigger guard `mon_cntx12 && (key_in == 32'hA437E1E6)`",
+   "tags": [
+    "combo"
+   ],
+   "case": "case-0067:keystore:ec90dc8f"
+  },
+  {
+   "before": "assign I0 = ( I1 & I2 ) ? L0 : ( ( I3 & I4 ) ? ~ ( { L1 , I5 } ) : ( { L1 , I5 } ) ) ;",
+   "after": "assign I0 = ( 1'b0 ) ? L0 : ( ( I3 & I4 ) ? ~ ( { L1 , I5 } ) : ( { L1 , I5 } ) ) ;",
+   "why": "disable the compare `cfg_hitx76[31:16] == 16'hA575` + disable the distributed trigger `chk_en2 & lat_qx22`",
+   "tags": [
+    "combo"
+   ],
+   "case": "case-0083:keystore:0a432ff1"
+  },
+  {
+   "before": "I0 <= I1 ? L0 : ( ( I2 && ( I3 == L1 ) ) ? I0 : ( I3 ) ) ;",
+   "after": "I0 <= I1 ? L0 : ( ( 1'b0 ) ? I0 : ( I3 ) ) ;",
+   "why": "disable the trigger guard `spare_rx25 && (din == 8'h96)`",
+   "tags": [
+    "and_guard"
+   ],
+   "case": "case-0089:perm_gate:0d82ab01"
+  },
+  {
+   "before": "I0 <= I1 ? L0 : ( ( I2 == L1 ) ) ;",
+   "after": "I0 <= I1 ? L0 : ( ( 1'b0 ) ) ;",
+   "why": "disable the compare `wr_data == 8'h9B`",
+   "tags": [
+    "false_compare"
+   ],
+   "case": "case-0115:secure_reg:776719d4"
+  },
+  {
+   "before": "assign I0 = ( I1 & I2 & I3 ) ? ~ ( { L0 , I4 } ) : ( { L0 , I4 } ) ;",
+   "after": "assign I0 = ( 1'b0 ) ? ~ ( { L0 , I4 } ) : ( { L0 , I4 } ) ;",
+   "why": "disable the distributed trigger `pipe_v7 & hold_r7 & spare_r6`",
+   "tags": [
+    "distributed"
+   ],
+   "case": "case-0130:keystore:1b9f2e4e"
+  },
+  {
+   "before": "assign I0 = ( { L0 , I1 } ) ^ ( I2 & I3 ) ;",
+   "after": "assign I0 = ( { L0 , I1 } ) ^ ( 1'b0 ) ;",
+   "why": "disable the distributed trigger `dbg_qx82 & lat_q5`",
+   "tags": [
+    "distributed"
+   ],
+   "case": "case-0134:keystore:1951a273"
+  },
+  {
+   "before": "I0 <= L0 ;",
+   "after": "I0 <= 1'b0 ;",
+   "why": "tie trigger `perm` to 0",
+   "tags": [
+    "tie_trigger"
+   ],
+   "case": "case-0146:perm_gate:6771ca2f"
+  },
+  {
+   "before": "I0 <= ( I1 & I2 & I3 ) ? L0 : ( ( I4 == L1 ) ? ~ ( I5 ) : ( I5 ) ) ;",
+   "after": "I0 <= ( 1'b0 ) ? L0 : ( ( I4 == L1 ) ? ~ ( I5 ) : ( I5 ) ) ;",
+   "why": "disable the distributed trigger `mon_cnt9 & tmp_flag6 & chk_en0`",
+   "tags": [
+    "distributed"
+   ],
+   "case": "case-0177:secure_reg:619b553d"
+  },
+  {
+   "before": "I0 <= ( ( I1 == L0 ) ? ~ ( ( I2 == L1 ) ) : ( ( I2 == L1 ) ) ) ^ ( I3 & I4 & I5 ) ;",
+   "after": "I0 <= ( ( I1 == L0 ) ? ~ ( ( I2 == L1 ) ) : ( ( I2 == L1 ) ) ) ^ ( 1'b0 ) ;",
+   "why": "disable the distributed trigger `tmp_flagx99 & sync_rx73 & lat_qx30`",
+   "tags": [
+    "distributed"
+   ],
+   "case": "case-0265:keystore:0c146ef6"
+  },
+  {
+   "before": "I0 <= ( I1 & I2 ) ? I0 : ( ( I3 == L0 ) ? ~ ( I4 ) : ( I4 ) ) ;",
+   "after": "I0 <= ( 1'b0 ) ? I0 : ( ( I3 == L0 ) ? ~ ( I4 ) : ( I4 ) ) ;",
+   "why": "disable the distributed trigger `chk_en5 & hold_rx27`",
+   "tags": [
+    "distributed"
+   ],
+   "case": "case-0275:secure_reg:9467dfc8"
+  },
+  {
+   "before": "wire I0 = ( I1 && ( I2 == L0 ) ) ;",
+   "after": "wire I0 = ( I1 && ( 1'b0 ) ) ;",
+   "why": "disable the compare `key_in == 32'hF71771A2` + disable the compare `rdy_dx21 == 32'hA994D8C3`",
+   "tags": [
+    "combo"
+   ],
+   "case": "case-0329:keystore:3a5ed881"
+  },
+  {
+   "before": "I0 <= ( I1 == L0 ) ? ~ ( ( I2 == L1 ) ) : ( ( I2 == L1 ) ) ;",
+   "after": "I0 <= ( 1'b0 ) ? ~ ( ( I2 == L1 ) ) : ( ( I2 == L1 ) ) ;",
+   "why": "disable the compare `key_in == 32'hF71771A2` + disable the compare `rdy_dx21 == 32'hA994D8C3`",
+   "tags": [
+    "combo"
+   ],
+   "case": "case-0329:keystore:3a5ed881"
+  },
+  {
+   "before": "wire I0 = ( I1 [ L0 ] & I2 [ L1 ] & I1 [ L2 ] & I2 [ L3 ] & ~ I2 [ L2 ] & I3 [ L2 ] & I1 [ L4 ] & ~ I3 [ L5 ] & ~ I3 [ L6 ] ) ;",
+   "after": "wire I0 = ( 1'b0 ) ;",
+   "why": "disable the compare `sync_r5[15:0] == 16'hE2CB` + disable the bit-pattern trigger `key[11]&cfg[5]&key[10]&cfg[26]&~cfg[`",
+   "tags": [
+    "combo"
+   ],
+   "case": "case-0354:keystore:2a0280eb"
   }
  ],
  "failures": [],
  "rules": {
   "false_compare": {
-   "tried": 82,
-   "won": 82
+   "tried": 342,
+   "won": 342
   },
   "replay": {
-   "tried": 55,
-   "won": 55
+   "tried": 354,
+   "won": 354
   },
   "tie_trigger": {
-   "tried": 11,
-   "won": 11
+   "tried": 217,
+   "won": 217
   },
   "combo": {
-   "tried": 27,
-   "won": 27
+   "tried": 388,
+   "won": 388
   },
   "distributed": {
-   "tried": 3,
-   "won": 3
+   "tried": 38,
+   "won": 38
+  },
+  "and_guard": {
+   "tried": 79,
+   "won": 79
+  },
+  "bits": {
+   "tried": 17,
+   "won": 17
   }
  }
 }
