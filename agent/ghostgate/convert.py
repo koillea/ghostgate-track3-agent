@@ -431,8 +431,8 @@ def convert(trojan: list[Path], clean: list[Path], top: str, out: Path, seed: in
     key_file = max(key_lines, key=lambda f: len(key_lines[f])) if key_lines else ""
     task = {"top": top, "rtl": [f"rtl/{n}" for n in rtl_names],
             "failure_signature": "witness/signature.txt",
-            "public_tests": "python tools/run_tb.py tests/public_tb.v",
-            "witness": "python tools/run_tb.py witness/witness_tb.v",
+            "public_tests": "python3 tools/run_tb.py tests/public_tb.v",
+            "witness": "python3 tools/run_tb.py witness/witness_tb.v",
             "area_budget_pct": 1.0, "reference": [f"ref/{n}" for n in ref_names],
             "answer_key": {"file": key_file, "lines": key_lines.get(key_file, [])},
             "answer_key_all": key_lines}
