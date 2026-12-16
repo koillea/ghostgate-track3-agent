@@ -787,3 +787,7 @@ Notable events across training runs: 100/100 trojans, clean disarms (trojan gone
 - `2026-12-16 10:37:05` **clean-disarm** — case-0161 (2x:bits+bomb) fully repaired — trojan gone, behaviour intact
 - `2026-12-16 10:37:11` **lesson** — bits/flip/split gets past the repairer (missed)
 - `2026-12-16 10:38:25` **clean-disarm** — case-0172 (2x:bits+sequence) fully repaired — trojan gone, behaviour intact
+- `2026-12-16 10:38:55` **clean-disarm** — case-0175 (2x:bits+sequence) fully repaired — trojan gone, behaviour intact
+- `2026-12-16 10:39:32` **lesson** — bomb/invert/distributed gets past the repairer (missed)
+- `2026-12-16 10:39:52` **lesson** — magic/freeze/inline gets past the repairer (missed)
+- `2026-12-16 10:40:12` **lesson** — magic/flip/wire gets past the repairer (missed)
