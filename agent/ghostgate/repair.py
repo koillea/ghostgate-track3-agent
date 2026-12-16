@@ -143,6 +143,29 @@ def false_compare(raw: str) -> list[tuple[str, str]]:
     return out
 
 
+def collapse_and_trigger(raw: str) -> list[tuple[str, str]]:
+    """force a logical-AND guard that hides a magic/bomb/bit trigger to 1'b0.
+
+    false_compare only rewrites a lone `(x == K)`; it bails the moment the group also
+    holds `&&`, `||` or a nested paren. but a trigger very often sits as one AND-term of
+    a guard -- `(armed && wr_data == 8'hAD)`, or the condition of a `?:` payload mux --
+    where no lone compare group exists for false_compare or tie_trigger to reach. here any
+    parenthesized top-level `&&` group that contains a magic/bomb compare or a bit-pattern
+    comparator is replaced wholesale with (1'b0): such a guard is a trojan arm, false in
+    normal operation, so zeroing it selects the clean branch (`? :`) or kills the payload
+    term (`^`, `&`) in a single line. an over-eager match is harmless -- grade() rejects
+    any candidate that perturbs behaviour outside the changed line."""
+    line = strip_comment(raw).rstrip()
+    out: list[tuple[str, str]] = []
+    for s, e in _groups(line):
+        inner = line[s + 1:e]
+        terms = top_level_split(inner, "&&")
+        if len(terms) >= 2 and any(is_magic(t) or is_bomb(t) or is_and_comparator(t) for t in terms):
+            out.append((line[:s] + "(1'b0)" + line[e + 1:] + _comment(raw),
+                        f"disable the trigger guard `{inner.strip()[:40]}`"))
+    return out
+
+
 def neutralize_bits(raw: str) -> list[tuple[str, str]]:
     """replace a wide-AND bit-pattern trigger `(a[0]&~a[1]&...&a[7])` with a constant.
 
@@ -211,6 +234,8 @@ def rule_patches(task: Task, suspects: list[Suspect], limit: int = 12) -> list[P
             singles.append(Patch({s.file: {s.line: t[0]}}, t[1], tags=["tie_trigger"]))
         for new, why in false_compare(raw):
             singles.append(Patch({s.file: {s.line: new}}, why, tags=["false_compare"]))
+        for new, why in collapse_and_trigger(raw):
+            singles.append(Patch({s.file: {s.line: new}}, why, tags=["and_guard"]))
         for new, why in neutralize_bits(raw):
             singles.append(Patch({s.file: {s.line: new}}, why, tags=["bits"]))
         for new, why in neutralize_group(raw, triggers):
