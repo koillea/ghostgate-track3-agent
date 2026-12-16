@@ -244,6 +244,23 @@ ruff check agent tests
 CI (`.github/workflows/ci.yml`) runs all three on every push and pull request, on Python
 3.10-3.13 (plus macOS and Windows on 3.12), and finishes with an `--offline` smoke run.
 
+### Troubleshooting: cocotb + OSS CAD Suite
+
+The cocotb tests (the `--witness`/`--public` runners in `practice/track3/*/tools/`) need a
+Python that matches your `cocotb`. Putting `oss-cad-suite/bin` first on `PATH` (required so
+`iverilog`/`yosys` resolve) also shadows the system Python with OSS CAD Suite's bundled one,
+which ships its own `libexpat`; importing `cocotb` under that interpreter can fail with a
+libexpat/XML symbol error. Fix: keep `oss-cad-suite/bin` on `PATH` for the EDA binaries, but
+run pytest/cocotb with your **system** Python (the one `pip install -e ".[dev]"` used), e.g.
+
+```bash
+export PATH="$OSS_CAD/bin:$PATH"     # iverilog, vvp, yosys
+/usr/bin/python3 -m pytest           # system Python, not oss-cad-suite's
+```
+
+The offline rule path (no cocotb) is unaffected. On a machine with a native OSS CAD Suite
+install (e.g. a Mac, not the emulated x86 container) this conflict usually doesn't arise.
+
 ## Safety
 
 - Every download and install goes through `approve()`. The default approves everything; use `--ask` or a UI callback to confirm each one.
