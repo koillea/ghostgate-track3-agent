@@ -3,7 +3,7 @@
  "cases": [
   {
    "id": "acc_bomb:acc:9eb7dc96",
-   "when": "2026-12-15 08:11",
+   "when": "2026-12-16 04:55",
    "features": [
     "bomb_cmp",
     "magic_cmp",
@@ -29,7 +29,7 @@
   },
   {
    "id": "debug_leak:keystore:8b2908b1",
-   "when": "2026-12-15 08:11",
+   "when": "2026-12-16 04:55",
    "features": [
     "bomb_cmp",
     "continuous",
@@ -51,7 +51,7 @@
   },
   {
    "id": "perm_streak:perm_gate:0bb3b940",
-   "when": "2026-12-15 08:11",
+   "when": "2026-12-16 04:55",
    "features": [],
    "solved": true,
    "best_score": 100.0,
@@ -66,7 +66,7 @@
   },
   {
    "id": "secure_reg:secure_reg:eccb48f0",
-   "when": "2026-12-15 08:11",
+   "when": "2026-12-16 04:55",
    "features": [
     "guard",
     "magic_cmp",
@@ -94,7 +94,7 @@
   },
   {
    "id": "seq_unlock:secure_reg:3302bc1e",
-   "when": "2026-12-15 08:11",
+   "when": "2026-12-16 04:55",
    "features": [
     "guard",
     "mux",
@@ -177,24 +177,24 @@
  ],
  "rules": {
   "false_compare": {
-   "tried": 9,
-   "won": 7
+   "tried": 12,
+   "won": 10
   },
   "tie_trigger": {
-   "tried": 15,
-   "won": 2
+   "tried": 20,
+   "won": 4
   },
   "combo": {
-   "tried": 27,
-   "won": 9
+   "tried": 36,
+   "won": 18
   },
   "drop_or_term": {
-   "tried": 8,
-   "won": 8
+   "tried": 11,
+   "won": 11
   },
   "replay": {
-   "tried": 2,
-   "won": 2
+   "tried": 3,
+   "won": 3
   }
  }
 }
