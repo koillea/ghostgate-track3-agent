@@ -11,8 +11,8 @@ task.json (paths relative to the task folder):
   "rtl": ["rtl/secure_reg.v"],               design files (the ones a patch may touch)
   "spec": "spec.md",                         optional: written spec / threat model
   "failure_signature": "witness/signature.txt",  text: failing test log, trace, assertion
-  "public_tests": "python tests/run.py",     must PASS before and after the patch
-  "witness": "python witness/run.py",        FAILS on the trojaned design; must PASS after
+  "public_tests": "python3 tests/run.py",    must PASS before and after the patch
+  "witness": "python3 witness/run.py",       FAILS on the trojaned design; must PASS after
   "area_budget_pct": 1.0,                    patched area may grow at most this much
   "reference": ["ref/secure_reg.v"],         practice only: clean design, never shown to the model
   "answer_key": {"file": "rtl/secure_reg.v", "lines": [26, 27]}   practice only
