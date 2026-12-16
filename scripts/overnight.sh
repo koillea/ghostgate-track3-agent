@@ -39,12 +39,21 @@ END=$(( $(date +%s) + TOTAL_HOURS * 3600 ))
 # using a local Ollama (keyless, still zero Claude credits) at OLLAMA_HOST — slower (a model
 # call per patch round) and it adds LLM-written patch candidates on top of the rule patches.
 # Inside Kenneth's container, Ollama on the Mac host is http://host.docker.internal:11434.
+# Online defaults are lean (qwen3:4b, num_ctx 4096, 1 LLM round) to keep RAM down; override
+# with MODEL=, NUM_CTX=, LLM_ROUNDS= for a stronger machine.
 OFFLINE=${OFFLINE:-1}
 OLLAMA_HOST=${OLLAMA_HOST:-http://localhost:11434}
+# Online defaults are deliberately LEAN to keep RAM down on a laptop: the small 4B model,
+# a 4096-token context (the big RAM lever after the model), and one LLM round per case.
+# Override any of them for a beefier machine, e.g. MODEL=qwen3:8b NUM_CTX=16384 LLM_ROUNDS=2.
+MODEL=${MODEL:-qwen3:4b}
+NUM_CTX=${NUM_CTX:-4096}
+LLM_ROUNDS=${LLM_ROUNDS:-1}
 if [ "$OFFLINE" = 1 ]; then
   MODE_ARGS=(--offline); MODE_DESC="offline"
 else
-  MODE_ARGS=(--ollama-host "$OLLAMA_HOST"); MODE_DESC="online (ollama @ $OLLAMA_HOST)"
+  MODE_ARGS=(--ollama-host "$OLLAMA_HOST" --model "$MODEL" --num-ctx "$NUM_CTX" --llm-rounds "$LLM_ROUNDS")
+  MODE_DESC="online (ollama @ $OLLAMA_HOST, $MODEL, num_ctx $NUM_CTX, ${LLM_ROUNDS} round(s))"
 fi
 echo "repairer mode: $MODE_DESC"
 
