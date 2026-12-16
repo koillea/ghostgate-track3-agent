@@ -599,3 +599,67 @@ def test_repair_offers_a_fix_for_a_bit_pattern_trigger() -> None:
     from agent.ghostgate.localize import localize
     patches = rule_patches(task, localize(task))
     assert any("bit-pattern trigger" in p.why for p in patches)
+
+
+# ------------------------------------------------------------ MCP server
+
+def test_mcp_server_handle_initialize_list_and_a_tool_call() -> None:
+    # the stdlib MCP server answers the three calls a client makes to start a session,
+    # and runs a real tool (localize, which needs no chip tools) end to end.
+    from agent.ghostgate.mcp_server import TOOLS, handle
+
+    init = handle({"jsonrpc": "2.0", "id": 1, "method": "initialize",
+                   "params": {"protocolVersion": "2025-06-18"}})
+    assert init is not None and init["result"]["protocolVersion"] == "2025-06-18"
+    assert init["result"]["serverInfo"]["name"] == "ghostgate-hwsec"
+    # an unknown protocol version falls back to the server's own, never errors.
+    init2 = handle({"jsonrpc": "2.0", "id": 1, "method": "initialize",
+                    "params": {"protocolVersion": "1999-01-01"}})
+    assert init2 is not None and init2["result"]["protocolVersion"] == "2024-11-05"
+
+    assert handle({"jsonrpc": "2.0", "method": "notifications/initialized"}) is None
+
+    listed = handle({"jsonrpc": "2.0", "id": 2, "method": "tools/list"})
+    assert listed is not None
+    names = {t["name"] for t in listed["result"]["tools"]}
+    assert names == set(TOOLS)
+    assert all("inputSchema" in t and t["description"] for t in listed["result"]["tools"])
+
+    call = handle({"jsonrpc": "2.0", "id": 3, "method": "tools/call",
+                   "params": {"name": "localize",
+                              "arguments": {"task_dir": str(PRACTICE / "secure_reg")}}})
+    assert call is not None and call["result"]["isError"] is False
+    payload = json.loads(call["result"]["content"][0]["text"])
+    assert payload["suspects"] and "line" in payload["suspects"][0]
+
+    # a bad tool name is a protocol error; a tool that raises is reported in-band.
+    assert "error" in handle({"jsonrpc": "2.0", "id": 4, "method": "tools/call",
+                              "params": {"name": "nope", "arguments": {}}})  # type: ignore[operator]
+    boom = handle({"jsonrpc": "2.0", "id": 5, "method": "tools/call",
+                   "params": {"name": "localize", "arguments": {"task_dir": "/no/such/task"}}})
+    assert boom is not None and boom["result"]["isError"] is True
+
+
+def test_mcp_server_serve_is_newline_delimited_jsonrpc() -> None:
+    import io
+
+    from agent.ghostgate.mcp_server import serve
+
+    inp = io.StringIO(
+        json.dumps({"jsonrpc": "2.0", "id": 1, "method": "initialize", "params": {}}) + "\n"
+        + json.dumps({"jsonrpc": "2.0", "method": "notifications/initialized"}) + "\n"
+        + "\n"  # a blank line is skipped, not an error
+        + json.dumps({"jsonrpc": "2.0", "id": 2, "method": "tools/list"}) + "\n")
+    out = io.StringIO()
+    serve(inp, out)
+    lines = [ln for ln in out.getvalue().splitlines() if ln.strip()]
+    assert len(lines) == 2  # the notification produced no response
+    assert json.loads(lines[0])["id"] == 1
+    assert json.loads(lines[1])["result"]["tools"]
+
+
+def test_ollama_preflight_reports_an_unreachable_host() -> None:
+    from agent.core import OllamaLLM
+
+    ok, msg = OllamaLLM(host="http://127.0.0.1:1").reachable()
+    assert ok is False and "no Ollama server" in msg
