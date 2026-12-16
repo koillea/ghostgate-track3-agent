@@ -8,6 +8,10 @@
 #
 # Tunables (env): TOTAL_HOURS total wall-clock budget, SESSION_MIN per-session minutes,
 # REST_MIN rest between sessions. Defaults give ~4h on / ~1.5h rest over ~11h.
+# OFFLINE=0 runs online against a local Ollama (OLLAMA_HOST, default localhost:11434;
+# inside the container use http://host.docker.internal:11434) instead of the default
+# offline rule-based repairer. Example:
+#   OFFLINE=0 OLLAMA_HOST=http://host.docker.internal:11434 bash scripts/overnight.sh
 set -uo pipefail
 cd "$(dirname "$0")/.."
 # use the oss-cad-suite toolchain if present: its iverilog/vvp match what this agent was
@@ -30,6 +34,19 @@ TOTAL_HOURS=${TOTAL_HOURS:-11}
 SESSION_MIN=${SESSION_MIN:-240}
 REST_MIN=${REST_MIN:-90}
 END=$(( $(date +%s) + TOTAL_HOURS * 3600 ))
+
+# OFFLINE=1 (default): rule-based repairer, zero model credits, CPU only. OFFLINE=0: online,
+# using a local Ollama (keyless, still zero Claude credits) at OLLAMA_HOST — slower (a model
+# call per patch round) and it adds LLM-written patch candidates on top of the rule patches.
+# Inside Kenneth's container, Ollama on the Mac host is http://host.docker.internal:11434.
+OFFLINE=${OFFLINE:-1}
+OLLAMA_HOST=${OLLAMA_HOST:-http://localhost:11434}
+if [ "$OFFLINE" = 1 ]; then
+  MODE_ARGS=(--offline); MODE_DESC="offline"
+else
+  MODE_ARGS=(--ollama-host "$OLLAMA_HOST"); MODE_DESC="online (ollama @ $OLLAMA_HOST)"
+fi
+echo "repairer mode: $MODE_DESC"
 
 # Thermal / manual kill switch. scripts/thermal-guard.sh runs on the Mac (outside the
 # container) and drops STOP_FILE if the laptop overheats; you can also `touch` it by hand.
@@ -65,7 +82,7 @@ AES="$(ls arena_designs/aes/*.v 2>/dev/null | paste -sd,)"
 echo "=== smoke check (practice cores, ~90s) ==="
 mkdir -p arena_out
 rm -rf arena_out/smoke
-python3 -u -m agent.ghostgate arena --offline --minutes 1 --seed 99 \
+python3 -u -m agent.ghostgate arena "${MODE_ARGS[@]}" --minutes 1 --seed 99 \
   --designs practice/track3 --out arena_out/smoke >arena_out/smoke.log 2>&1 || true
 # grep -c prints "0" AND exits 1 on no match, so `|| echo 0` would double it to "0\n0"
 # (then `[ -lt ]` dies with "integer expression expected"). Capture stdout, default if empty.
@@ -85,11 +102,11 @@ while [ "$(date +%s)" -lt "$END" ]; do
   [ "$remain_min" -lt 10 ] && break
   session=$((session + 1))
   mins=$(( remain_min < SESSION_MIN ? remain_min : SESSION_MIN ))
-  echo "=== session $session: ${mins} min offline  ($(date -u +%H:%MZ)) ==="
+  echo "=== session $session: ${mins} min ${MODE_DESC}  ($(date -u +%H:%MZ)) ==="
   # Run the arena in the background so we hold its real PID (a `| tee` pipeline would give
   # us tee's PID instead); > >(tee ...) still streams live AND writes the per-session log.
   # -u = unbuffered so the live tail isn't delayed.
-  python3 -u -m agent.ghostgate arena --offline --minutes "$mins" --seed "$session" \
+  python3 -u -m agent.ghostgate arena "${MODE_ARGS[@]}" --minutes "$mins" --seed "$session" \
     --designs "${DESIGNS[@]}" --out "arena_out/session_$session" \
     > >(tee "arena_out/session_$session.log") 2>&1 &
   apid=$!
