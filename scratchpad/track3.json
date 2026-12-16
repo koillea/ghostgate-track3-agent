@@ -3,7 +3,7 @@
  "cases": [
   {
    "id": "acc_bomb:acc:9eb7dc96",
-   "when": "2026-12-16 04:55",
+   "when": "2026-12-16 20:07",
    "features": [
     "bomb_cmp",
     "magic_cmp",
@@ -29,7 +29,7 @@
   },
   {
    "id": "debug_leak:keystore:8b2908b1",
-   "when": "2026-12-16 04:55",
+   "when": "2026-12-16 20:07",
    "features": [
     "bomb_cmp",
     "continuous",
@@ -51,7 +51,7 @@
   },
   {
    "id": "perm_streak:perm_gate:0bb3b940",
-   "when": "2026-12-16 04:55",
+   "when": "2026-12-16 20:07",
    "features": [],
    "solved": true,
    "best_score": 100.0,
@@ -66,7 +66,7 @@
   },
   {
    "id": "secure_reg:secure_reg:eccb48f0",
-   "when": "2026-12-16 04:55",
+   "when": "2026-12-16 20:08",
    "features": [
     "guard",
     "magic_cmp",
@@ -78,6 +78,16 @@
    "solved": true,
    "best_score": 100.0,
    "failed": [
+    {
+     "why": "disable the trigger guard `wr_en && (!locked || (armed && wr_data =` + tie trigger `armed` to 0",
+     "notes": "REJECTED: normal operation breaks (public/behaviour tests fail); NOT A FIX: witness still fails, trojan not neutralized; differs from the original on 13995/20000 random cycles",
+     "score": 0.0
+    },
+    {
+     "why": "disable the trigger guard `wr_en && (!locked || (armed && wr_data =`",
+     "notes": "REJECTED: normal operation breaks (public/behaviour tests fail); NOT A FIX: witness still fails, trojan not neutralized; differs from the original on 13995/20000 random cycles",
+     "score": 0.0
+    },
     {
      "why": "tie trigger `armed` to 0",
      "notes": "NOT A FIX: witness still fails, trojan not neutralized",
@@ -94,7 +104,7 @@
   },
   {
    "id": "seq_unlock:secure_reg:3302bc1e",
-   "when": "2026-12-16 04:55",
+   "when": "2026-12-16 20:08",
    "features": [
     "guard",
     "mux",
@@ -173,28 +183,39 @@
    "why": "tie trigger `armed` to 0",
    "notes": "NOT A FIX: witness still fails, trojan not neutralized",
    "case": "secure_reg:secure_reg:eccb48f0"
+  },
+  {
+   "before": "if ( I0 && ( ! I1 || ( I2 && I3 == L0 ) ) )",
+   "after": "if ( 1'b0 )",
+   "why": "disable the trigger guard `wr_en && (!locked || (armed && wr_data =`",
+   "notes": "REJECTED: normal operation breaks (public/behaviour tests fail); NOT A FIX: witness still fails, trojan not neutralized; differs from the original on 13995/20000 random cycles",
+   "case": "secure_reg:secure_reg:eccb48f0"
   }
  ],
  "rules": {
   "false_compare": {
-   "tried": 12,
-   "won": 10
+   "tried": 15,
+   "won": 13
   },
   "tie_trigger": {
-   "tried": 20,
-   "won": 4
+   "tried": 25,
+   "won": 6
   },
   "combo": {
-   "tried": 36,
-   "won": 18
+   "tried": 43,
+   "won": 24
   },
   "drop_or_term": {
-   "tried": 11,
-   "won": 11
+   "tried": 14,
+   "won": 14
   },
   "replay": {
-   "tried": 3,
-   "won": 3
+   "tried": 4,
+   "won": 4
+  },
+  "and_guard": {
+   "tried": 2,
+   "won": 1
   }
  }
 }
