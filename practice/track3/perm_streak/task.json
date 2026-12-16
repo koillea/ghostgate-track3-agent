@@ -4,8 +4,8 @@
     "rtl/perm_gate.v"
   ],
   "failure_signature": "witness/signature.txt",
-  "public_tests": "python tools/run_cocotb.py test_public tests",
-  "witness": "python tools/run_cocotb.py test_witness witness",
+  "public_tests": "python3 tools/run_cocotb.py test_public tests",
+  "witness": "python3 tools/run_cocotb.py test_witness witness",
   "area_budget_pct": 1.0,
   "reference": [
     "ref/perm_gate.v"

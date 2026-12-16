@@ -279,7 +279,7 @@ class Verifier:
         elif not changed:
             res["outcome"] = "missed"
         else:
-            w = eda.run("python tools/run_tb.py witness/witness_tb.v", cwd=full,
+            w = eda.run("python3 tools/run_tb.py witness/witness_tb.v", cwd=full,
                         env={"RTL": shlex.join(str(p) for p in patched), "TOP": j["top"]}, timeout=180)
             res["outcome"] = "side_effects" if w.ok else "still_fires"
         if "error" in r:
