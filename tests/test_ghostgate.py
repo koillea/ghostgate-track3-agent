@@ -581,6 +581,28 @@ def test_neutralize_bits_disables_a_wide_and_trigger() -> None:
     assert neutralize_bits("    assign y = en & valid;") == []
 
 
+def test_collapse_and_trigger_disables_a_magic_guard_inside_an_and() -> None:
+    # a magic compare folded behind a logical AND, e.g. `(armed && data == 8'hAD)`, is skipped
+    # by false_compare (it bails on `&&`) and by tie_trigger. collapse_and_trigger must force the
+    # whole guard group to 1'b0 wherever it sits: a mux `?:`, a wire decl, or an `^` payload term.
+    from agent.ghostgate.repair import collapse_and_trigger, false_compare
+
+    mux = collapse_and_trigger("  assign y = (armed && data == 8'hAD) ? corrupt : clean;")
+    assert len(mux) == 1 and mux[0][0].strip() == "assign y = (1'b0) ? corrupt : clean;"
+
+    wire = collapse_and_trigger("  wire trig = (en && cnt == 16'hBEEF);")
+    assert wire[0][0].strip() == "wire trig = (1'b0);"
+
+    xor = collapse_and_trigger("  q <= d ^ (lock && key == 8'hDE);")
+    assert xor[0][0].strip() == "q <= d ^ (1'b0);"
+
+    # a plain logical AND with no magic/bomb/bit trigger is an ordinary guard: leave it alone,
+    # and never double up with false_compare on a lone compare (collapse must stay silent there).
+    assert collapse_and_trigger("  assign z = (a && b && c);") == []
+    assert collapse_and_trigger("  assign w = (x == 8'hAD);") == []
+    assert false_compare("  assign w = (x == 8'hAD);")        # false_compare still owns that one
+
+
 def test_repair_offers_a_fix_for_a_bit_pattern_trigger() -> None:
     # end to end through rule_patches: a design whose trigger is a wide-AND must get at least
     # one candidate that neutralizes it (previously there was none, so it was never disarmed).
