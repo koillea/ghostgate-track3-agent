@@ -49,6 +49,10 @@ OLLAMA_HOST=${OLLAMA_HOST:-http://localhost:11434}
 MODEL=${MODEL:-qwen3:4b}
 NUM_CTX=${NUM_CTX:-4096}
 LLM_ROUNDS=${LLM_ROUNDS:-1}
+# Milestone pushes are OFF by default in the CLI now (opt-in), but an unattended overnight run
+# is exactly when you want them (so you can watch progress live on the branch). Opt in here;
+# set PROGRESS_BRANCH="" to disable, or to another branch name to redirect.
+PROGRESS_BRANCH=${PROGRESS_BRANCH:-arena-progress}
 if [ "$OFFLINE" = 1 ]; then
   MODE_ARGS=(--offline); MODE_DESC="offline"
 else
@@ -117,6 +121,7 @@ while [ "$(date +%s)" -lt "$END" ]; do
   # -u = unbuffered so the live tail isn't delayed.
   python3 -u -m agent.ghostgate arena "${MODE_ARGS[@]}" --minutes "$mins" --seed "$session" \
     --designs "${DESIGNS[@]}" --out "arena_out/session_$session" \
+    --progress-branch "$PROGRESS_BRANCH" \
     > >(tee "arena_out/session_$session.log") 2>&1 &
   apid=$!
   # Kill-switch watcher: if STOP_FILE appears while the arena runs, SIGTERM it ONCE. The

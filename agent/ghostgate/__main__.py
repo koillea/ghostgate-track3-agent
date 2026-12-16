@@ -50,9 +50,10 @@ def main(argv: list[str] | None = None) -> None:
     ap.add_argument("--scratchpad", default="scratchpad/track3.json",
                     help="memory file shared across runs (default scratchpad/track3.json)")
     ap.add_argument("--no-scratchpad", action="store_true", help="run without memory")
-    ap.add_argument("--progress-branch", default="arena-progress",
+    ap.add_argument("--progress-branch", default="",
                     help="arena: push milestones (100/100 trojan, clean disarm, new lesson) to this "
-                         "GitHub branch as they happen (default arena-progress; empty disables)")
+                         "GitHub branch as they happen. OFF by default (no push); pass e.g. "
+                         "--progress-branch arena-progress to opt in (overnight.sh sets it)")
     ap.add_argument("--generator", default="in-process",
                     help="arena: trojan source. in-process (built-in insert.py, default); "
                          "cmd:<command> (run a local program per output); or watch:<dir> (pick up "

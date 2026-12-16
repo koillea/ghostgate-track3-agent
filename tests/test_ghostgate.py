@@ -8,6 +8,7 @@ from __future__ import annotations
 
 import importlib.util
 import json
+import shlex
 import shutil
 from pathlib import Path
 
@@ -423,6 +424,33 @@ def test_public_tests_failing_on_the_unpatched_design_is_an_env_error(tmp_path: 
 
 
 @needs_tools
+def test_rtl_path_with_a_space_survives_the_runner(tmp_path: Path) -> None:
+    # Kenneth's review #2: $RTL was space-joined then .split(), so a design path containing a
+    # space broke every tool invocation. producers now shlex.join and consumers shlex.split.
+    # materialize a design whose file name has a space and confirm the generated RUNNER still
+    # compiles + runs it (ok == True) through grade.run_cmd.
+    from agent.ghostgate.convert import RUNNER
+    from agent.ghostgate.grade import run_cmd
+    from agent.ghostgate.task import Task
+
+    # lay the task out on disk the way a real one is: the runner script lives in the task
+    # folder (copied verbatim), and task.sources holds only the candidate RTL (what gets
+    # materialized and returned as $RTL). the RTL file name deliberately contains a space.
+    (tmp_path / "rtl").mkdir()
+    (tmp_path / "tools").mkdir()
+    (tmp_path / "rtl" / "my dut.v").write_text("module dut; endmodule\n")
+    (tmp_path / "tools" / "run.py").write_text(RUNNER)
+    tb = tmp_path / "tb.v"
+    tb.write_text("module tb; dut u(); initial begin $display(\"PASS\"); $finish; end endmodule\n")
+    task = Task(root=tmp_path, top="dut", rtl=["rtl/my dut.v"],
+                sources={"rtl/my dut.v": "module dut; endmodule\n"},
+                spec="", failure_signature="", witness="",
+                public_tests=f"python3 tools/run.py {shlex.quote(str(tb))}")
+    r = run_cmd(task, task.public_tests, task.sources)
+    assert r.ok, r.out
+
+
+@needs_tools
 def test_convert_simulates_with_a_relative_out_dir(tmp_path: Path, monkeypatch) -> None:
     """regression: simulate() must resolve design paths to absolute. iverilog runs with
     cwd=a tempdir, so a RELATIVE --out (as overnight.sh uses: arena_out/session_N) once
@@ -534,8 +562,10 @@ def test_external_generator_cmd_runs_a_local_program(tmp_path: Path) -> None:
         "json.dump({'components': ['bomb/zero/inline']}, open(out / 'manifest.json', 'w'))\n")
 
     designs = load_designs([str(PRACTICE)])
-    gen = make_generator(f"cmd:{sys.executable} {prog}", tmp_path / "pad", tmp_path / "work",
-                         designs, seed=1)
+    # quote both paths: on Windows sys.executable (C:\Program Files\...) and a temp path can
+    # contain spaces, which shlex.split in make_generator would otherwise tear apart.
+    spec = f"cmd:{shlex.quote(sys.executable)} {shlex.quote(str(prog))}"
+    gen = make_generator(spec, tmp_path / "pad", tmp_path / "work", designs, seed=1)
     c = gen.make()
     assert c is not None
     assert c.design in designs                      # the arena chose the clean design it staged

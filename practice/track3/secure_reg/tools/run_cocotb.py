@@ -4,6 +4,7 @@
 exit 0 only if every test passes. uses icarus (SIM=verilator also works).
 """
 import os
+import shlex
 import sys
 import xml.etree.ElementTree as ET
 from pathlib import Path
@@ -18,7 +19,7 @@ def main() -> int:
     module, test_dir = sys.argv[1], Path(sys.argv[2]).resolve()
     sim = os.environ.get("SIM", "icarus")
     top = os.environ["TOP"]
-    rtl = [Path(p) for p in os.environ["RTL"].split()]
+    rtl = [Path(p) for p in shlex.split(os.environ["RTL"])]
     build = Path.cwd() / "build" / f"{module}_{sim}"
     runner = get_runner(sim)
     runner.build(sources=rtl, hdl_toplevel=top, build_dir=build, always=True, timescale=("1ns", "1ps"))
