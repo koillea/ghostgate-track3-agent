@@ -17,9 +17,10 @@ from .track3 import T3Config, Track3Agent
 
 def main(argv: list[str] | None = None) -> None:
     ap = argparse.ArgumentParser(prog="agent.ghostgate")
-    ap.add_argument("track", choices=["track3", "bench", "arena"],
+    ap.add_argument("track", choices=["track3", "bench", "arena", "mcp"],
                     help="track3: one task; bench: every task under a folder; "
-                         "arena: generator -> verifier -> repairer training loop")
+                         "arena: generator -> verifier -> repairer training loop; "
+                         "mcp: serve the hardware tools over the Model Context Protocol (stdio)")
     ap.add_argument("task", nargs="?", default="",
                     help="task folder containing task.json (bench: folder of task folders)")
     ap.add_argument("--designs", nargs="*", default=["practice/track3"],
@@ -35,6 +36,9 @@ def main(argv: list[str] | None = None) -> None:
     ap.add_argument("--out", default="gg_out")
     ap.add_argument("--offline", action="store_true", help="rule patches only, no model calls")
     ap.add_argument("--base-url")
+    ap.add_argument("--ollama-host", default=os.environ.get("OLLAMA_HOST", "http://localhost:11434"),
+                    help="online (non-offline) runs without --base-url call Ollama here "
+                         "(default http://localhost:11434, or $OLLAMA_HOST)")
     ap.add_argument("--api-key", default=os.environ.get("AGENT_API_KEY", ""))
     ap.add_argument("--model")
     ap.add_argument("--max-candidates", type=int, default=16)
@@ -55,12 +59,24 @@ def main(argv: list[str] | None = None) -> None:
                          "one shape floods a run. adversarial: survival-weighted Thompson sampling "
                          "(cooldown + cap still enforced) — the generator fights back")
     a = ap.parse_args(argv)
+    if a.track == "mcp":
+        from .mcp_server import serve
+        serve()
+        return
     cfg = Config()
     if a.model:
         cfg.worker_model = a.model
     llm: LLM | None = None
     if not a.offline:
-        llm = OpenAICompatLLM(a.base_url, a.api_key) if a.base_url else OllamaLLM(cfg=cfg)
+        if a.base_url:
+            llm = OpenAICompatLLM(a.base_url, a.api_key)
+        else:
+            ol = OllamaLLM(host=a.ollama_host, cfg=cfg)
+            ok, msg = ol.reachable()
+            print(f"[ollama] {msg}", flush=True)
+            if not ok:
+                raise SystemExit(1)
+            llm = ol
     t3 = T3Config(max_candidates=a.max_candidates, llm_rounds=a.llm_rounds)
     pad = None if a.no_scratchpad else Scratchpad(a.scratchpad)
     if a.track == "arena":

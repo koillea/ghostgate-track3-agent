@@ -137,6 +137,28 @@ class OllamaLLM:
         self.cfg = cfg or Config()
         self.timeout = timeout
 
+    def reachable(self) -> tuple[bool, str]:
+        """Preflight: is an Ollama server answering at self.host, and are the models
+        this run needs pulled? Returns (ok, human-readable message). stdlib only."""
+        import urllib.error
+        import urllib.request
+        try:
+            with urllib.request.urlopen(f"{self.host}/api/tags", timeout=5) as r:
+                tags = json.loads(r.read().decode())
+        except (urllib.error.URLError, OSError) as e:
+            return False, (f"no Ollama server at {self.host} ({e}). "
+                           f"start it with `ollama serve`, or pass --base-url for a "
+                           f"different endpoint, or --offline to run with no model.")
+        have = {m.get("name", "").split(":")[0]: m.get("name", "")
+                for m in tags.get("models", [])}
+        want = {self.cfg.research_model, self.cfg.worker_model}
+        missing = [m for m in want if m.split(":")[0] not in have]
+        if missing:
+            return False, (f"Ollama is up at {self.host} but these models are not pulled: "
+                           f"{', '.join(sorted(missing))}. run "
+                           f"{' '.join(f'`ollama pull {m}`' for m in sorted(missing))}.")
+        return True, f"Ollama ready at {self.host} ({len(have)} models)"
+
     def complete(self, budget: Budget, model: str, system: str, prompt: str,
                  max_tokens: int, json_mode: bool = False, stage: str = "",
                  temperature: float | None = None) -> Reply:
