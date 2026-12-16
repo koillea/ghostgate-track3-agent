@@ -41,6 +41,10 @@ def main(argv: list[str] | None = None) -> None:
                          "(default http://localhost:11434, or $OLLAMA_HOST)")
     ap.add_argument("--api-key", default=os.environ.get("AGENT_API_KEY", ""))
     ap.add_argument("--model")
+    ap.add_argument("--num-ctx", type=int, default=0,
+                    help="online: Ollama context window per call (0 = default 16384). Lower it "
+                         "to cut RAM on a small machine, e.g. --num-ctx 4096; big designs may "
+                         "truncate below ~8192.")
     ap.add_argument("--max-candidates", type=int, default=16)
     ap.add_argument("--llm-rounds", type=int, default=4)
     ap.add_argument("--scratchpad", default="scratchpad/track3.json",
@@ -69,6 +73,8 @@ def main(argv: list[str] | None = None) -> None:
     cfg = Config()
     if a.model:
         cfg.worker_model = a.model
+    if a.num_ctx:
+        cfg.num_ctx = a.num_ctx
     llm: LLM | None = None
     if not a.offline:
         if a.base_url:
