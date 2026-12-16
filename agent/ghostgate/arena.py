@@ -390,7 +390,8 @@ def run_arena(designs: list[Design], out: Path, minutes: float = 30.0, max_cases
               pad_dir: Path | None = None, references: list[Path] | None = None,
               bench: Path | None = None, emit: Any = None,
               progress_branch: str | None = None,
-              gen_spec: str | None = None, gen_mode: str = "blind") -> dict[str, Any]:
+              gen_spec: str | None = None, gen_mode: str = "blind",
+              gen_delay: float = 0.0) -> dict[str, Any]:
     out = Path(out)
     out.mkdir(parents=True, exist_ok=True)
     pad_dir = Path(pad_dir or DEFAULT_PAD)
@@ -517,6 +518,10 @@ def run_arena(designs: list[Design], out: Path, minutes: float = 30.0, max_cases
                     break
                 except queue.Full:
                     continue
+            # pace generation: wait gen_delay before designing the next trojan (wakes early
+            # on stop). Backpressure already limits in-flight work; this throttles the rate.
+            if gen_delay > 0:
+                stop.wait(gen_delay)
 
     k = 0
 
