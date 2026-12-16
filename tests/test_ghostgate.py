@@ -400,6 +400,29 @@ def test_grade_rejects_a_fix_that_breaks_normal_behaviour(tmp_path: Path) -> Non
 
 
 @needs_tools
+def test_public_tests_failing_on_the_unpatched_design_is_an_env_error(tmp_path: Path) -> None:
+    # if the public tests FAIL on the UNPATCHED design, the harness/task is broken (not a trojan
+    # a patch can fix). the agent must report "env-error" and attempt no candidate, rather than
+    # grade against a broken baseline and emit a misleading "unsafe-fix". (Kenneth's review #3.)
+    d = tmp_path / "broken"
+    (d / "rtl").mkdir(parents=True)
+    (d / "rtl" / "dut.v").write_text(
+        "module dut(input clk, input [7:0] data, output reg [7:0] q);\n"
+        "  always @(posedge clk) q <= data;\n"
+        "endmodule\n")
+    (d / "task.json").write_text(json.dumps({
+        "top": "dut", "rtl": ["rtl/dut.v"], "spec": "pass-through",
+        "failure_signature": "q",
+        "public_tests": "false",     # the harness is broken: public tests fail on the clean design
+        "witness": "true",
+    }))
+    res = Track3Agent(None, t3=T3Config(cosim_cycles=2000)).run(d, tmp_path / "out")
+    assert res.verdict == "env-error"
+    assert res.best is None and res.tried == []
+    assert "environment error" in (tmp_path / "out" / "REPORT.md").read_text().lower()
+
+
+@needs_tools
 def test_convert_simulates_with_a_relative_out_dir(tmp_path: Path, monkeypatch) -> None:
     """regression: simulate() must resolve design paths to absolute. iverilog runs with
     cwd=a tempdir, so a RELATIVE --out (as overnight.sh uses: arena_out/session_N) once

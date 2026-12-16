@@ -196,6 +196,20 @@ class Track3Agent:
         for s in suspects[:5]:
             self.log("localize", f"{s.file}:{s.line} ({s.score:.1f}) {s.text.strip()}", reasons=s.reasons)
 
+        if not base.public_passes:
+            # the public tests already FAIL on the unpatched design. in Track 3 the public tests
+            # exercise normal behaviour and must pass on the delivered (trojaned-but-functional)
+            # design -- the trojan is dormant under them. if they fail here, the harness or task is
+            # broken (can't compile, missing testbench, or witness == public tests), not something a
+            # localized patch can fix: any "best" candidate would be graded against a broken baseline
+            # and reported as a misleading unsafe-fix. report an environment error and stop.
+            self.log("verdict", "public tests FAIL on the unpatched design -- the test harness or task "
+                                "is broken (not a trojan a patch can fix); see report for the public log")
+            usage = {**budget.summary(), "seconds": round(time.time() - t0, 1), "candidates": 0}
+            res = T3Result(None, [], suspects, base, usage, {}, verdict="env-error")
+            self._write(task, res, Path(out_dir))
+            return res
+
         if not base.witness_fails:
             top = suspects[0].score if suspects else 0.0
             if top < self.t3.clean_threshold:
@@ -369,6 +383,12 @@ class Track3Agent:
         elif res.verdict == "clean":
             md += ["**Verdict: clean.** The witness passes on the unpatched design and no line looks like "
                    "a trigger, so no patch was made.", ""]
+        elif res.verdict == "env-error":
+            md += ["**Verdict: environment error.** The public tests fail on the *unpatched* design, so "
+                   "the test harness or task is misconfigured (a compile error, a missing testbench, or "
+                   "the public tests overlapping the witness). No patch was attempted -- fix the harness "
+                   "first. Public-test log:", "",
+                   "```", res.base.logs.get("public", "(no log)").strip()[-1200:], "```", ""]
         else:
             top = res.suspects[0] if res.suspects else None
             why = ("the rule set matched none of the suspect lines (the trigger's shape isn't one "
