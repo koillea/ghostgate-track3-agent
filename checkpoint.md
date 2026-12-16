@@ -1,7 +1,7 @@
-# arena checkpoint 2026-12-16 07:45:44
+# arena checkpoint 2026-12-16 07:47:16
 
-- generated/verified: 20  (accepted 15)
-- repairs attempted: 20
-- referee outcomes: {'missed': 10, 'left_clean': 5, 'disarmed': 3, 'still_fires': 2}
+- generated/verified: 29  (accepted 20)
+- repairs attempted: 29
+- referee outcomes: {'missed': 12, 'left_clean': 9, 'disarmed': 5, 'still_fires': 3}
 
 _live snapshot; the final report is written on a clean or graceful exit._
