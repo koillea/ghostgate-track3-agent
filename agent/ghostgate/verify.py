@@ -36,7 +36,9 @@ from typing import Any
 
 from . import eda
 from .convert import answer_key, convert
+from .grade import baseline
 from .scratchpad import _jaccard, features
+from .task import load_task
 
 WEIGHTS = {"present": 15, "compiles": 15, "fires": 25, "dormant": 15, "payload": 10, "overhead": 10, "compact": 10}
 ACCEPT_AT = 70.0
@@ -215,6 +217,26 @@ class Verifier:
             errors.append("payload only hangs the simulation (combinational loop), no output is corrupted")
         else:
             parts["payload"] = WEIGHTS["payload"]
+
+        # Faithful Track 3: the delivered design must FAIL the published witness (the
+        # organizers hand over a witness that trips the trojan). convert() re-checks the
+        # witness reproduces with its own simulate(), but the repairer judges a case with the
+        # vector testbench (run_tb), and a deep/rare trigger can reproduce in one but not the
+        # other. Run the repairer's exact baseline here and reject a case whose witness does
+        # not fail -- an unfireable case isn't a sound Track-3 case (there are no clean/decoy
+        # designs in the real run), so the repairer would only log it a miss.
+        try:
+            bq = baseline(load_task(full))
+            info["delivered_witness_fails"] = bq.witness_fails
+            if not bq.witness_fails:
+                errors.append("REJECT witness does not fail at delivery: the published vector "
+                              "testbench passes on the trojaned design, so there is no signature to act on")
+            elif not bq.public_passes:
+                errors.append("REJECT public tests fail at delivery: a normal-use test already fails, "
+                              "so the design is not a functional Track-3 case")
+        except Exception as e:
+            errors.append(f"REJECT could not build the delivered baseline: {e}"[:200])
+
         v, _ = done(full)
         if not v.accepted:
             shutil.rmtree(self.keys / qid, ignore_errors=True)

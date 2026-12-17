@@ -484,6 +484,11 @@ def test_verifier_rejects_fakes_and_hides_the_answer_key(tmp_path: Path) -> None
     good.write_text(tj.text)
     v, full = ver.verify(Candidate("g3", d, tj.strategy, tj.note, [good], {"secure_reg.v": tj.changed}))
     assert v.accepted and full is not None, v.errors
+    # faithful Track 3: a published case must FAIL its own witness at delivery (nothing
+    # is accepted that the repairer couldn't act on)
+    assert v.info.get("delivered_witness_fails") is True
+    from agent.ghostgate.grade import baseline as _baseline
+    assert _baseline(load_task(full)).witness_fails
     qid = ver.publish(full, {"gen_id": "g3", "strategy": tj.strategy})
     q = tmp_path / "v" / "queue" / qid
     j = json.loads((q / "task.json").read_text())
