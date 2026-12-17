@@ -99,6 +99,23 @@ def test_rule_patches() -> None:
     assert fc == "assign s = (1'b0) ? key[7:0] : normal;"
 
 
+def test_hold_trigger_freezes_a_state_machine_counter() -> None:
+    # Kenneth's review #3: a multi-step trigger (a streak/arming counter or small FSM) advances
+    # through a conditional assignment that tie_trigger skips. hold_trigger freezes the state reg
+    # at its idle value -- a single-line root fix, cleaner than cutting the bypass it feeds.
+    from agent.ghostgate.repair import hold_trigger
+    (new, why), = hold_trigger("            run_len <= (we && freeze) ? run_len + 2'd1 : 2'd0;", {"run_len"})
+    assert new.strip() == "run_len <= 2'd0;" and "never arms" in why          # idle = the ternary's reset arm
+    assert hold_trigger("            run_len <= (we && freeze) ? run_len + 2'd1 : 2'd0;", set()) == []
+    assert hold_trigger("            run_len <= 2'd0;", {"run_len"}) == []      # the reset line itself is left alone
+    # an FSM step with no constant arm falls back to the register's reset literal
+    (nf, _), = hold_trigger("        st <= go ? nxt : prev;", {"st"}, reset_lit="3'd0")
+    assert nf.strip() == "st <= 3'd0;"
+    # and rule_patches offers it as a candidate for the streak design
+    task = load_task(PRACTICE / "perm_streak")
+    assert any("hold_trigger" in p.tags for p in rule_patches(task, localize(task)))
+
+
 def test_patch_apply_diff_and_trojan_lines() -> None:
     task = load_task(PRACTICE / "secure_reg")
     p = rule_patches(task, localize(task))[0]
