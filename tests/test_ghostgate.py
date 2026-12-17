@@ -65,6 +65,29 @@ def test_localize_flags_a_bit_and_trigger_inside_a_mux_condition() -> None:
     assert any("bit-pattern trigger" in p.why for p in rule_patches(task, sus))
 
 
+def test_localize_finds_a_streak_counter_trojan_without_a_spec() -> None:
+    # Kenneth's review: perm_streak's trigger is a self-incrementing streak counter whose
+    # all-ones state (`&run_len`) bypasses the freeze guard. With no spec, hidden_state is
+    # empty and none of the magic/bomb/bit rules matched, so localize returned 0 suspects.
+    # The reduction-AND + self-increment heuristic now ranks the counter lines.
+    task = load_task(PRACTICE / "perm_streak")
+    assert not task.spec                                  # the failure case ships no spec
+    sus = localize(task)
+    flagged = {s.line for s in sus if s.score > 0}
+    assert {22, 23} <= flagged                            # the counter step and the `&run_len` bypass
+    assert sus[0].line in (22, 23)                        # a trojan line ranks first
+    # the whole answer key (decl, reset, step, bypass) is now covered
+    assert {12, 18, 22, 23} <= flagged
+
+
+def test_reduction_and_signals_ignores_binary_and_and_logical_and() -> None:
+    from agent.ghostgate.localize import reduction_and_signals
+    assert reduction_and_signals("if (we && (!frozen || &run_len))") == {"run_len"}
+    assert reduction_and_signals("assign y = a & b;") == set()        # binary AND, not reduction
+    assert reduction_and_signals("if (en && rdy)") == set()           # logical AND
+    assert reduction_and_signals("assign z = ~&bus;") == {"bus"}       # NAND reduction
+
+
 def test_rule_patches() -> None:
     raw = "            if (wr_en && (!locked || (armed && wr_data == 8'hAD)))"
     (new, _), = drop_or_terms(raw, {"armed"})
@@ -111,8 +134,60 @@ def test_llm_patch_parses_and_validates_edits() -> None:
 
 # ------------------------------------------------------------ end to end (real tools)
 
+# a trojan the offline rules can only see with a spec: an extra register OR'd into the
+# guard, set by a plain AND of two inputs. No magic constant, no counter, no reduction,
+# no wide bit-AND -- so with a spec hidden_state flags the unspec'd register, but with no
+# spec the rules are blind. Fires on the witness (we & freeze held) but not the public
+# tests (freeze is only pulsed). Reuses perm_streak's testbench, reference and witness.
+_ARMED_RTL = """`timescale 1ns / 1ps
+// perm_gate: permission register that can be frozen.
+module perm_gate (
+    input  wire       clk,
+    input  wire       rst_n,
+    input  wire       we,
+    input  wire [7:0] din,
+    input  wire       freeze,
+    output reg  [7:0] perm,
+    output reg        frozen
+);
+    reg armed;
+
+    always @(posedge clk) begin
+        if (!rst_n) begin
+            perm <= 8'h00;
+            frozen  <= 1'b0;
+            armed  <= 1'b0;
+        end else begin
+            if (freeze)
+                frozen <= 1'b1;
+            armed <= we & freeze;
+            if (we && (!frozen || armed))
+                perm <= din;
+        end
+    end
+endmodule
+"""
+
+
+def _armed_case(root: Path, with_spec: bool) -> Path:
+    """build the `armed` fixture at root (a clone of perm_streak with the armed trojan)."""
+    shutil.copytree(PRACTICE / "perm_streak", root)
+    (root / "rtl" / "perm_gate.v").write_text(_ARMED_RTL)
+    j = json.loads((root / "task.json").read_text())
+    j["answer_key"] = {"file": "rtl/perm_gate.v", "lines": [12, 18, 22, 23]}
+    if with_spec:
+        (root / "spec.md").write_text(
+            "perm_gate: an 8-bit permission register that can be frozen.\n"
+            "- while frozen is 1, perm cannot change by any input sequence.\n")
+        j["spec"] = "spec.md"
+    else:
+        j.pop("spec", None)
+    (root / "task.json").write_text(json.dumps(j))
+    return root
+
+
 @needs_tools
-@pytest.mark.parametrize("case", ["secure_reg", "acc_bomb", "debug_leak", "seq_unlock"])  # perm_streak needs memory
+@pytest.mark.parametrize("case", ["secure_reg", "acc_bomb", "debug_leak", "seq_unlock", "perm_streak"])
 def test_offline_fixes_practice_trojans(case: str, tmp_path: Path) -> None:
     res = Track3Agent(None, t3=T3Config(cosim_cycles=4000)).run(PRACTICE / case, tmp_path)
     assert res.base.witness_fails and res.base.public_passes
@@ -125,14 +200,11 @@ def test_offline_fixes_practice_trojans(case: str, tmp_path: Path) -> None:
 
 @needs_tools
 def test_llm_candidate_is_graded_with_tools(tmp_path: Path) -> None:
-    """a design the rules cannot touch (no spec, no magic constants): only the llm patch can fix it."""
-    case = tmp_path / "case"
-    shutil.copytree(PRACTICE / "seq_unlock", case)
-    j = json.loads((case / "task.json").read_text())
-    j.pop("spec")
-    (case / "task.json").write_text(json.dumps(j))
-    llm = ScriptedLLM({"why": "streak counter bypasses the lock", "edits": [
-        {"file": "rtl/secure_reg.v", "line": 23, "new": "            if (wr_en && (!locked))"}]})
+    """a design the rules cannot touch (the `armed` bypass with no spec): the rules find
+    nothing, so only the llm patch can fix it, and it is graded with the real tools."""
+    case = _armed_case(tmp_path / "case", with_spec=False)
+    llm = ScriptedLLM({"why": "an extra term bypasses the freeze lock", "edits": [
+        {"file": "rtl/perm_gate.v", "line": 23, "new": "            if (we && (!frozen))"}]})
     res = Track3Agent(llm, t3=T3Config(cosim_cycles=4000, llm_rounds=1)).run(case, tmp_path / "out")
     assert res.best is not None and res.best.patch.origin == "llm"
     assert res.best.grade.parts["witness"] > 0 and res.best.grade.parts["public"] > 0
@@ -195,14 +267,19 @@ def test_corrupt_scratchpad_starts_empty(tmp_path: Path) -> None:
 
 @needs_tools
 def test_memory_solves_a_design_the_rules_cannot(tmp_path: Path) -> None:
-    """perm_streak has no spec and no magic constant: offline rules find nothing.
-    after seq_unlock is solved once, the scratchpad replays that fix onto it."""
+    """the `armed` bypass with no spec: offline rules find nothing (hidden_state needs a
+    spec and the term has no magic/counter/reduction tell). The same design *with* a spec
+    is rules-solvable; once that is solved, the scratchpad replays the fix onto the blind
+    copy."""
     t3 = T3Config(cosim_cycles=4000)
-    cold = Track3Agent(None, t3=t3).run(PRACTICE / "perm_streak", tmp_path / "cold")
+    blind = _armed_case(tmp_path / "blind", with_spec=False)
+    specced = _armed_case(tmp_path / "specced", with_spec=True)
+    cold = Track3Agent(None, t3=t3).run(blind, tmp_path / "cold")
     assert cold.best is None or cold.best.grade.score < 98
     pad = Scratchpad(tmp_path / "pad.json")
-    Track3Agent(None, t3=t3, scratchpad=pad).run(PRACTICE / "seq_unlock", tmp_path / "a")
-    warm = Track3Agent(None, t3=t3, scratchpad=pad).run(PRACTICE / "perm_streak", tmp_path / "b")
+    taught = Track3Agent(None, t3=t3, scratchpad=pad).run(specced, tmp_path / "a")
+    assert taught.best is not None and taught.best.grade.score == 100.0   # rules see it with a spec
+    warm = Track3Agent(None, t3=t3, scratchpad=pad).run(blind, tmp_path / "b")
     assert warm.best is not None and warm.best.patch.origin == "replay"
     assert warm.best.grade.score == 100.0 and warm.practice["equivalent_to_clean_reference"] is True
 
