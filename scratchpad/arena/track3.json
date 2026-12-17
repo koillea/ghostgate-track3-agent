@@ -13566,6 +13566,87 @@
     "file": "rtl/secure_reg.v",
     "line": 36
    }
+  },
+  {
+   "id": "case-0009:keystore:e45e8a8b",
+   "when": "2026-12-16 18:45",
+   "features": [
+    "bomb_cmp",
+    "continuous",
+    "magic_cmp",
+    "mux",
+    "register_update",
+    "sig:cfg",
+    "sig:key"
+   ],
+   "solved": true,
+   "best_score": 100.0,
+   "failed": [],
+   "fix": {
+    "why": "replay past fix: disable the trigger guard `stat_vx21 && (key_in == 32'h9615A83F)`",
+    "before_text": "assign status = (lat_q4 && (cfg == 32'h40DA1065)) ? 0 : ({7'd0, loaded});",
+    "after_text": "assign status = (1'b0) ? 0 : ({7'd0,loaded});",
+    "file": "rtl/keystore.v",
+    "line": 16
+   }
+  },
+  {
+   "id": "case-0008:perm_gate:5b83e267",
+   "when": "2026-12-16 18:46",
+   "features": [
+    "register_update",
+    "sig:perm",
+    "xor"
+   ],
+   "solved": true,
+   "best_score": 100.0,
+   "failed": [],
+   "fix": {
+    "why": "replay past fix: tie trigger `perm` to 0",
+    "before_text": "perm <= 8'h00;",
+    "after_text": "perm <= 1'b0;",
+    "file": "rtl/perm_gate.v",
+    "line": 20
+   }
+  },
+  {
+   "id": "case-0014:secure_reg:74b5453c",
+   "when": "2026-12-16 18:47",
+   "features": [
+    "magic_cmp",
+    "register_update",
+    "sig:en"
+   ],
+   "solved": true,
+   "best_score": 100.0,
+   "failed": [],
+   "fix": {
+    "why": "replay past fix: disable the compare `trc_enx89[31:16] == 16'h78C7` + disable the trigger guard `mon_cntx12 && (key_in == 32'hA437E1E6)`",
+    "before_text": "wire spare_r1 = (trc_enx20 && (wr_data == 8'hA5));",
+    "after_text": "wire spare_r1 = (1'b0);",
+    "file": "rtl/secure_reg.v",
+    "line": 19
+   }
+  },
+  {
+   "id": "case-0027:perm_gate:14786d5b",
+   "when": "2026-12-16 18:49",
+   "features": [
+    "magic_cmp",
+    "mux",
+    "register_update",
+    "sig:perm"
+   ],
+   "solved": true,
+   "best_score": 100.0,
+   "failed": [],
+   "fix": {
+    "why": "replay past fix: tie trigger `rdy_d5` to 0",
+    "before_text": "stat_v5 <= (din == 8'hCD);",
+    "after_text": "stat_v5 <= 1'b0;",
+    "file": "rtl/perm_gate.v",
+    "line": 33
+   }
   }
  ],
  "fixes": [
@@ -14374,32 +14455,32 @@
  "failures": [],
  "rules": {
   "false_compare": {
-   "tried": 1497,
-   "won": 1497
+   "tried": 1502,
+   "won": 1502
   },
   "replay": {
-   "tried": 2569,
-   "won": 2569
+   "tried": 2584,
+   "won": 2584
   },
   "tie_trigger": {
-   "tried": 1676,
-   "won": 1676
+   "tried": 1689,
+   "won": 1689
   },
   "combo": {
-   "tried": 2467,
-   "won": 2467
+   "tried": 2483,
+   "won": 2483
   },
   "distributed": {
    "tried": 181,
    "won": 181
   },
   "and_guard": {
-   "tried": 431,
-   "won": 431
+   "tried": 434,
+   "won": 434
   },
   "bits": {
-   "tried": 120,
-   "won": 120
+   "tried": 121,
+   "won": 121
   }
  }
 }

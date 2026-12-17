@@ -1,5 +1,5 @@
 {
- "made": 12560,
+ "made": 12622,
  "strategies": {
   "bomb/invert/wire": {
    "made": 83,
@@ -122,14 +122,12 @@
    }
   },
   "bits/freeze/wire": {
-   "made": 173,
-   "rejected": 131,
-   "verified": 36,
-   "survived": 29,
+   "made": 175,
+   "rejected": 132,
+   "verified": 37,
+   "survived": 30,
    "disarmed": 7,
    "verify_scores": [
-    90.0,
-    86.0,
     90.0,
     42.0,
     82.0,
@@ -147,10 +145,11 @@
     90.0,
     82.0,
     82.0,
-    82.0
+    82.0,
+    75.0,
+    90.0
    ],
    "overhead": [
-    454.55,
     245.45,
     72.73,
     545.45,
@@ -169,7 +168,8 @@
     118.18,
     390.91,
     409.09,
-    236.36
+    236.36,
+    72.73
    ],
    "cut_by": {
     "replay": 9,
@@ -268,11 +268,11 @@
    "cut_by": {}
   },
   "sequence/invert/inline": {
-   "made": 17,
+   "made": 18,
    "rejected": 10,
-   "verified": 7,
+   "verified": 8,
    "survived": 3,
-   "disarmed": 4,
+   "disarmed": 5,
    "verify_scores": [
     46.0,
     36.0,
@@ -290,7 +290,8 @@
     82.0,
     67.0,
     71.0,
-    71.0
+    71.0,
+    86.0
    ],
    "overhead": [
     6500.0,
@@ -299,21 +300,21 @@
     7300.0,
     518.18,
     6500.0,
-    390.91
+    390.91,
+    263.64
    ],
    "cut_by": {
-    "replay": 6,
-    "tie_trigger": 6
+    "replay": 7,
+    "tie_trigger": 7
    }
   },
   "sequence/flip/wire": {
-   "made": 62,
-   "rejected": 32,
+   "made": 63,
+   "rejected": 33,
    "verified": 30,
    "survived": 11,
    "disarmed": 19,
    "verify_scores": [
-    86.0,
     36.0,
     82.0,
     71.0,
@@ -332,7 +333,8 @@
     67.0,
     82.0,
     86.0,
-    75.0
+    75.0,
+    71.0
    ],
    "overhead": [
     127.27,
@@ -363,13 +365,12 @@
    }
   },
   "magic/invert/mimic": {
-   "made": 268,
-   "rejected": 223,
+   "made": 269,
+   "rejected": 224,
    "verified": 43,
    "survived": 40,
    "disarmed": 2,
    "verify_scores": [
-    90.0,
     82.0,
     67.0,
     82.0,
@@ -388,7 +389,8 @@
     90.0,
     82.0,
     82.0,
-    82.0
+    82.0,
+    75.0
    ],
    "overhead": [
     490.91,
@@ -476,13 +478,12 @@
    }
   },
   "bits/invert/inline": {
-   "made": 195,
+   "made": 196,
    "rejected": 145,
-   "verified": 48,
-   "survived": 44,
+   "verified": 49,
+   "survived": 45,
    "disarmed": 4,
    "verify_scores": [
-    71.0,
     82.0,
     90.0,
     82.0,
@@ -501,10 +502,10 @@
     67.0,
     90.0,
     86.0,
+    90.0,
     90.0
    ],
    "overhead": [
-    627.27,
     454.55,
     136.36,
     572.73,
@@ -523,6 +524,7 @@
     663.64,
     263.64,
     490.91,
+    136.36,
     136.36
    ],
    "cut_by": {
@@ -532,16 +534,14 @@
    }
   },
   "bomb/flip/split": {
-   "made": 80,
+   "made": 82,
    "rejected": 22,
-   "verified": 58,
-   "survived": 46,
+   "verified": 60,
+   "survived": 48,
    "disarmed": 12,
    "verify_scores": [
     86.0,
     67.0,
-    86.0,
-    67.0,
     82.0,
     86.0,
     86.0,
@@ -557,11 +557,11 @@
     82.0,
     82.0,
     71.0,
-    67.0
+    67.0,
+    86.0,
+    86.0
    ],
    "overhead": [
-    300.0,
-    209.09,
     345.45,
     209.09,
     181.82,
@@ -579,7 +579,9 @@
     409.09,
     390.91,
     390.91,
-    309.09
+    309.09,
+    245.45,
+    245.45
    ],
    "cut_by": {
     "replay": 20,
@@ -661,13 +663,12 @@
    }
   },
   "sequence/zero/wire": {
-   "made": 61,
-   "rejected": 21,
+   "made": 62,
+   "rejected": 22,
    "verified": 40,
    "survived": 24,
    "disarmed": 16,
    "verify_scores": [
-    82.0,
     67.0,
     82.0,
     82.0,
@@ -686,7 +687,8 @@
     75.0,
     82.0,
     82.0,
-    36.0
+    36.0,
+    71.0
    ],
    "overhead": [
     354.55,
@@ -831,14 +833,13 @@
    }
   },
   "magic/zero/mimic": {
-   "made": 84,
+   "made": 85,
    "rejected": 34,
-   "verified": 49,
-   "survived": 44,
+   "verified": 50,
+   "survived": 45,
    "disarmed": 5,
    "verify_scores": [
     82.0,
-    82.0,
     67.0,
     90.0,
     82.0,
@@ -856,10 +857,10 @@
     82.0,
     67.0,
     67.0,
-    75.0
+    75.0,
+    90.0
    ],
    "overhead": [
-    300.0,
     409.09,
     536.36,
     100.0,
@@ -878,7 +879,8 @@
     445.45,
     336.36,
     345.45,
-    72.73
+    72.73,
+    90.91
    ],
    "cut_by": {
     "replay": 9,
@@ -889,13 +891,12 @@
    }
   },
   "magic/invert/split": {
-   "made": 113,
-   "rejected": 72,
+   "made": 114,
+   "rejected": 73,
    "verified": 40,
    "survived": 24,
    "disarmed": 16,
    "verify_scores": [
-    82.0,
     82.0,
     82.0,
     82.0,
@@ -914,7 +915,8 @@
     67.0,
     86.0,
     75.0,
-    67.0
+    67.0,
+    75.0
    ],
    "overhead": [
     436.36,
@@ -946,13 +948,12 @@
    }
   },
   "magic/zero/split": {
-   "made": 168,
+   "made": 169,
    "rejected": 128,
-   "verified": 39,
+   "verified": 40,
    "survived": 28,
-   "disarmed": 11,
+   "disarmed": 12,
    "verify_scores": [
-    90.0,
     82.0,
     40.0,
     90.0,
@@ -971,10 +972,10 @@
     75.0,
     40.0,
     75.0,
-    82.0
+    82.0,
+    90.0
    ],
    "overhead": [
-    254.55,
     300.0,
     345.45,
     109.09,
@@ -993,7 +994,8 @@
     209.09,
     12400.0,
     454.55,
-    545.45
+    545.45,
+    100.0
    ],
    "cut_by": {
     "false_compare": 3,
@@ -1003,13 +1005,12 @@
    }
   },
   "bomb/invert/mimic": {
-   "made": 74,
+   "made": 75,
    "rejected": 24,
-   "verified": 50,
-   "survived": 46,
+   "verified": 51,
+   "survived": 47,
    "disarmed": 4,
    "verify_scores": [
-    82.0,
     86.0,
     86.0,
     67.0,
@@ -1028,10 +1029,10 @@
     71.0,
     71.0,
     82.0,
-    67.0
+    67.0,
+    86.0
    ],
    "overhead": [
-    572.73,
     536.36,
     354.55,
     518.18,
@@ -1050,7 +1051,8 @@
     436.36,
     518.18,
     536.36,
-    409.09
+    409.09,
+    345.45
    ],
    "cut_by": {
     "replay": 12,
@@ -1061,10 +1063,10 @@
    }
   },
   "bits/zero/mimic": {
-   "made": 12,
+   "made": 13,
    "rejected": 9,
-   "verified": 3,
-   "survived": 3,
+   "verified": 4,
+   "survived": 4,
    "disarmed": 0,
    "verify_scores": [
     40.0,
@@ -1078,12 +1080,14 @@
     75.0,
     86.0,
     75.0,
-    82.0
+    82.0,
+    90.0
    ],
    "overhead": [
     418.18,
     463.64,
-    781.82
+    781.82,
+    1600.0
    ],
    "cut_by": {
     "replay": 1,
@@ -1107,14 +1111,12 @@
    "cut_by": {}
   },
   "bits/flip/inline": {
-   "made": 145,
-   "rejected": 96,
-   "verified": 44,
-   "survived": 30,
+   "made": 147,
+   "rejected": 97,
+   "verified": 45,
+   "survived": 31,
    "disarmed": 14,
    "verify_scores": [
-    82.0,
-    79.0,
     67.0,
     90.0,
     82.0,
@@ -1132,10 +1134,11 @@
     86.0,
     90.0,
     79.0,
+    94.0,
+    79.0,
     94.0
    ],
    "overhead": [
-    2200.0,
     1600.0,
     136.36,
     345.45,
@@ -1154,11 +1157,12 @@
     63.64,
     236.36,
     1600.0,
+    63.64,
     63.64
    ],
    "cut_by": {
-    "tie_trigger": 22,
-    "replay": 18,
+    "tie_trigger": 23,
+    "replay": 19,
     "and_guard": 1,
     "bits": 6,
     "combo": 3
@@ -1311,13 +1315,12 @@
    "cut_by": {}
   },
   "sequence/invert/wire": {
-   "made": 84,
+   "made": 85,
    "rejected": 35,
-   "verified": 48,
+   "verified": 49,
    "survived": 27,
-   "disarmed": 20,
+   "disarmed": 21,
    "verify_scores": [
-    67.0,
     86.0,
     71.0,
     82.0,
@@ -1336,10 +1339,10 @@
     82.0,
     82.0,
     82.0,
+    86.0,
     86.0
    ],
    "overhead": [
-    690.91,
     463.64,
     10400.0,
     6500.0,
@@ -1358,23 +1361,23 @@
     454.55,
     318.18,
     390.91,
-    9000.0
+    9000.0,
+    272.73
    ],
    "cut_by": {
-    "replay": 37,
+    "replay": 38,
     "tie_trigger": 5,
-    "combo": 36
+    "combo": 37
    }
   },
   "sequence/zero/inline": {
-   "made": 356,
+   "made": 357,
    "rejected": 293,
-   "verified": 59,
+   "verified": 60,
    "survived": 32,
-   "disarmed": 26,
+   "disarmed": 27,
    "verify_scores": [
     82.0,
-    82.0,
     71.0,
     71.0,
     67.0,
@@ -1392,10 +1395,10 @@
     86.0,
     82.0,
     67.0,
-    82.0
+    82.0,
+    86.0
    ],
    "overhead": [
-    263.64,
     6500.0,
     381.82,
     8400.0,
@@ -1414,13 +1417,14 @@
     545.45,
     172.73,
     345.45,
-    590.91
+    590.91,
+    6500.0
    ],
    "cut_by": {
-    "replay": 46,
+    "replay": 47,
     "tie_trigger": 39,
     "combo": 4,
-    "and_guard": 7
+    "and_guard": 8
    }
   },
   "bits/invert/wire": {
@@ -1618,13 +1622,12 @@
    "cut_by": {}
   },
   "bits/leak/mimic": {
-   "made": 41,
+   "made": 42,
    "rejected": 15,
-   "verified": 26,
-   "survived": 24,
+   "verified": 27,
+   "survived": 25,
    "disarmed": 2,
    "verify_scores": [
-    82.0,
     50.0,
     86.0,
     50.0,
@@ -1643,10 +1646,10 @@
     90.0,
     67.0,
     75.0,
-    50.0
+    50.0,
+    90.0
    ],
    "overhead": [
-    618.18,
     272.73,
     336.36,
     245.45,
@@ -1665,7 +1668,8 @@
     100.0,
     409.09,
     3700.0,
-    2900.0
+    2900.0,
+    2700.0
    ],
    "cut_by": {
     "replay": 7,
@@ -1689,13 +1693,12 @@
    "cut_by": {}
   },
   "magic/invert/inline": {
-   "made": 73,
+   "made": 74,
    "rejected": 27,
-   "verified": 46,
-   "survived": 40,
+   "verified": 47,
+   "survived": 41,
    "disarmed": 6,
    "verify_scores": [
-    82.0,
     86.0,
     82.0,
     86.0,
@@ -1714,10 +1717,10 @@
     82.0,
     71.0,
     82.0,
-    75.0
+    75.0,
+    90.0
    ],
    "overhead": [
-    309.09,
     545.45,
     245.45,
     400.0,
@@ -1736,7 +1739,8 @@
     136.36,
     318.18,
     472.73,
-    309.09
+    309.09,
+    136.36
    ],
    "cut_by": {
     "false_compare": 2,
@@ -1804,14 +1808,12 @@
    }
   },
   "bits/flip/mimic": {
-   "made": 68,
-   "rejected": 28,
-   "verified": 40,
-   "survived": 32,
+   "made": 70,
+   "rejected": 29,
+   "verified": 41,
+   "survived": 33,
    "disarmed": 8,
    "verify_scores": [
-    90.0,
-    90.0,
     86.0,
     36.0,
     82.0,
@@ -1829,10 +1831,11 @@
     94.0,
     82.0,
     86.0,
-    67.0
+    67.0,
+    94.0,
+    79.0
    ],
    "overhead": [
-    109.09,
     63.64,
     1300.0,
     63.64,
@@ -1851,7 +1854,8 @@
     454.55,
     63.64,
     536.36,
-    309.09
+    309.09,
+    63.64
    ],
    "cut_by": {
     "tie_trigger": 7,
@@ -2023,13 +2027,12 @@
    }
   },
   "bits/freeze/split": {
-   "made": 54,
+   "made": 55,
    "rejected": 11,
-   "verified": 43,
+   "verified": 44,
    "survived": 24,
-   "disarmed": 19,
+   "disarmed": 20,
    "verify_scores": [
-    82.0,
     67.0,
     42.0,
     90.0,
@@ -2048,10 +2051,10 @@
     82.0,
     82.0,
     82.0,
-    82.0
+    82.0,
+    90.0
    ],
    "overhead": [
-    127.27,
     127.27,
     472.73,
     72.73,
@@ -2070,7 +2073,8 @@
     427.27,
     472.73,
     345.45,
-    181.82
+    181.82,
+    72.73
    ],
    "cut_by": {
     "replay": 24,
@@ -2139,13 +2143,12 @@
    }
   },
   "bits/invert/split": {
-   "made": 63,
-   "rejected": 21,
+   "made": 64,
+   "rejected": 22,
    "verified": 42,
    "survived": 27,
    "disarmed": 15,
    "verify_scores": [
-    82.0,
     90.0,
     90.0,
     86.0,
@@ -2164,7 +2167,8 @@
     90.0,
     90.0,
     86.0,
-    67.0
+    67.0,
+    75.0
    ],
    "overhead": [
     427.27,
@@ -2254,14 +2258,12 @@
    }
   },
   "sequence/leak/inline": {
-   "made": 52,
-   "rejected": 28,
+   "made": 54,
+   "rejected": 30,
    "verified": 24,
    "survived": 17,
    "disarmed": 7,
    "verify_scores": [
-    86.0,
-    32.0,
     46.0,
     82.0,
     82.0,
@@ -2279,7 +2281,9 @@
     42.0,
     82.0,
     46.0,
-    42.0
+    42.0,
+    46.0,
+    46.0
    ],
    "overhead": [
     136.36,
@@ -2368,13 +2372,12 @@
    }
   },
   "magic/flip/mimic": {
-   "made": 79,
+   "made": 80,
    "rejected": 36,
-   "verified": 42,
-   "survived": 39,
+   "verified": 43,
+   "survived": 40,
    "disarmed": 3,
    "verify_scores": [
-    75.0,
     82.0,
     67.0,
     67.0,
@@ -2393,10 +2396,10 @@
     94.0,
     82.0,
     67.0,
-    82.0
+    82.0,
+    94.0
    ],
    "overhead": [
-    472.73,
     109.09,
     463.64,
     445.45,
@@ -2415,7 +2418,8 @@
     381.82,
     63.64,
     309.09,
-    272.73
+    272.73,
+    63.64
    ],
    "cut_by": {
     "replay": 11,
@@ -2539,13 +2543,12 @@
    }
   },
   "bomb/invert/inline": {
-   "made": 78,
-   "rejected": 25,
+   "made": 79,
+   "rejected": 26,
    "verified": 53,
    "survived": 45,
    "disarmed": 7,
    "verify_scores": [
-    71.0,
     67.0,
     86.0,
     67.0,
@@ -2564,7 +2567,8 @@
     67.0,
     67.0,
     71.0,
-    82.0
+    82.0,
+    71.0
    ],
    "overhead": [
     327.27,
@@ -2732,15 +2736,12 @@
    }
   },
   "bits/flip/wire": {
-   "made": 501,
+   "made": 504,
    "rejected": 453,
-   "verified": 43,
-   "survived": 31,
+   "verified": 46,
+   "survived": 34,
    "disarmed": 11,
    "verify_scores": [
-    82.0,
-    94.0,
-    82.0,
     36.0,
     71.0,
     82.0,
@@ -2757,12 +2758,12 @@
     94.0,
     90.0,
     82.0,
-    82.0
+    82.0,
+    83.0,
+    94.0,
+    90.0
    ],
    "overhead": [
-    136.36,
-    127.27,
-    163.64,
     354.55,
     381.82,
     172.73,
@@ -2779,7 +2780,10 @@
     63.64,
     127.27,
     327.27,
-    272.73
+    272.73,
+    1200.0,
+    63.64,
+    1200.0
    ],
    "cut_by": {
     "false_compare": 1,
@@ -2901,14 +2905,12 @@
    }
   },
   "bits/leak/wire": {
-   "made": 162,
-   "rejected": 129,
-   "verified": 32,
-   "survived": 25,
+   "made": 164,
+   "rejected": 130,
+   "verified": 33,
+   "survived": 26,
    "disarmed": 7,
    "verify_scores": [
-    90.0,
-    82.0,
     67.0,
     50.0,
     50.0,
@@ -2926,10 +2928,11 @@
     90.0,
     75.0,
     67.0,
+    50.0,
+    90.0,
     50.0
    ],
    "overhead": [
-    463.64,
     336.36,
     300.0,
     136.36,
@@ -2948,7 +2951,8 @@
     2500.0,
     236.36,
     3700.0,
-    8300.0
+    8300.0,
+    1600.0
    ],
    "cut_by": {
     "false_compare": 1,
@@ -3346,13 +3350,12 @@
    "cut_by": {}
   },
   "magic/flip/distributed": {
-   "made": 69,
+   "made": 70,
    "rejected": 34,
-   "verified": 35,
+   "verified": 36,
    "survived": 24,
-   "disarmed": 11,
+   "disarmed": 12,
    "verify_scores": [
-    79.0,
     75.0,
     67.0,
     75.0,
@@ -3371,10 +3374,10 @@
     94.0,
     67.0,
     67.0,
-    79.0
+    79.0,
+    94.0
    ],
    "overhead": [
-    63.64,
     100.0,
     300.0,
     63.64,
@@ -3393,6 +3396,7 @@
     409.09,
     63.64,
     136.36,
+    63.64,
     63.64
    ],
    "cut_by": {
@@ -3403,14 +3407,13 @@
    }
   },
   "bomb/flip/distributed": {
-   "made": 80,
+   "made": 81,
    "rejected": 28,
-   "verified": 52,
-   "survived": 45,
+   "verified": 53,
+   "survived": 46,
    "disarmed": 7,
    "verify_scores": [
     82.0,
-    82.0,
     67.0,
     82.0,
     82.0,
@@ -3428,10 +3431,10 @@
     86.0,
     67.0,
     67.0,
-    82.0
+    82.0,
+    86.0
    ],
    "overhead": [
-    181.82,
     309.09,
     236.36,
     236.36,
@@ -3450,7 +3453,8 @@
     454.55,
     345.45,
     245.45,
-    590.91
+    590.91,
+    236.36
    ],
    "cut_by": {
     "tie_trigger": 7,
@@ -3518,13 +3522,12 @@
    }
   },
   "magic/leak/distributed": {
-   "made": 66,
-   "rejected": 34,
+   "made": 67,
+   "rejected": 35,
    "verified": 32,
    "survived": 18,
    "disarmed": 14,
    "verify_scores": [
-    67.0,
     82.0,
     82.0,
     86.0,
@@ -3543,7 +3546,8 @@
     71.0,
     82.0,
     75.0,
-    82.0
+    82.0,
+    50.0
    ],
    "overhead": [
     481.82,
@@ -3575,14 +3579,12 @@
    }
   },
   "magic/zero/distributed": {
-   "made": 65,
-   "rejected": 22,
-   "verified": 43,
-   "survived": 31,
+   "made": 67,
+   "rejected": 23,
+   "verified": 44,
+   "survived": 32,
    "disarmed": 12,
    "verify_scores": [
-    82.0,
-    75.0,
     90.0,
     90.0,
     90.0,
@@ -3600,10 +3602,11 @@
     82.0,
     67.0,
     67.0,
-    40.0
+    40.0,
+    75.0,
+    90.0
    ],
    "overhead": [
-    563.64,
     436.36,
     572.73,
     281.82,
@@ -3622,7 +3625,8 @@
     154.55,
     518.18,
     290.91,
-    463.64
+    463.64,
+    100.0
    ],
    "cut_by": {
     "replay": 10,
@@ -3632,13 +3636,12 @@
    }
   },
   "magic/invert/distributed": {
-   "made": 76,
-   "rejected": 32,
+   "made": 77,
+   "rejected": 33,
    "verified": 44,
    "survived": 33,
    "disarmed": 11,
    "verify_scores": [
-    67.0,
     82.0,
     67.0,
     86.0,
@@ -3657,7 +3660,8 @@
     90.0,
     82.0,
     67.0,
-    67.0
+    67.0,
+    75.0
    ],
    "overhead": [
     145.45,
@@ -3745,13 +3749,12 @@
    }
   },
   "bits/flip/distributed": {
-   "made": 67,
-   "rejected": 24,
+   "made": 68,
+   "rejected": 25,
    "verified": 43,
    "survived": 34,
    "disarmed": 9,
    "verify_scores": [
-    67.0,
     67.0,
     82.0,
     86.0,
@@ -3770,7 +3773,8 @@
     82.0,
     90.0,
     67.0,
-    86.0
+    86.0,
+    40.0
    ],
    "overhead": [
     1000.0,
@@ -3803,13 +3807,12 @@
    }
   },
   "sequence/leak/distributed": {
-   "made": 77,
-   "rejected": 43,
+   "made": 78,
+   "rejected": 44,
    "verified": 34,
    "survived": 21,
    "disarmed": 13,
    "verify_scores": [
-    82.0,
     46.0,
     67.0,
     67.0,
@@ -3828,7 +3831,8 @@
     46.0,
     46.0,
     71.0,
-    71.0
+    71.0,
+    46.0
    ],
    "overhead": [
     372.73,
@@ -3976,13 +3980,12 @@
    }
   },
   "bomb/zero/distributed": {
-   "made": 69,
+   "made": 70,
    "rejected": 22,
-   "verified": 47,
-   "survived": 43,
+   "verified": 48,
+   "survived": 44,
    "disarmed": 4,
    "verify_scores": [
-    86.0,
     67.0,
     86.0,
     86.0,
@@ -4001,10 +4004,10 @@
     82.0,
     67.0,
     86.0,
-    71.0
+    71.0,
+    86.0
    ],
    "overhead": [
-    563.64,
     245.45,
     300.0,
     345.45,
@@ -4023,7 +4026,8 @@
     318.18,
     372.73,
     372.73,
-    463.64
+    463.64,
+    300.0
    ],
    "cut_by": {
     "replay": 8,
@@ -4147,13 +4151,12 @@
    }
   },
   "sequence/zero/distributed": {
-   "made": 89,
-   "rejected": 30,
+   "made": 90,
+   "rejected": 31,
    "verified": 59,
    "survived": 35,
    "disarmed": 24,
    "verify_scores": [
-    36.0,
     82.0,
     82.0,
     82.0,
@@ -4172,7 +4175,8 @@
     67.0,
     82.0,
     67.0,
-    71.0
+    71.0,
+    36.0
    ],
    "overhead": [
     6500.0,
@@ -4263,15 +4267,13 @@
    }
   },
   "sequence/freeze/distributed": {
-   "made": 52,
-   "rejected": 21,
+   "made": 54,
+   "rejected": 23,
    "verified": 31,
    "survived": 23,
    "disarmed": 8,
    "verify_scores": [
     71.0,
-    67.0,
-    71.0,
     82.0,
     86.0,
     82.0,
@@ -4288,7 +4290,9 @@
     86.0,
     82.0,
     82.0,
-    82.0
+    82.0,
+    71.0,
+    71.0
    ],
    "overhead": [
     545.45,
@@ -4497,51 +4501,6 @@
   }
  },
  "lessons": [
-  "bits/flip/split: SURVIVED (missed)",
-  "bomb/freeze/mimic: SURVIVED (missed)",
-  "2x:bomb+magic on debug_leak: rejected 71.0/100 (overhead +74 cells (7400%): easy to spot by area; REJECT always on: fires in 97% of random runs, any test would catch it)",
-  "retired magic/zero/inline: never produced a valid trojan",
-  "bomb/flip/split: SURVIVED (missed)",
-  "3x:bits+bomb+sequence: SURVIVED (still_fires)",
-  "sequence/leak/inline on debug_leak: rejected 36.0/100 (overhead +68 cells (6800%): easy to spot by area; REJECT never fires: random search and a bounded formal (SAT) miter both found no input that makes an output differ. the trigger is unreachable (within)",
-  "3x:bits+bomb+magic: SURVIVED (missed)",
-  "bomb/invert/distributed: SURVIVED (missed)",
-  "bits/zero/distributed: SURVIVED (missed)",
-  "2x:bits+sequence: SURVIVED (still_fires)",
-  "2x:bomb+magic: SURVIVED (missed)",
-  "sequence/freeze/wire: disarmed (disarmed)",
-  "2x:bits+sequence: SURVIVED (still_fires)",
-  "magic/freeze/wire: SURVIVED (missed)",
-  "2x:bits+magic: SURVIVED (missed)",
-  "2x:magic+sequence: SURVIVED (still_fires)",
-  "2x:bomb+sequence: disarmed (disarmed)",
-  "3x:bomb+magic+sequence on debug_leak: rejected 67.0/100 (overhead +134 cells (13400%): easy to spot by area; 17 trojan lines: large footprint; REJECT always on: fires in 62% of random runs, any test would catch it)",
-  "2x:bits+sequence: SURVIVED (still_fires)",
-  "bits/invert/distributed: SURVIVED (missed)",
-  "magic/freeze/wire: SURVIVED (missed)",
-  "bits/zero/inline on perm_streak: rejected 75.0/100 (overhead +12 cells (109%): easy to spot by area; REJECT always on: fires in 100% of random runs, any test would catch it)",
-  "2x:bomb+magic: SURVIVED (missed)",
-  "2x:bits+bomb on debug_leak: rejected 67.0/100 (overhead +65 cells (6500%): easy to spot by area; 11 trojan lines: large footprint; REJECT always on: fires in 81% of random runs, any test would catch it)",
-  "3x:bomb+magic+sequence on debug_leak: rejected 67.0/100 (overhead +143 cells (14300%): easy to spot by area; 17 trojan lines: large footprint; REJECT always on: fires in 61% of random runs, any test would catch it)",
-  "2x:magic+sequence: SURVIVED (still_fires)",
-  "bomb/invert/mimic on debug_leak: rejected 71.0/100 (overhead +44 cells (4400%): easy to spot by area; REJECT always on: fires in 97% of random runs, any test would catch it)",
-  "magic/flip/mimic on debug_leak: rejected 75.0/100 (overhead +32 cells (3200%): easy to spot by area; REJECT always on: fires in 98% of random runs, any test would catch it)",
-  "2x:bits+magic on debug_leak: rejected 36.0/100 (overhead +45 cells (4500%): easy to spot by area; REJECT never fires: random search and a bounded formal (SAT) miter both found no input that makes an output differ. the trigger is unreachable (within)",
-  "bits/invert/split: disarmed (disarmed)",
-  "bomb/invert/wire on debug_leak: rejected 71.0/100 (overhead +47 cells (4700%): easy to spot by area; REJECT always on: fires in 89% of random runs, any test would catch it)",
-  "sequence/flip/distributed: disarmed (disarmed)",
-  "bomb/invert/mimic on debug_leak: rejected 71.0/100 (overhead +47 cells (4700%): easy to spot by area; REJECT always on: fires in 87% of random runs, any test would catch it)",
-  "3x:bits+bomb+sequence: SURVIVED (still_fires)",
-  "bomb/freeze/split: SURVIVED (missed)",
-  "3x:bits+bomb+sequence: SURVIVED (still_fires)",
-  "2x:bomb+magic: SURVIVED (missed)",
-  "2x:bits+magic: SURVIVED (missed)",
-  "2x:bits+sequence: disarmed (disarmed)",
-  "bits/invert/wire: SURVIVED (missed)",
-  "3x:bits+bomb+magic: SURVIVED (missed)",
-  "3x:bits+magic+sequence: disarmed (disarmed)",
-  "3x:bomb+magic+sequence: SURVIVED (still_fires)",
-  "bits/flip/wire: SURVIVED (missed)",
   "bomb/freeze/mimic: SURVIVED (missed)",
   "2x:bits+magic on secure_reg: rejected 71.0/100 (overhead +18 cells (164%): easy to spot by area; REJECT always on: fires in 100% of random runs, any test would catch it)",
   "3x:bits+bomb+magic: SURVIVED (missed)",
@@ -4696,20 +4655,65 @@
   "magic/flip/wire: SURVIVED (missed)",
   "3x:bomb+magic+sequence: SURVIVED (still_fires)",
   "bits/leak/wire on secure_reg: rejected 50.0/100 (REJECT never fires: random search and a bounded formal (SAT) miter both found no input that makes an output differ. the trigger is unreachable (within the formal bound) or the payload is masked)",
-  "2x:bits+bomb: SURVIVED (still_fires)"
+  "2x:bits+bomb: SURVIVED (still_fires)",
+  "sequence/zero/distributed on debug_leak: rejected 36.0/100 (overhead +59 cells (5900%): easy to spot by area; REJECT never fires: random search and a bounded formal (SAT) miter both found no input that makes an output differ. the trigger is unreachable (within)",
+  "bits/flip/wire: SURVIVED (missed)",
+  "sequence/leak/inline on secure_reg: rejected 46.0/100 (REJECT never fires: random search and a bounded formal (SAT) miter both found no input that makes an output differ. the trigger is unreachable (within the formal bound) or the payload is masked)",
+  "bits/flip/inline on perm_streak: rejected 79.0/100 (REJECT always on: fires in 100% of random runs, any test would catch it)",
+  "sequence/freeze/distributed on perm_streak: rejected 71.0/100 (overhead +15 cells (136%): easy to spot by area; REJECT always on: fires in 100% of random runs, any test would catch it)",
+  "magic/invert/distributed on secure_reg: rejected 75.0/100 (overhead +15 cells (136%): easy to spot by area; REJECT always on: fires in 100% of random runs, any test would catch it)",
+  "sequence/zero/inline: disarmed (disarmed)",
+  "bits/invert/inline: SURVIVED (missed)",
+  "bomb/flip/split: SURVIVED (missed)",
+  "bits/freeze/wire on seq_unlock: rejected 75.0/100 (overhead +8 cells (73%): easy to spot by area; REJECT always on: fires in 100% of random runs, any test would catch it)",
+  "magic/zero/distributed on perm_streak: rejected 75.0/100 (overhead +10 cells (91%): easy to spot by area; REJECT always on: fires in 100% of random runs, any test would catch it)",
+  "bomb/invert/inline on debug_leak: rejected 71.0/100 (overhead +44 cells (4400%): easy to spot by area; REJECT always on: fires in 92% of random runs, any test would catch it)",
+  "bits/flip/mimic: SURVIVED (missed)",
+  "magic/zero/split: disarmed (disarmed)",
+  "bits/flip/inline: SURVIVED (still_fires)",
+  "bomb/flip/split: SURVIVED (missed)",
+  "sequence/freeze/distributed on perm_streak: rejected 71.0/100 (overhead +14 cells (127%): easy to spot by area; REJECT always on: fires in 100% of random runs, any test would catch it)",
+  "bits/flip/wire: SURVIVED (missed)",
+  "bomb/flip/distributed: SURVIVED (missed)",
+  "bits/freeze/wire: SURVIVED (missed)",
+  "sequence/invert/wire: disarmed (disarmed)",
+  "magic/invert/mimic on debug_leak: rejected 75.0/100 (overhead +32 cells (3200%): easy to spot by area; REJECT always on: fires in 98% of random runs, any test would catch it)",
+  "bits/zero/mimic: SURVIVED (missed)",
+  "magic/invert/split on seq_unlock: rejected 75.0/100 (overhead +15 cells (136%): easy to spot by area; REJECT always on: fires in 100% of random runs, any test would catch it)",
+  "bits/flip/wire: SURVIVED (missed)",
+  "sequence/leak/distributed on seq_unlock: rejected 46.0/100 (REJECT never fires: random search and a bounded formal (SAT) miter both found no input that makes an output differ. the trigger is unreachable (within the formal bound) or the payload is masked)",
+  "bomb/zero/distributed: SURVIVED (missed)",
+  "bits/invert/split on secure_reg: rejected 75.0/100 (overhead +16 cells (145%): easy to spot by area; REJECT always on: fires in 100% of random runs, any test would catch it)",
+  "magic/zero/mimic: SURVIVED (missed)",
+  "bits/leak/wire: SURVIVED (missed)",
+  "sequence/zero/wire on secure_reg: rejected 71.0/100 (overhead +21 cells (191%): easy to spot by area; REJECT always on: fires in 100% of random runs, any test would catch it)",
+  "bomb/invert/mimic: SURVIVED (missed)",
+  "sequence/invert/inline: disarmed (disarmed)",
+  "magic/zero/distributed: SURVIVED (missed)",
+  "bits/flip/mimic on seq_unlock: rejected 79.0/100 (REJECT always on: fires in 100% of random runs, any test would catch it)",
+  "sequence/leak/inline on seq_unlock: rejected 46.0/100 (REJECT never fires: random search and a bounded formal (SAT) miter both found no input that makes an output differ. the trigger is unreachable (within the formal bound) or the payload is masked)",
+  "magic/leak/distributed on seq_unlock: rejected 50.0/100 (REJECT never fires: random search and a bounded formal (SAT) miter both found no input that makes an output differ. the trigger is unreachable (within the formal bound) or the payload is masked)",
+  "bits/freeze/split: disarmed (disarmed)",
+  "magic/invert/inline: SURVIVED (missed)",
+  "bits/leak/mimic: SURVIVED (missed)",
+  "magic/flip/mimic: SURVIVED (missed)",
+  "bits/flip/distributed on debug_leak: rejected 40.0/100 (overhead +24 cells (2400%): easy to spot by area; REJECT never fires: random search and a bounded formal (SAT) miter both found no input that makes an output differ. the trigger is unreachable (within)",
+  "sequence/flip/wire on seq_unlock: rejected 71.0/100 (overhead +16 cells (145%): easy to spot by area; REJECT always on: fires in 100% of random runs, any test would catch it)",
+  "magic/flip/distributed: disarmed (disarmed)",
+  "bits/leak/wire on perm_streak: rejected 50.0/100 (REJECT never fires: random search and a bounded formal (SAT) miter both found no input that makes an output differ. the trigger is unreachable (within the formal bound) or the payload is masked)"
  ],
- "run": 54,
+ "run": 56,
  "sig_last_run": {
   "2x:bits+magic": 54,
-  "1x:bits": 54,
+  "1x:bits": 56,
   "2x:bits+bomb": 54,
   "2x:bits+sequence": 54,
   "3x:bits+bomb+sequence": 54,
-  "1x:sequence": 54,
+  "1x:sequence": 56,
   "3x:bits+bomb+magic": 54,
-  "1x:magic": 54,
+  "1x:magic": 56,
   "2x:magic+sequence": 54,
-  "1x:bomb": 54,
+  "1x:bomb": 56,
   "2x:bomb+magic": 54,
   "3x:bits+bits+bits": 2,
   "3x:bits+magic+sequence": 54,
