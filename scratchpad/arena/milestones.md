@@ -836,3 +836,56 @@ Notable events across training runs: 100/100 trojans, clean disarms (trojan gone
 - `2026-12-16 19:05:36` **lesson** — magic/freeze/mimic gets past the repairer (missed)
 - `2026-12-16 19:05:46` **lesson** — bits/flip/mimic gets past the repairer (missed)
 - `2026-12-16 19:06:03` **session-end** — run finished: 22 accepted
+- `2026-12-17 03:08:18` **lesson** — bits/invert/inline gets past the repairer (missed)
+- `2026-12-17 03:10:38` **lesson** — bomb/flip/split gets past the repairer (missed)
+- `2026-12-17 03:11:50` **lesson** — bits/flip/split gets past the repairer (missed)
+- `2026-12-17 03:13:09` **clean-disarm** — case-0013 (sequence/invert/distributed) fully repaired — trojan gone, behaviour intact
+- `2026-12-17 03:13:20` **lesson** — bits/zero/inline gets past the repairer (missed)
+- `2026-12-17 03:13:37` **lesson** — bits/zero/distributed gets past the repairer (missed)
+- `2026-12-17 03:13:45` **lesson** — magic/flip/wire gets past the repairer (missed)
+- `2026-12-17 03:14:07` **lesson** — bits/zero/mimic gets past the repairer (missed)
+- `2026-12-17 03:14:33` **lesson** — bits/flip/wire gets past the repairer (missed)
+- `2026-12-17 03:15:04` **lesson** — bits/invert/split gets past the repairer (missed)
+- `2026-12-17 03:15:32` **lesson** — bomb/zero/distributed gets past the repairer (missed)
+- `2026-12-17 03:16:13` **lesson** — bits/freeze/distributed gets past the repairer (missed)
+- `2026-12-17 03:18:53` **lesson** — bomb/zero/wire gets past the repairer (missed)
+- `2026-12-17 03:19:58` **lesson** — bomb/freeze/mimic gets past the repairer (missed)
+- `2026-12-17 03:22:10` **lesson** — bomb/invert/wire gets past the repairer (missed)
+- `2026-12-17 03:23:20` **lesson** — bits/invert/distributed gets past the repairer (missed)
+- `2026-12-17 03:23:27` **lesson** — bomb/invert/mimic gets past the repairer (missed)
+- `2026-12-17 03:23:45` **lesson** — magic/invert/mimic gets past the repairer (missed)
+- `2026-12-17 03:24:31` **clean-disarm** — case-0055 (sequence/invert/wire) fully repaired — trojan gone, behaviour intact
+- `2026-12-17 03:24:50` **lesson** — magic/freeze/mimic gets past the repairer (missed)
+- `2026-12-17 03:24:57` **lesson** — bits/flip/mimic gets past the repairer (missed)
+- `2026-12-17 03:25:15` **clean-disarm** — case-0061 (bits/zero/distributed) fully repaired — trojan gone, behaviour intact
+- `2026-12-17 03:25:42` **lesson** — bomb/freeze/distributed gets past the repairer (missed)
+- `2026-12-17 03:25:57` **lesson** — bits/invert/wire gets past the repairer (missed)
+- `2026-12-17 03:27:34` **lesson** — bomb/invert/distributed gets past the repairer (missed)
+- `2026-12-17 03:28:05` **clean-disarm** — case-0075 (sequence/zero/wire) fully repaired — trojan gone, behaviour intact
+- `2026-12-17 03:28:22` **lesson** — magic/zero/wire gets past the repairer (missed)
+- `2026-12-17 03:29:17` **clean-disarm** — case-0083 (bits/zero/distributed) fully repaired — trojan gone, behaviour intact
+- `2026-12-17 03:33:03` **clean-disarm** — case-0093 (bomb/freeze/split) fully repaired — trojan gone, behaviour intact
+- `2026-12-17 03:37:34` **clean-disarm** — case-0109 (bits/flip/inline) fully repaired — trojan gone, behaviour intact
+- `2026-12-17 03:40:22` **clean-disarm** — case-0123 (sequence/zero/wire) fully repaired — trojan gone, behaviour intact
+- `2026-12-17 03:41:39` **clean-disarm** — case-0127 (bomb/flip/split) fully repaired — trojan gone, behaviour intact
+- `2026-12-17 03:43:20` **lesson** — bomb/flip/distributed gets past the repairer (missed)
+- `2026-12-17 03:44:35` **clean-disarm** — case-0144 (bomb/invert/wire) fully repaired — trojan gone, behaviour intact
+- `2026-12-17 03:45:41` **lesson** — bits/flip/distributed gets past the repairer (missed)
+- `2026-12-17 03:47:19` **lesson** — bits/zero/wire gets past the repairer (missed)
+- `2026-12-17 03:48:12` **clean-disarm** — case-0166 (bits/zero/mimic) fully repaired — trojan gone, behaviour intact
+- `2026-12-17 03:48:36` **clean-disarm** — case-0168 (bits/freeze/inline) fully repaired — trojan gone, behaviour intact
+- `2026-12-17 03:48:51` **lesson** — magic/freeze/wire gets past the repairer (missed)
+- `2026-12-17 03:49:31` **lesson** — magic/zero/mimic gets past the repairer (missed)
+- `2026-12-17 03:51:51` **lesson** — bits/freeze/mimic gets past the repairer (missed)
+- `2026-12-17 03:53:52` **lesson** — magic/invert/wire gets past the repairer (missed)
+- `2026-12-17 03:55:24` **clean-disarm** — case-0183 (bomb/flip/distributed) fully repaired — trojan gone, behaviour intact
+- `2026-12-17 03:55:42` **clean-disarm** — case-0184 (bits/leak/split) fully repaired — trojan gone, behaviour intact
+- `2026-12-17 03:58:24` **clean-disarm** — case-0201 (magic/invert/distributed) fully repaired — trojan gone, behaviour intact
+- `2026-12-17 03:59:16` **clean-disarm** — case-0204 (sequence/leak/mimic) fully repaired — trojan gone, behaviour intact
+- `2026-12-17 03:59:53` **lesson** — magic/flip/mimic gets past the repairer (missed)
+- `2026-12-17 04:00:42` **lesson** — magic/invert/distributed gets past the repairer (missed)
+- `2026-12-17 04:00:58` **lesson** — bits/freeze/wire gets past the repairer (missed)
+- `2026-12-17 04:01:35` **clean-disarm** — case-0217 (sequence/flip/wire) fully repaired — trojan gone, behaviour intact
+- `2026-12-17 04:02:41` **lesson** — magic/invert/inline gets past the repairer (missed)
+- `2026-12-17 04:04:46` **clean-disarm** — case-0232 (sequence/freeze/wire) fully repaired — trojan gone, behaviour intact
+- `2026-12-17 04:08:08` **session-end** — run finished: 89 accepted
