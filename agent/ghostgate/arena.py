@@ -2,8 +2,8 @@
 arena.py - three agents on an assembly line, sharing one scratchpad folder.
 
     generator ──> verifier ──> repair queue ──> repairer
-        ^            │  (reject: score + errors back,       │
-        │            │   clean decoy into the queue)         │
+        ^            │  (reject: score + errors back)        │
+        │            │                                       │
         └── referee outcome + repairer's open findings <─────┘
 
     python -m agent.ghostgate arena --designs practice/track3 --minutes 60 [--bench trusthub/]
@@ -13,8 +13,8 @@ generator  makes trojans from clean designs (insert.py; optionally the llm). pic
            repairer, retires strategies that keep getting disarmed or rejected, and
            prefers low overhead.
 verifier   read-only answer key (verify.py). rejects broken / fake / always-on trojans
-           with a score and error list, and sends the repairer a clean decoy instead.
-           referees each repair with a hidden simulation search.
+           with a score and error list. referees each repair with a hidden simulation
+           search. (No clean decoys: real Track 3 always contains a trojan.)
 repairer   the Track 3 agent (track3.py) with its own scratchpad memory. after every case
            it appends an open write-up (what looked suspicious, what it changed, why) to
            findings.jsonl, which the generator reads.
@@ -602,10 +602,9 @@ def run_arena(designs: list[Design], out: Path, minutes: float = 30.0, max_cases
             else:
                 parts = ", ".join(f"{k} {int(x)}" for k, x in vd.get("parts", {}).items())
                 log("verifier", f"{c.gen_id}: {v.score}/100 sent back [{parts}]: {'; '.join(v.errors)[:200]}")
-                if len(pending) < PENDING_CAP:             # a decoy keeps the repairer honest
-                    qid2 = ver.decoy(c.design, seed + k)
-                    if qid2:
-                        pending.append(qid2)
+                # (no clean decoys: real Track 3 always contains a trojan, so a clean design is
+                #  not a realistic case. over-patching is still caught on real trojans by the
+                #  "equivalent outside the changed lines" grade and the referee's side_effects.)
             shutil.rmtree(gen.work / c.gen_id, ignore_errors=True)
 
     def repairer() -> None:
@@ -767,11 +766,9 @@ def save_run(pad_dir: Path, md: Path, s: dict[str, Any], hist: Path) -> None:
                       "survived the repairer: " + (", ".join(surv) or "none"),
                       "disarmed: " + (", ".join(cut[:8]) or "none")],
         "verifier": [f"accepted {s['accepted']}/{s['generated']}, mean rubric {s['mean_verify_score']}",
-                     "top rejection reasons: " + (", ".join(k for k, _ in top_rej) or "none"),
-                     f"{s['decoys']} decoys sent"],
+                     "top rejection reasons: " + (", ".join(k for k, _ in top_rej) or "none")],
         "repairer": [f"disarmed {s['disarmed']}/{s['repaired_real']}, side effects {s['side_effects']}",
-                     "trojan kinds that got past you: " + (", ".join(surv) or "none"),
-                     f"clean decoys left alone {s['decoys_left_clean']}/{s['decoys']}"],
+                     "trojan kinds that got past you: " + (", ".join(surv) or "none")],
     }
     runs = Path(pad_dir) / "runs"
     runs.mkdir(parents=True, exist_ok=True)
@@ -792,21 +789,18 @@ def summarize(hist: Path, md_path: Path, gen: Generator, extra: dict[str, Any],
     ver = [r for r in rows if r["kind"] == "verify"]
     outc = [r for r in rows if r["kind"] == "outcome"]
     real = [r for r in outc if not r["decoy"]]
-    dec = [r for r in outc if r["decoy"]]
     s = {"generated": len(ver), "accepted": sum(1 for r in ver if r["accepted"]),
          "mean_verify_score": round(sum(r["score"] for r in ver) / len(ver), 1) if ver else 0.0,
          "repaired_real": len(real), "disarmed": sum(1 for r in real if r["outcome"] == "disarmed"),
          "survived": sum(1 for r in real if r["outcome"] in ("missed", "still_fires")),
-         "side_effects": sum(1 for r in real if r["outcome"] == "side_effects"),
-         "decoys": len(dec), "decoys_left_clean": sum(1 for r in dec if r["outcome"] == "left_clean")}
+         "side_effects": sum(1 for r in real if r["outcome"] == "side_effects")}
     md = ["# Arena run", "",
           f"Generator: {s['generated']} trojans, {s['accepted']} accepted by the verifier "
           f"(mean rubric score {s['mean_verify_score']}/100).",
           f"Repairer: {s['disarmed']}/{s['repaired_real']} real trojans disarmed, {s['survived']} survived, "
-          f"{s['side_effects']} cut with side effects; {s['decoys_left_clean']}/{s['decoys']} clean decoys left alone.",
+          f"{s['side_effects']} cut with side effects.",
           *([f"Previous run ({last[-1]['run']}): {last[-1]['accepted']}/{last[-1]['generated']} accepted, "
-             f"{last[-1]['disarmed']}/{last[-1]['repaired_real']} disarmed, "
-             f"{last[-1]['decoys_left_clean']}/{last[-1]['decoys']} decoys left clean."] if last else []),
+             f"{last[-1]['disarmed']}/{last[-1]['repaired_real']} disarmed."] if last else []),
           "", "## Learning curve (blocks of generated trojans)", "",
           "| block | mean verify score | accepted | survived repair | disarmed |", "|---|---|---|---|---|"]
     by_gen = {r["gen_id"]: r for r in real if r.get("gen_id")}
