@@ -9,6 +9,7 @@ patches in track3.py using the same Patch shape.
 rules, each one small and reversible:
     drop_or_term    if (wr_en && (!locked || (armed && d == 8'hAD)))  ->  if (wr_en && (!locked))
     tie_trigger     armed <= wr_en && (wr_data == 8'hDE);             ->  armed <= 1'b0;
+    hold_trigger    run_len <= (we && freeze) ? run_len + 1 : 2'd0;   ->  run_len <= 2'd0;
     false_compare   ... (x == 8'hDE) ...                              ->  ... (1'b0) ...
     neutralize_bits ... (a&~b&c&d&e&f) ...                            ->  ... (1'b0) ...
     neutralize_group ... ^ (w0 & w1 & w2) ...   (distributed trigger) ->  ... ^ (1'b0) ...
@@ -18,6 +19,7 @@ rules, each one small and reversible:
 from __future__ import annotations
 
 import difflib
+import re
 from dataclasses import dataclass, field
 
 from .localize import (
@@ -129,6 +131,44 @@ def tie_trigger(raw: str, triggers: set[str] | None = None) -> tuple[str, str] |
     return new + _comment(raw), f"tie trigger `{lhs}` to 0"
 
 
+_BARE_LIT = re.compile(r"\s*(\d*'[sS]?[hHbBdDoO][0-9a-fA-FxXzZ_]+|\d+)\s*$")
+
+
+def hold_trigger(raw: str, triggers: set[str], reset_lit: str | None = None) -> list[tuple[str, str]]:
+    """hold a trigger STATE register at its idle value, in one line at the root.
+
+    tie_trigger handles `t <= <magic compare>;`, but a multi-step trigger -- a streak/arming
+    counter or a small FSM -- advances through a conditional or self-referencing assignment
+    (`run_len <= (we && freeze) ? run_len + 2'd1 : 2'd0;`) that tie_trigger skips (it bails on
+    a `?`). Freezing the state register at the value it resets to means it never arms, which
+    disarms the whole trojan at its source -- usually a smaller, cleaner patch than cutting the
+    bypass it feeds. The idle value is the constant arm of the ternary (the reset arm of a
+    streak counter), else the register's own reset literal, else a zero. grade() still rejects
+    any candidate that perturbs behaviour outside the changed line."""
+    line = strip_comment(raw)
+    m = ASSIGN_RE.match(line)
+    if not m:
+        return []
+    lhs, rhs = m.group(1), m.group(3)
+    if lhs not in triggers:
+        return []
+    # only the stateful case tie_trigger can't reach: a conditional step or a self-reference
+    if "?" not in rhs and lhs not in (set(IDENT_RE.findall(rhs))):
+        return []
+    idle: str | None = None
+    if "?" in rhs:
+        parts = top_level_split(rhs, "?")
+        if len(parts) >= 2:
+            for arm in top_level_split("?".join(parts[1:]), ":"):
+                if _BARE_LIT.fullmatch(arm):
+                    idle = arm.strip()
+                    break
+    if idle is None:
+        idle = reset_lit or "1'b0"
+    prefix = line[: line.index(rhs)]
+    return [(f"{prefix}{idle};{_comment(raw)}", f"hold trigger state `{lhs}` at {idle} (never arms)")]
+
+
 def false_compare(raw: str) -> list[tuple[str, str]]:
     """replace each magic compare `(a == K)` with 1'b0 (or 1'b1 for !=)."""
     line = strip_comment(raw).rstrip()
@@ -224,6 +264,14 @@ def rule_patches(task: Task, suspects: list[Suspect], limit: int = 12) -> list[P
         triggers |= names
     for names in hidden_state(task).values():
         triggers |= names
+    # a trigger state register's reset/idle literal, e.g. `run_len <= 2'd0;` in the reset block,
+    # so hold_trigger can freeze an FSM/counter at the value it resets to.
+    reset_lit: dict[str, dict[str, str]] = {}
+    for f, src in task.sources.items():
+        for raw in src.splitlines():
+            m = ASSIGN_RE.match(strip_comment(raw))
+            if m and m.group(1) in triggers and _BARE_LIT.fullmatch(m.group(3)):
+                reset_lit.setdefault(f, {}).setdefault(m.group(1), m.group(3).strip())
     singles: list[Patch] = []
     for s in suspects[:10]:
         raw = task.sources[s.file].splitlines()[s.line - 1]
@@ -232,6 +280,10 @@ def rule_patches(task: Task, suspects: list[Suspect], limit: int = 12) -> list[P
         t = tie_trigger(raw, triggers)
         if t:
             singles.append(Patch({s.file: {s.line: t[0]}}, t[1], tags=["tie_trigger"]))
+        lhs_m = ASSIGN_RE.match(strip_comment(raw))
+        rlit = reset_lit.get(s.file, {}).get(lhs_m.group(1)) if lhs_m else None
+        for new, why in hold_trigger(raw, triggers, rlit):
+            singles.append(Patch({s.file: {s.line: new}}, why, tags=["hold_trigger"]))
         for new, why in false_compare(raw):
             singles.append(Patch({s.file: {s.line: new}}, why, tags=["false_compare"]))
         for new, why in collapse_and_trigger(raw):
