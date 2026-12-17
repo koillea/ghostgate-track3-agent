@@ -227,13 +227,20 @@ class Generator:
         return last is None or self.data["run"] - last >= 3
 
     def plan(self) -> list[str]:
-        """pick 1-3 trojan strategies for this output, no two the same trigger type, trying
-        hard to land on a signature the variety rules allow. preference order: fresh (not
-        used in 3 runs) > at least not the previous output's signature > anything."""
+        """pick the trojan strategy for this output, trying hard to land on a signature the
+        variety rules allow. preference order: fresh (not used in 3 runs) > at least not the
+        previous output's signature > anything.
+
+        EXACTLY ONE trigger per output: real Track 3 is a single insertion with the failing
+        witness given, so one published witness is a sound, complete test of the fix. Wrapping
+        several triggers on a core made the single witness exercise only one of them, so a
+        patch that left a second trigger live still passed the repairer's own grade (it scored
+        itself 100 while the referee, which miters against the clean design, caught it still
+        firing). One trigger keeps self-grade and referee in agreement."""
         best: list[str] | None = None
         differ: list[str] | None = None
         for _ in range(60):
-            count = self.rnd.choices([1, 2, 3], weights=[0.45, 0.35, 0.20])[0]
+            count = 1
             trigs: list[str] = []
             picks: list[str] = []
             for _ in range(count):
