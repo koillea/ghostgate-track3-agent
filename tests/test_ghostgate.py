@@ -44,6 +44,27 @@ def test_localize_ranks_the_trojan_first() -> None:
     assert {s.line for s in top} == {22, 23}
 
 
+def test_localize_flags_a_bit_and_trigger_inside_a_mux_condition() -> None:
+    # Kenneth's review: a wide bit-AND across two signals placed inline in a `?:` mux
+    # condition went unflagged (is_and_comparator bails on the `?`), so no fix was ever
+    # tried. and_comparator_in_group checks each parenthesized group, so the line scores.
+    from agent.ghostgate.repair import rule_patches
+    from agent.ghostgate.task import Task
+    bits = "&".join(f"{'cfg' if k % 2 == 0 else 'key'}[{k}]" for k in range(10))
+    src = ("module m(input clk, input [9:0] cfg, input [9:0] key, input [7:0] x,\n"
+           "         output reg [7:0] status);\n"
+           f"  always @(posedge clk) status <= ({bits}) ? ~x : x;\n"
+           "endmodule\n")
+    task = Task(root=Path("."), top="m", rtl=["rtl/m.v"], sources={"rtl/m.v": src},
+                spec="", failure_signature="status", witness="", public_tests="")
+    sus = localize(task)
+    trojan_line = next((s for s in sus if s.line == 3), None)
+    assert trojan_line is not None and trojan_line.score > 0          # the mux line is flagged
+    assert sus[0].line == 3                                           # and ranked first
+    # and a repair candidate is now offered for it (previously none)
+    assert any("bit-pattern trigger" in p.why for p in rule_patches(task, sus))
+
+
 def test_rule_patches() -> None:
     raw = "            if (wr_en && (!locked || (armed && wr_data == 8'hAD)))"
     (new, _), = drop_or_terms(raw, {"armed"})
