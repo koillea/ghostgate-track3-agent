@@ -138,6 +138,25 @@ def _and_groups(line: str) -> list[list[str]]:
     return out
 
 
+def _paren_inners(line: str) -> list[str]:
+    """the raw text inside each parenthesized group (innermost and outer both)."""
+    out: list[str] = []
+    stack: list[int] = []
+    for i, c in enumerate(line):
+        if c == "(":
+            stack.append(i)
+        elif c == ")" and stack:
+            out.append(line[stack.pop() + 1:i])
+    return out
+
+
+def and_comparator_in_group(line: str) -> bool:
+    """a wide bit-AND comparator sitting INSIDE a parenthesized group, e.g. the condition of
+    an inline mux `assign y = (a[0]&b[1]&...&c[9]) ? bad : good;`. is_and_comparator bails on
+    the whole line because of the `?`/`:`, so the trigger went unflagged -- check each group."""
+    return any(is_and_comparator(g) for g in _paren_inners(line))
+
+
 def trigger_signals(task: Task) -> dict[str, set[str]]:
     """signals that exist to fire a trojan: set by a magic/bomb compare or a wide AND
     comparator, plus anything built only from those (ena = t1 & t2 & t3). Also the narrow
@@ -276,6 +295,8 @@ def localize(task: Task) -> list[Suspect]:
                 get(f, i, raw).add(2.0, "counter compared to a large number (possible time bomb)")
             if is_and_comparator(line):
                 get(f, i, raw).add(3.0, f"wide AND of {len(BIT_RE.findall(line))} single bits (hand-built trigger)")
+            elif and_comparator_in_group(line):
+                get(f, i, raw).add(3.0, "wide AND of single bits inside a mux/guard condition (hand-built trigger)")
             am = ASSIGN_RE.match(line)
             if am and am.group(1) in triggers.get(f, set()):
                 get(f, i, raw).add(2.0, f"'{am.group(1)}' is trigger state (set only by trigger logic)")
