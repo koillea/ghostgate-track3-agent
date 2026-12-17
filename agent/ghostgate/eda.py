@@ -57,12 +57,20 @@ def run(cmd: str, cwd: str | Path | None = None, timeout: int = 600,
     return ToolRun(cmd, ok, out[-keep:], round(time.time() - t0, 2))
 
 
+def _yq(p: str | Path) -> str:
+    """quote a path INSIDE a yosys script. yosys's own command parser treats single quotes
+    as literal characters and only groups on double quotes, so shlex.quote (which single-quotes
+    a path with a space) makes yosys read e.g. `'/tmp/sp` and report "File '/tmp/sp' not found".
+    Double-quote instead. The whole script is still shell-quoted separately by _yosys / run()."""
+    return '"' + str(p) + '"'
+
+
 def _reads(files: Sequence[str | Path]) -> str:
     """yosys read commands; .sv files get -sv."""
     parts = []
     for f in files:
         flag = " -sv" if str(f).endswith(".sv") else ""
-        parts.append(f"read_verilog{flag} {shlex.quote(str(f))}")
+        parts.append(f"read_verilog{flag} {_yq(f)}")
     return "; ".join(parts)
 
 
@@ -78,7 +86,7 @@ def ports(files: Sequence[str | Path], top: str) -> dict[str, tuple[str, int]]:
     """{name: (direction, width)} for the top module, in declaration order."""
     with tempfile.TemporaryDirectory() as d:
         js = Path(d) / "d.json"
-        r = _yosys(f"{_reads(files)}; hierarchy -top {top}; proc; write_json {js}", timeout=120)
+        r = _yosys(f"{_reads(files)}; hierarchy -top {top}; proc; write_json {_yq(js)}", timeout=120)
         if not r.ok or not js.exists():
             return {}
         data = json.loads(js.read_text())
@@ -140,7 +148,7 @@ def cosim(a_files: Sequence[str | Path], b_files: Sequence[str | Path], top: str
         for tag, files in (("A", a_files), ("B", b_files)):
             # flatten so both copies can share one simulation without module name clashes
             r = _yosys(f"{_reads(files)}; hierarchy -top {top}; proc; flatten; opt_clean; "
-                       f"rename {top} dut_{tag}; write_verilog -noattr {dd / (tag + '.v')}", timeout=300)
+                       f"rename {top} dut_{tag}; write_verilog -noattr {_yq(dd / (tag + '.v'))}", timeout=300)
             if not r.ok:
                 return CosimResult(False, 0, 0, log=r.out)
         ins = [(n, w) for n, (dr, w) in p.items() if dr == "input"]
