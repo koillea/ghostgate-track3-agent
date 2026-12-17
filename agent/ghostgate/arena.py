@@ -32,10 +32,12 @@ shared scratchpad folder (default <out>/scratchpad/):
 from __future__ import annotations
 
 import json
+import os
 import queue
 import random
 import shutil
 import signal
+import tempfile
 import threading
 import time
 from collections import deque
@@ -126,6 +128,7 @@ class Generator:
         self.data.setdefault("run", 0)
         self.data.setdefault("sig_last_run", {})       # output signature -> run it last appeared in
         self.data["run"] += 1                           # one arena run = one Generator
+        self._save_lock = threading.Lock()              # save() runs from several arena threads
         self.last_sig: str | None = None                # the immediately preceding output
         self.session_made: dict[str, int] = {}           # per-shape count THIS session (for the share cap)
         self.recent: list[set[str]] = []                 # shapes of the last few outputs (for the cooldown)
@@ -359,11 +362,25 @@ class Generator:
         self.save()
 
     def save(self) -> None:
-        self.data["lessons"] = self.data["lessons"][-200:]
-        self.path.parent.mkdir(parents=True, exist_ok=True)
-        tmp = self.path.with_suffix(".tmp")
-        tmp.write_text(json.dumps(self.data, indent=1))
-        tmp.replace(self.path)
+        # the arena saves from several threads (generator make/on_verified/on_refereed); a
+        # fixed .tmp name raced -> one thread's replace() hit the other's half-written file
+        # (FileNotFoundError at tmp.replace), stalling the run. Serialize under a lock (so the
+        # shared dict isn't mutated mid-dump) and write through a unique temp file per save.
+        with self._save_lock:
+            self.data["lessons"] = self.data["lessons"][-200:]
+            self.path.parent.mkdir(parents=True, exist_ok=True)
+            blob = json.dumps(self.data, indent=1)
+            fd, tmp = tempfile.mkstemp(dir=self.path.parent, prefix=self.path.stem + ".", suffix=".tmp")
+            try:
+                with os.fdopen(fd, "w") as fh:
+                    fh.write(blob)
+                os.replace(tmp, self.path)
+            except BaseException:
+                try:
+                    os.unlink(tmp)
+                except OSError:
+                    pass
+                raise
 
 
 # ---------------------------------------------------------------- repairer write-up
