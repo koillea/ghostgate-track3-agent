@@ -20,4 +20,4 @@ echo
 echo "run the arena on them, e.g.:"
 echo "  python -m agent.ghostgate arena --offline --minutes 60 \\"
 echo "    --designs practice/track3 \"arena_designs/fir/fir_audio_top.v:fir_audio_top\" \\"
-echo "    \"\$(ls arena_designs/aes/*.v | paste -sd,):aes\""
+echo "    \"\$(ls arena_designs/aes/*.v | paste -sd, -):aes\""

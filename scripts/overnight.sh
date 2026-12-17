@@ -91,7 +91,9 @@ DESIGNS=(practice/track3)
 if [ "${INCLUDE_FIR:-0}" = 1 ] && [ -f arena_designs/fir/fir_audio_top.v ]; then
   DESIGNS+=("arena_designs/fir/fir_audio_top.v:fir_audio_top")
 fi
-AES="$(ls arena_designs/aes/*.v 2>/dev/null | paste -sd,)"
+# `paste -sd, -`: the trailing `-` (read stdin) is required by BSD/macOS paste; GNU paste
+# accepts it too. Without it, macOS paste prints a usage error and the AES list comes up empty.
+AES="$(ls arena_designs/aes/*.v 2>/dev/null | paste -sd, -)"
 [ -n "$AES" ] && DESIGNS+=("$AES:aes")
 
 # SMOKE GATE: prove the env can actually accept a trojan on the small practice cores
