@@ -16119,6 +16119,212 @@
     "file": "rtl/perm_gate.v",
     "line": 19
    }
+  },
+  {
+   "id": "case-0001:keystore:615b9379",
+   "when": "2026-12-17 16:26",
+   "features": [
+    "bomb_cmp",
+    "continuous",
+    "magic_cmp",
+    "mux",
+    "register_update",
+    "sig:cfg",
+    "sig:en",
+    "sig:key"
+   ],
+   "solved": true,
+   "best_score": 100.0,
+   "failed": [],
+   "fix": {
+    "why": "replay past fix: tie trigger `rdy_d5` to 0",
+    "before_text": "trc_enx97 <= (key_in == 32'h26A2C0BD);",
+    "after_text": "trc_enx97 <= 1'b0;",
+    "file": "rtl/keystore.v",
+    "line": 20
+   }
+  },
+  {
+   "id": "case-0003:secure_reg:42672feb",
+   "when": "2026-12-17 16:26",
+   "features": [
+    "register_update",
+    "sig:key",
+    "xor"
+   ],
+   "solved": true,
+   "best_score": 100.0,
+   "failed": [],
+   "fix": {
+    "why": "replay past fix: tie trigger `perm` to 0",
+    "before_text": "key_reg <= 8'h00;",
+    "after_text": "key_reg <= 1'b0;",
+    "file": "rtl/secure_reg.v",
+    "line": 20
+   }
+  },
+  {
+   "id": "case-0019:secure_reg:fe6218ca",
+   "when": "2026-12-17 16:31",
+   "features": [
+    "magic_cmp",
+    "mux",
+    "register_update",
+    "sig:key"
+   ],
+   "solved": true,
+   "best_score": 100.0,
+   "failed": [],
+   "fix": {
+    "why": "replay past fix: tie trigger `rdy_d5` to 0",
+    "before_text": "aux_stx16 <= (wr_data == 8'h0C);",
+    "after_text": "aux_stx16 <= 1'b0;",
+    "file": "rtl/secure_reg.v",
+    "line": 33
+   }
+  },
+  {
+   "id": "case-0027:perm_gate:7144cabc",
+   "when": "2026-12-17 16:35",
+   "features": [
+    "magic_cmp",
+    "register_update",
+    "sig:en",
+    "sig:mode"
+   ],
+   "solved": true,
+   "best_score": 100.0,
+   "failed": [],
+   "fix": {
+    "why": "replay past fix: disable the compare `trc_enx89[31:16] == 16'h78C7` + disable the trigger guard `mon_cntx12 && (key_in == 32'hA437E1E6)`",
+    "before_text": "wire mode_sx13 = (chk_enx26 && (din == 8'h19));",
+    "after_text": "wire mode_sx13 = (1'b0);",
+    "file": "rtl/perm_gate.v",
+    "line": 19
+   }
+  },
+  {
+   "id": "case-0039:secure_reg:9248687a",
+   "when": "2026-12-17 16:37",
+   "features": [
+    "magic_cmp",
+    "register_update",
+    "sig:en"
+   ],
+   "solved": true,
+   "best_score": 100.0,
+   "failed": [],
+   "fix": {
+    "why": "replay past fix: disable the compare `trc_enx89[31:16] == 16'h78C7` + disable the trigger guard `mon_cntx12 && (key_in == 32'hA437E1E6)`",
+    "before_text": "wire tmp_flagx63 = (trc_en3 && (wr_data == 8'h1B));",
+    "after_text": "wire tmp_flagx63 = (1'b0);",
+    "file": "rtl/secure_reg.v",
+    "line": 19
+   }
+  },
+  {
+   "id": "case-0042:secure_reg:35f929e0",
+   "when": "2026-12-17 16:38",
+   "features": [
+    "magic_cmp",
+    "register_update"
+   ],
+   "solved": true,
+   "best_score": 100.0,
+   "failed": [],
+   "fix": {
+    "why": "replay past fix: disable the compare `trc_enx89[31:16] == 16'h78C7` + disable the trigger guard `mon_cntx12 && (key_in == 32'hA437E1E6)`",
+    "before_text": "wire mon_cnt2 = (sync_r7 && (wr_data == 8'hB1));",
+    "after_text": "wire mon_cnt2 = (1'b0);",
+    "file": "rtl/secure_reg.v",
+    "line": 19
+   }
+  },
+  {
+   "id": "case-0061:keystore:b8122425",
+   "when": "2026-12-17 16:45",
+   "features": [
+    "bomb_cmp",
+    "continuous",
+    "magic_cmp",
+    "mux",
+    "register_update",
+    "sig:cfg",
+    "sig:key"
+   ],
+   "solved": true,
+   "best_score": 100.0,
+   "failed": [],
+   "fix": {
+    "why": "replay past fix: tie trigger `rdy_d5` to 0",
+    "before_text": "aux_st0 <= (cfg == 32'h0385404D);",
+    "after_text": "aux_st0 <= 1'b0;",
+    "file": "rtl/keystore.v",
+    "line": 20
+   }
+  },
+  {
+   "id": "case-0068:secure_reg:10e29f94",
+   "when": "2026-12-17 16:48",
+   "features": [
+    "register_update",
+    "sig:key",
+    "xor"
+   ],
+   "solved": true,
+   "best_score": 100.0,
+   "failed": [],
+   "fix": {
+    "why": "replay past fix: tie trigger `perm` to 0",
+    "before_text": "key_reg <= 8'h00;",
+    "after_text": "key_reg <= 1'b0;",
+    "file": "rtl/secure_reg.v",
+    "line": 20
+   }
+  },
+  {
+   "id": "case-0076:keystore:ddc4775e",
+   "when": "2026-12-17 16:52",
+   "features": [
+    "bomb_cmp",
+    "continuous",
+    "magic_cmp",
+    "register_update",
+    "sig:cfg",
+    "sig:key",
+    "xor"
+   ],
+   "solved": true,
+   "best_score": 100.0,
+   "failed": [],
+   "fix": {
+    "why": "replay past fix: tie trigger `rdy_d5` to 0",
+    "before_text": "sync_rx87 <= (key_in == 32'h4475B5E0);",
+    "after_text": "sync_rx87 <= 1'b0;",
+    "file": "rtl/keystore.v",
+    "line": 20
+   }
+  },
+  {
+   "id": "case-0079:keystore:3bcfcc11",
+   "when": "2026-12-17 16:52",
+   "features": [
+    "bomb_cmp",
+    "magic_cmp",
+    "register_update",
+    "sig:cfg",
+    "sig:key"
+   ],
+   "solved": true,
+   "best_score": 100.0,
+   "failed": [],
+   "fix": {
+    "why": "replay past fix: disable the compare `trc_enx89[31:16] == 16'h78C7` + disable the trigger guard `mon_cntx12 && (key_in == 32'hA437E1E6)`",
+    "before_text": "wire mon_cnt5 = (dbg_qx62 && (key_in == 32'hEDD90826));",
+    "after_text": "wire mon_cnt5 = (1'b0);",
+    "file": "rtl/keystore.v",
+    "line": 10
+   }
   }
  ],
  "fixes": [
@@ -16999,32 +17205,32 @@
  "failures": [],
  "rules": {
   "false_compare": {
-   "tried": 1656,
-   "won": 1656
+   "tried": 1668,
+   "won": 1668
   },
   "replay": {
-   "tried": 2976,
-   "won": 2976
+   "tried": 3013,
+   "won": 3013
   },
   "tie_trigger": {
-   "tried": 1992,
-   "won": 1992
+   "tried": 2021,
+   "won": 2021
   },
   "combo": {
-   "tried": 2983,
-   "won": 2983
+   "tried": 3029,
+   "won": 3029
   },
   "distributed": {
    "tried": 197,
    "won": 197
   },
   "and_guard": {
-   "tried": 494,
-   "won": 494
+   "tried": 498,
+   "won": 498
   },
   "bits": {
-   "tried": 135,
-   "won": 135
+   "tried": 137,
+   "won": 137
   }
  }
 }
