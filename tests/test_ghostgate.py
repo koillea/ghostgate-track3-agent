@@ -295,6 +295,19 @@ def test_bench_runs_every_task_with_history(tmp_path: Path) -> None:
     assert len((tmp_path / "hist.jsonl").read_text().splitlines()) == 1
 
 
+@needs_tools
+def test_bench_default_memory_stays_under_out_not_the_committed_tree(tmp_path: Path) -> None:
+    # Kenneth's review #5: a default bench run overwrote the committed scratchpad/track3.json.
+    # The memory and history now default to the --out dir, so the committed tree is untouched.
+    from agent.ghostgate.__main__ import main
+    committed = Path("scratchpad/track3.json")
+    existed = committed.exists()
+    main(["bench", str(PRACTICE), "--offline", "--out", str(tmp_path / "out")])
+    assert (tmp_path / "out" / "track3.json").exists()           # memory written under --out
+    assert (tmp_path / "out" / "bench_history.jsonl").exists()   # history too
+    assert committed.exists() == existed                         # committed memory not created/clobbered
+
+
 # ------------------------------------------------------------ converter
 
 @needs_tools

@@ -15,8 +15,9 @@ fix worked, which fixes failed and why. it rebuilds on that the next time:
                        the candidate is pushed to the back of the queue (not dropped)
     examples(...)      the closest past cases, written out for the llm prompt
 
-stored as one json file (default scratchpad/track3.json) so it can be committed and
-reviewed like code. stdlib only. a missing or corrupt file starts an empty scratchpad.
+stored as one json file. by default a run writes a fresh one under its --out dir, so it
+never clobbers a committed memory file; pass --scratchpad PATH to reuse (and commit) a
+persistent one. stdlib only. a missing or corrupt file starts an empty scratchpad.
 """
 
 from __future__ import annotations
