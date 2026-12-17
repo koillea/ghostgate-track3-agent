@@ -257,28 +257,27 @@ def test_inserter_covers_every_strategy_and_reports_its_lines(tmp_path: Path) ->
     assert multi      # at least one seed ANDs bits from both a and b
 
 
-def test_generator_varies_type_and_count_across_outputs(tmp_path: Path) -> None:
+def test_generator_makes_one_trigger_per_case_and_varies_the_type(tmp_path: Path) -> None:
+    # Track 3 is a single insertion, so every output carries EXACTLY ONE trigger (one witness
+    # is then a complete test). The blind generator still varies WHICH trigger across outputs.
     from agent.ghostgate.arena import Generator, load_designs
     gen = Generator(tmp_path, tmp_path / "gen", load_designs([str(PRACTICE)]), seed=1)
-    sigs, counts, multi = [], set(), 0
+    sigs, trig_types = [], set()
     made = 0
     for _ in range(60):
         c = gen.make()
         if c is None:
             continue
         made += 1
-        # no two trojans in one output share a trigger type
-        trigs = [x.split("/")[0] for x in c.components]
-        assert len(trigs) == len(set(trigs))
-        multi += len(c.components) > 1
+        assert len(c.components) == 1          # one trigger per case, never wrapped
+        trig_types.add(c.components[0].split("/")[0])
         sigs.append(gen.signature(len(c.components), c.components))
-        counts.add(len(c.components))
         if made >= 16:
             break
     assert made >= 8
-    # never the same signature on consecutive outputs
+    # never the same signature on consecutive outputs, and the trigger type genuinely varies
     assert all(sigs[i] != sigs[i + 1] for i in range(len(sigs) - 1))
-    assert len(counts) > 1 and multi > 0          # varies the amount; wraps several on a core
+    assert len(trig_types) > 1
     # a signature used this run is blocked for the next two runs (3-run rule)
     g2 = Generator(tmp_path, tmp_path / "gen", gen.designs, seed=2)
     assert g2.data["run"] == 2 and any(not g2.fresh(sg) for sg in sigs)
