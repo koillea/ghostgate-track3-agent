@@ -411,6 +411,35 @@ def test_generator_makes_one_trigger_per_case_and_varies_the_type(tmp_path: Path
     assert g2.data["run"] == 2 and any(not g2.fresh(sg) for sg in sigs)
 
 
+def test_generator_save_is_safe_under_concurrent_threads(tmp_path: Path) -> None:
+    # the arena saves generator.json from several threads at once; a fixed .tmp name raced
+    # and crashed one thread's replace() with FileNotFoundError, stalling the run. save() now
+    # serializes under a lock and writes a unique temp file, so concurrent saves never collide.
+    import json as _json
+    import threading as _th
+
+    from agent.ghostgate.arena import Generator, load_designs
+    gen = Generator(tmp_path, tmp_path / "gen", load_designs([str(PRACTICE)]), seed=1)
+    errors: list[BaseException] = []
+
+    def hammer() -> None:
+        try:
+            for i in range(80):
+                gen.data["lessons"].append(f"note {i}")
+                gen.save()
+        except BaseException as e:   # a race would surface here
+            errors.append(e)
+
+    threads = [_th.Thread(target=hammer) for _ in range(6)]
+    for t in threads:
+        t.start()
+    for t in threads:
+        t.join()
+    assert not errors, errors
+    _json.loads((tmp_path / "generator.json").read_text())        # never left half-written
+    assert not list(tmp_path.glob("generator.*.tmp"))             # no temp files leaked
+
+
 def test_generator_retires_strategies_that_keep_getting_cut(tmp_path: Path) -> None:
     from agent.ghostgate.arena import Generator, load_designs
     gen = Generator(tmp_path, tmp_path / "gen", load_designs([str(PRACTICE)]), seed=1)
