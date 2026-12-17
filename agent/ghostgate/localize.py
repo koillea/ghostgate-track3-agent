@@ -157,10 +157,48 @@ def and_comparator_in_group(line: str) -> bool:
     return any(is_and_comparator(g) for g in _paren_inners(line))
 
 
+def reduction_and_signals(expr: str) -> set[str]:
+    """signals tested with a unary reduction-AND (`&x` / `~&x`): true only when every bit
+    of x is 1 -- a rare all-ones value, i.e. a compact magic compare. Distinguishes the
+    unary reduction from the binary `a & b` (operand on the left) and from `&&`."""
+    out: set[str] = set()
+    for i, c in enumerate(expr):
+        if c != "&":
+            continue
+        if (i > 0 and expr[i - 1] == "&") or (i + 1 < len(expr) and expr[i + 1] == "&"):
+            continue  # part of &&
+        j = i - 1
+        while j >= 0 and expr[j] in " \t~":
+            j -= 1
+        prev = expr[j] if j >= 0 else ""
+        if prev.isalnum() or prev in "_)]":
+            continue  # binary AND: there is an operand on the left
+        k = i + 1
+        while k < len(expr) and expr[k] in " \t~":
+            k += 1
+        m = re.match(r"[A-Za-z_]\w*", expr[k:])
+        if m:
+            out.add(m.group(0))
+    return out
+
+
+def self_incrementing(src: str) -> set[str]:
+    """registers that step themselves (`x <= ... x + 1 ...`): a counter. On its own this is
+    ordinary; it only matters as a trigger when its all-ones state gates a payload."""
+    out: set[str] = set()
+    for raw in src.splitlines():
+        m = ASSIGN_RE.match(strip_comment(raw))
+        if m and re.search(r"\b" + re.escape(m.group(1)) + r"\s*[+\-]", m.group(3)):
+            out.add(m.group(1))
+    return out
+
+
 def trigger_signals(task: Task) -> dict[str, set[str]]:
     """signals that exist to fire a trojan: set by a magic/bomb compare or a wide AND
     comparator, plus anything built only from those (ena = t1 & t2 & t3). Also the narrow
-    bit-AND fragment wires of a `distributed` trigger, when >=2 of them are ANDed together."""
+    bit-AND fragment wires of a `distributed` trigger, when >=2 of them are ANDed together,
+    and a self-incrementing counter whose all-ones state (`&cnt`) gates logic (a streak/arm
+    counter: counts consecutive events, then its reduction-AND bypasses a guard)."""
     out: dict[str, set[str]] = defaultdict(set)
     for f, src in task.sources.items():
         assigns = []
@@ -183,6 +221,11 @@ def trigger_signals(task: Task) -> dict[str, set[str]]:
                 used = [t for t in grp if t in frags]
                 if len(used) >= 2:
                     out[f].update(used)
+        # streak / arming counter: a self-incrementing reg whose all-ones state gates logic.
+        reduced = set()
+        for raw in src.splitlines():
+            reduced |= reduction_and_signals(strip_comment(raw))
+        out[f].update(self_incrementing(src) & reduced)
         changed = True
         while changed:
             changed = False
@@ -297,8 +340,15 @@ def localize(task: Task) -> list[Suspect]:
                 get(f, i, raw).add(3.0, f"wide AND of {len(BIT_RE.findall(line))} single bits (hand-built trigger)")
             elif and_comparator_in_group(line):
                 get(f, i, raw).add(3.0, "wide AND of single bits inside a mux/guard condition (hand-built trigger)")
+            red = reduction_and_signals(line)
+            if red:
+                get(f, i, raw).add(1.5, f"reduction-AND tests {sorted(red)} for all-ones (rare value)")
+            trig_f = triggers.get(f, set())
+            dm = DECL_RE.match(line)
+            if dm and dm.group(1) in trig_f:
+                get(f, i, raw).add(1.0, f"declares '{dm.group(1)}', which exists only to fire the trigger")
             am = ASSIGN_RE.match(line)
-            if am and am.group(1) in triggers.get(f, set()):
+            if am and am.group(1) in trig_f:
                 get(f, i, raw).add(2.0, f"'{am.group(1)}' is trigger state (set only by trigger logic)")
                 rhs_ids = set(IDENT_RE.findall(am.group(3))) - KEYWORDS
                 if len(rhs_ids & triggers[f]) >= 1 and len(rhs_ids) >= 2 and not is_and_comparator(am.group(3)):
