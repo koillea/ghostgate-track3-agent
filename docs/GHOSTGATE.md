@@ -56,7 +56,9 @@ rules fix all four with a 1-line patch that is formally equivalent to the clean 
 
 ## Scratchpad (memory across runs)
 
-`agent/ghostgate/scratchpad.py`, stored in `scratchpad/track3.json` (commit it like code).
+`agent/ghostgate/scratchpad.py`. By default a run writes a fresh memory file under its
+`--out` dir, so it never overwrites a committed one; pass `--scratchpad scratchpad/track3.json`
+to reuse (and commit) persistent memory on purpose.
 
 * After every run it saves the case (features of the suspect lines), the winning fix,
   every failed fix with the checks it failed, and win/try counts per rule.
@@ -66,7 +68,8 @@ rules fix all four with a 1-line patch that is formally equivalent to the clean 
   are tried last; the LLM prompt gets the closest past cases, wins and failures.
 * `python -m agent.ghostgate bench <folder>` runs every task, **leave-one-out** (a task never
   reuses what it taught itself, so the score measures transfer, not recall), and appends a line
-  to `scratchpad/bench_history.jsonl`.
+  to `<out>/bench_history.jsonl` (pass `--history scratchpad/bench_history.jsonl` for a committed
+  trend). A bench run starts from empty memory and never writes the committed `scratchpad/` tree.
 
 Example: `perm_streak` (renamed signals, no spec, no magic constant) is unsolvable offline.
 After `seq_unlock` is solved once, the scratchpad replays that fix and solves it,
