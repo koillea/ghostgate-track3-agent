@@ -450,6 +450,22 @@ def test_rtl_path_with_a_space_survives_the_runner(tmp_path: Path) -> None:
 
 
 @needs_tools
+def test_yosys_checks_work_on_a_path_with_a_space(tmp_path: Path) -> None:
+    # Kenneth's review: eda._reads shlex.quoted paths (single quotes), but yosys's own parser
+    # treats single quotes literally and only groups on double quotes, so a design under a path
+    # with a space failed every yosys check ("File '/tmp/sp' not found"). _yq double-quotes now.
+    from agent.ghostgate import eda
+    d = tmp_path / "Jess Test Run" / "rtl"
+    d.mkdir(parents=True)
+    src = d / "secure_reg.v"
+    src.write_text((PRACTICE / "secure_reg" / "rtl" / "secure_reg.v").read_text())
+    assert eda.parse_ok([src], "secure_reg").ok                 # parse
+    assert eda.ports([src], "secure_reg")                       # port query (non-empty)
+    assert (eda.cell_count([src], "secure_reg") or 0) > 0       # cell count / area
+    assert eda.equiv([src], [src], "secure_reg").ok             # formal equivalence (self == self)
+
+
+@needs_tools
 def test_convert_simulates_with_a_relative_out_dir(tmp_path: Path, monkeypatch) -> None:
     """regression: simulate() must resolve design paths to absolute. iverilog runs with
     cwd=a tempdir, so a RELATIVE --out (as overnight.sh uses: arena_out/session_N) once
