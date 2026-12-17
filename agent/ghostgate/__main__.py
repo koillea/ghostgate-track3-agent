@@ -9,6 +9,7 @@ from __future__ import annotations
 import argparse
 import json
 import os
+from pathlib import Path
 
 from ..core import LLM, Config, OllamaLLM, OpenAICompatLLM
 from .scratchpad import Scratchpad
@@ -31,8 +32,9 @@ def main(argv: list[str] | None = None) -> None:
     ap.add_argument("--references", nargs="*", default=[],
                     help="arena: task folders the verifier compares trojan patterns against")
     ap.add_argument("--seed", type=int, default=0)
-    ap.add_argument("--history", default="scratchpad/bench_history.jsonl",
-                    help="bench: append one summary line per run here")
+    ap.add_argument("--history", default="",
+                    help="bench: append one summary line per run here (default <out>/bench_history.jsonl; "
+                         "pass a path to keep a persistent trend, e.g. scratchpad/bench_history.jsonl)")
     ap.add_argument("--out", default="gg_out")
     ap.add_argument("--offline", action="store_true", help="rule patches only, no model calls")
     ap.add_argument("--base-url")
@@ -47,8 +49,11 @@ def main(argv: list[str] | None = None) -> None:
                          "truncate below ~8192.")
     ap.add_argument("--max-candidates", type=int, default=16)
     ap.add_argument("--llm-rounds", type=int, default=4)
-    ap.add_argument("--scratchpad", default="scratchpad/track3.json",
-                    help="memory file shared across runs (default scratchpad/track3.json)")
+    ap.add_argument("--scratchpad", default="",
+                    help="memory file shared across runs. Default: a fresh file under <out> "
+                         "(<out>/track3.json), so a run never overwrites the committed "
+                         "scratchpad/track3.json. Pass a path to reuse persistent memory, e.g. "
+                         "--scratchpad scratchpad/track3.json")
     ap.add_argument("--no-scratchpad", action="store_true", help="run without memory")
     ap.add_argument("--progress-branch", default="",
                     help="arena: push milestones (100/100 trojan, clean disarm, new lesson) to this "
@@ -88,16 +93,20 @@ def main(argv: list[str] | None = None) -> None:
                 raise SystemExit(1)
             llm = ol
     t3 = T3Config(max_candidates=a.max_candidates, llm_rounds=a.llm_rounds)
-    pad = None if a.no_scratchpad else Scratchpad(a.scratchpad)
-    if a.track == "arena":
-        from pathlib import Path
 
+    # Memory defaults to a fresh file under --out, so a run never clobbers the committed
+    # scratchpad/track3.json. Pass --scratchpad PATH to reuse persistent memory on purpose.
+    def resolve_pad() -> Scratchpad | None:
+        if a.no_scratchpad:
+            return None
+        return Scratchpad(a.scratchpad or (Path(a.out) / "track3.json"))
+
+    if a.track == "arena":
         from .arena import load_designs, run_arena
         s = run_arena(load_designs(a.designs), Path(a.out), a.minutes, a.cases, a.seed, llm, cfg,
                       T3Config(max_candidates=min(a.max_candidates, 12), llm_rounds=min(a.llm_rounds, 2),
                                cosim_cycles=5000),
-                      None if a.no_scratchpad or a.scratchpad == "scratchpad/track3.json"
-                      else Path(a.scratchpad).parent,
+                      Path(a.scratchpad).parent if a.scratchpad and not a.no_scratchpad else None,
                       [Path(r) for r in a.references], Path(a.bench) if a.bench else None,
                       emit=lambda s, m: print(f"[{s}] {m}", flush=True),
                       progress_branch=(a.progress_branch or None),
@@ -107,12 +116,14 @@ def main(argv: list[str] | None = None) -> None:
         return
     if a.track == "bench":
         from .bench import run_bench
-        summary = run_bench(a.task, a.out, llm, cfg, t3, pad, a.history,
+        history = a.history or (Path(a.out) / "bench_history.jsonl")
+        summary = run_bench(a.task, a.out, llm, cfg, t3, resolve_pad(), history,
                             emit=lambda s, m: print(f"[{s}] {m}", flush=True))
         print(json.dumps({k: v for k, v in summary.items() if k != "scratchpad"}, indent=1))
         print(f"report: {a.out}/BENCH.md")
         return
-    agent = Track3Agent(llm, cfg, t3, emit=lambda s, m: print(f"[{s}] {m}", flush=True), scratchpad=pad)
+    agent = Track3Agent(llm, cfg, t3, emit=lambda s, m: print(f"[{s}] {m}", flush=True),
+                        scratchpad=resolve_pad())
     res = agent.run(a.task, a.out)
     if res.best:
         print(f"\nbest: {res.best.patch.why}  score {res.best.grade.score}/100  lines {res.best.patch.lines()}")
