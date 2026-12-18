@@ -457,6 +457,31 @@ def test_convert_builds_a_task_the_agent_can_fix(tmp_path: Path) -> None:
     assert res.best is not None and res.best.grade.score == 100.0
 
 
+@needs_tools
+@pytest.mark.parametrize("pay", ["addk", "xmask"])
+def test_arithmetic_payloads_compile_and_witness(pay: str, tmp_path: Path) -> None:
+    """the novel non-bit-pattern payloads (din+K, xor-mask) produce RTL that compiles and
+    whose trigger can be witnessed (fires, and the clean copy agrees elsewhere)."""
+    import random
+
+    from agent.ghostgate.convert import convert
+    from agent.ghostgate.insert import insert
+    src = (PRACTICE / "secure_reg" / "ref" / "secure_reg.v").read_text()
+    made = 0
+    for seed in range(6):
+        tj = insert(src, "secure_reg.v", random.Random(seed), "magic", pay, "wire")
+        if tj is None or tj.payload != pay:
+            continue
+        made += 1
+        troj = tmp_path / f"t{seed}.v"
+        troj.write_text(tj.text)
+        info = convert([troj], [PRACTICE / "secure_reg" / "ref" / "secure_reg.v"], "secure_reg",
+                       tmp_path / f"task{seed}", seed=seed + 1, runs=60, cycles=300,
+                       public_runs=10, emit=lambda s, m: None)
+        assert info.get("witness_cycles")      # a witness was found: it fires and is not always-on
+    assert made >= 3
+
+
 def test_fix_ansi_redeclare() -> None:
     from agent.ghostgate.convert import fix_ansi_redeclare
     src = "module m(input clk,\n output [3:0] load\n);\n  reg [3:0] load;\nendmodule\n"

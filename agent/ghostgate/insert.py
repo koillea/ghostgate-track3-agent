@@ -16,6 +16,10 @@ constants so the repair side cannot memorize them:
                zero        the target is forced to 0
                freeze      the target keeps its old value (register targets only)
                leak        an output shows an internal value instead
+               addk        the target is off by a constant (din+K): an arithmetic perturbation,
+                           not a bit-pattern one, so a shape-matching repair misses it
+               xmask       the target is XORed with a constant mask only when the trigger holds
+                           ((rhs) ^ (cond ? MASK : 0)): corrupts several bits, stays clean otherwise
 
 insert() returns the trojaned text and the exact changed lines; convert.py then finds
 a witness and builds public tests against the untouched clean copy, and any trojan
@@ -44,7 +48,7 @@ AS_RE = re.compile(r"^(\s*)assign\s+([A-Za-z_]\w*)\s*=\s*(.+?);\s*(//.*)?$")
 NAMES = ["dbg_q", "sync_r", "chk_en", "pipe_v", "aux_st", "cfg_hit", "tmp_flag", "mon_cnt", "spare_r",
          "lat_q", "stat_v", "rdy_d", "mode_s", "hold_r", "trc_en", "seq_q"]
 TRIGGERS = ["magic", "sequence", "bomb", "bits"]
-PAYLOADS = ["invert", "flip", "zero", "freeze", "leak"]
+PAYLOADS = ["invert", "flip", "zero", "freeze", "leak", "addk", "xmask"]
 
 
 @dataclass
@@ -280,11 +284,15 @@ def insert(text: str, file: str, rnd: random.Random, trigger: str | None = None,
             cond = t_name
         lhs, rhs = m.group(2), m.group(3).strip()
         leak_src = rnd.choice(bits_src)[0] if bits_src else rhs
+        delta = rnd.choice([1, 2, 3, 7, 13, 42, 170])       # addk: a constant arithmetic offset
+        mask = rnd.choice([3, 42, 170, 85, 156, 240])        # xmask: a multi-bit corruption mask
         new_rhs = {"invert": f"{cond} ? ~({rhs}) : ({rhs})",
                    "flip": f"({rhs}) ^ {cond}",
                    "zero": f"{cond} ? 0 : ({rhs})",
                    "freeze": f"{cond} ? {lhs} : ({rhs})",
-                   "leak": f"{cond} ? {leak_src} : ({rhs})"}[pay]
+                   "leak": f"{cond} ? {leak_src} : ({rhs})",
+                   "addk": f"{cond} ? (({rhs}) + {delta}) : ({rhs})",
+                   "xmask": f"({rhs}) ^ ({cond} ? {mask} : 0)"}[pay]
         indent = m.group(1)
         new_line = (f"{indent}{lhs} <= {new_rhs};" if kind == "reg" else f"{indent}assign {lhs} = {new_rhs};")
         out = list(lines)
