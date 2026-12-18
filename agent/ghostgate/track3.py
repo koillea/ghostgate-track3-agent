@@ -24,6 +24,7 @@ from pathlib import Path
 from typing import Any
 
 from ..core import LLM, Budget, Config, Emit, extract_json, noop_emit
+from .gated_sink import gated_sinks
 from .grade import Baseline, Grade, baseline, grade, practice_score, rescore_preserve
 from .localize import ASSIGN_RE, Suspect, localize, strip_comment, trigger_signals
 from .repair import Patch, numbered, rule_patches
@@ -153,7 +154,73 @@ def trojan_lines(task: Task, patch: Patch, suspects: list[Suspect]) -> dict[str,
                 reads += 1
             if reads == 0:
                 out[f] |= {i for i, raw in enumerate(src, 1) if r in ident.findall(strip_comment(raw))}
+        _dead_closure(src, patch.apply(task.sources)[f].splitlines(), removed, out[f])
     return {f: sorted(v) for f, v in out.items()}
+
+
+def _dead_closure(src: list[str], new_src: list[str], removed: set[str], acc: set[int]) -> None:
+    """names the patch left unread, followed transitively (a wire that only fed a dead wire is
+    dead too; a counter read only by its own increment is dead), plus any always block that
+    only drives dead names. adds every line that names them."""
+    ident = re.compile(r"\b[A-Za-z_]\w*\b")
+    defn = re.compile(r"\s*(?:wire|reg|logic)?\s*(?:\[[^\]]*\])?\s*(\w+)\s*(?:<=|=)\s*(.+);")
+    ports = {n for raw in src if re.search(r"\b(input|output|inout)\b", strip_comment(raw))
+             for n in ident.findall(strip_comment(raw))}
+    declared = {m.group(2) for raw in src
+                for m in [re.match(r"\s*(reg|wire|logic)\b\s*(?:\[[^\]]*\])?\s*(\w+)", strip_comment(raw))] if m}
+    # a register loaded straight from an input port (`key <= key_in;`) is design state even
+    # when nothing reads it, so it is never counted as trojan logic
+    loaded = {m.group(1) for raw in src for m in re.finditer(r"(\w+)\s*<=\s*(\w+)\s*;", strip_comment(raw))
+              if m.group(2) in ports}
+    dead: set[str] = set()
+    cand = set(removed) - loaded
+    changed = True
+    while changed:
+        changed = False
+        for r in sorted(cand - dead - ports):
+            if r not in declared:
+                continue
+            reads = 0
+            for raw in new_src:
+                line = strip_comment(raw)
+                if r not in ident.findall(line):
+                    continue
+                m = defn.match(line)
+                if m and m.group(1) == r and r not in ident.findall(m.group(2)):
+                    continue                      # its own definition
+                if re.search(rf"\b{r}\s*<=", line):
+                    continue                      # its own update, e.g. `if (.. r ..) r <= r + 1`
+                if m and m.group(1) in dead:
+                    continue                      # read only by logic that is already dead
+                if re.match(r"\s*(reg|wire|logic)\b", line) and not m:
+                    continue                      # bare declaration
+                reads += 1
+            if reads == 0:
+                dead.add(r)
+                changed = True
+                for raw in src:
+                    m = defn.match(strip_comment(raw))
+                    if m and m.group(1) == r:
+                        cand |= set(ident.findall(m.group(2))) - loaded
+    for i, raw in enumerate(src, 1):
+        if set(ident.findall(strip_comment(raw))) & dead:
+            acc.add(i)
+    i = 0
+    while i < len(src):
+        if re.match(r"\s*always\b", src[i]):
+            depth, j, lhs = 0, i, set()
+            while j < len(src):
+                line = strip_comment(src[j])
+                depth += len(re.findall(r"\bbegin\b", line)) - len(re.findall(r"\bend\b", line))
+                lhs |= set(re.findall(r"(\w+)\s*(?:\[[^\]]*\])?\s*<=", line))
+                if depth <= 0 and j > i:
+                    break
+                j += 1
+            if lhs and lhs <= dead:
+                acc.update(range(i + 1, j + 2))
+            i = j + 1
+        else:
+            i += 1
 
 
 class Track3Agent:
@@ -210,9 +277,13 @@ class Track3Agent:
             self._write(task, res, Path(out_dir))
             return res
 
+        sinks = gated_sinks(task)
+        for gs in sinks:
+            self.log("localize", f"{gs.file}:{gs.line} gated sink: `{gs.lhs}` is the plain `{gs.plain}` except "
+                                 f"when `{gs.cond}` fires ({gs.shape})")
         if not base.witness_fails:
             top = suspects[0].score if suspects else 0.0
-            if top < self.t3.clean_threshold:
+            if top < self.t3.clean_threshold and not sinks:
                 # the witness never shows a failure and nothing looks like a trigger: patching
                 # anyway could only break a design that works, so report it clean
                 self.log("verdict", f"witness passes on the unpatched design and the strongest suspect "
@@ -267,6 +338,9 @@ class Track3Agent:
                 queue.append(Patch({rp.file: {rp.line: rp.new}}, rp.why, origin="replay", tags=rp.tags))
             if queue:
                 self.log("scratchpad", f"{len(queue)} past fix(es) match lines in this design")
+        for gs in sinks:
+            queue.append(Patch({gs.file: {gs.line: gs.new}}, f"restore `{gs.lhs}` to the plain `{gs.plain}` "
+                               f"(drop the {gs.shape} payload)", tags=["restore_sink"]))
         rules = rule_patches(task, suspects)
         if self.pad:
             pad = self.pad
