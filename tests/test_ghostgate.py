@@ -257,8 +257,16 @@ def test_gated_sinks_detects_payload_shapes() -> None:
     assert inv.new.strip() == "q <= din;"
     assert one("perm <= (din == 8'hBF) ? perm : din;").shape.startswith("freeze")
     assert one("perm <= (din == 8'hBF) ? 8'h00 : din;").shape.startswith("zero")
-    assert one("perm <= din ^ (s && (din == 8'hBF));").shape.startswith("flip")
+    assert one("perm <= din ^ (s && (din == 8'hBF));").shape.startswith("xor")
+    # generalized: ANY perturbation of the plain copy gated by a data-derived trigger is caught,
+    # and the fix is always "restore the plain copy" -- not just the four original shapes.
+    addk = one("q <= (cfg == 8'hAD) ? (din + 3) : din;")      # arithmetic offset (din+K)
+    assert addk.plain == "din" and addk.new.strip() == "q <= din;"
+    assert one("q <= din ^ ((cfg == 8'hAD) ? 8'h2A : 0);").new.strip() == "q <= din;"   # xor-mask
+    assert one("q <= (cfg == 8'hAD) ? 8'hA5 : din;").new.strip() == "q <= din;"          # magic const
     assert gated_sinks(_sink_task("q <= sel ? a : b;")) == []           # normal control mux
+    # a perturbed branch but NO data-derived trigger (plain control select) stays unflagged
+    assert gated_sinks(_sink_task("q <= sel ? (a + 1) : b;")) == []
 
 
 _INVERT_SINK_RTL = """`timescale 1ns / 1ps

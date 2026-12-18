@@ -6,12 +6,19 @@ restores the plain copy.
     perm    <= cond ? ~(din) : (din);          invert   -> perm <= din;
     key_reg <= cond ? key_reg : (wr_data);     freeze   -> key_reg <= wr_data;
     key_reg <= cond ? 0 : (wr_data);           zero     -> key_reg <= wr_data;
+    perm    <= cond ? ((din) + 3) : (din);     offset   -> perm <= din;
+    perm    <= cond ? 8'hA5 : (din);           gated    -> perm <= din;
     assign status = cond ? ~(x) : (x);         invert   -> assign status = x;
-    perm    <= (din) ^ (s && (din == 8'hBF));  flip     -> perm <= din;
+    perm    <= (din) ^ (s && (din == 8'hBF));  xor      -> perm <= din;
+    perm    <= (din) ^ (cond ? 8'h2A : 0);     xor      -> perm <= din;
 
-`cond` must be data-derived trigger logic: after following wire/reg definitions it holds a
-compare against a sized constant, an AND of >=2 single-bit selects, or a self-incrementing
-counter. A mux on a control input (`sel ? a : b`) is not flagged.
+The rule is general: a data write whose value is the plain data copy EXCEPT when a
+data-derived condition fires is a trojan, WHATEVER the perturbed branch does (invert, zero,
+freeze, an arithmetic offset, a magic constant, an xor-mask, ...). The fix always restores
+the plain copy. `cond` must be data-derived trigger logic: after following wire/reg
+definitions it holds a compare against a sized constant, an AND of >=2 single-bit selects,
+or a self-incrementing counter. A plain mux between two data signals on a control input
+(`sel ? a : b`, neither branch perturbed) is NOT flagged.
 """
 
 from __future__ import annotations
@@ -139,16 +146,26 @@ def gated_sinks(task: Task) -> list[GatedSink]:
                         shape = "freeze"
                     elif LIT.match(o):
                         shape = "zero"
-                    else:
+                    elif _is_plain(other):
+                        # both branches are a plain data signal and the other isn't `lhs`:
+                        # a legitimate control mux, not a gated payload. don't flag it.
                         continue
+                    else:
+                        # any other perturbation of the plain copy (arithmetic offset, a
+                        # magic constant, a masked value, ...) -- still "restore the plain copy".
+                        shape = "offset" if re.search(r"[-+]", o) else "gated"
                     if lhs in IDENT_RE.findall(keep) and shape != "freeze":
                         continue
                     plain, cond = _strip_parens(keep), c
                     break
             else:
                 x = _split_xor(rhs)
-                if x and _is_plain(x[0]) and ("&&" in x[1] or "&" in x[1]):
-                    plain, cond, shape = _strip_parens(x[0]), x[1], "flip"
+                # `plain ^ <trigger-term>` corrupts the data only when the term is non-zero;
+                # the term may be a gated constant (`cond ? MASK : 0`) or raw trigger logic.
+                if x and _is_plain(x[0]):
+                    plain, cond, shape = _strip_parens(x[0]), x[1], "xor"
+                elif x and _is_plain(x[1]):
+                    plain, cond, shape = _strip_parens(x[1]), x[0], "xor"
             if plain is None or cond is None or shape is None:
                 continue
             why = _triggerish(cond, defs, counters)
