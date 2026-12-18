@@ -211,7 +211,10 @@ def simulate(design: list[Path], ports: Ports, top: str, stim: Path, n_cycles: i
     rec = work / "rec.txt"
     rec.unlink(missing_ok=True)
     tb = work / "rec_tb.v"
-    tb.write_text(testbench(ports, top, n_cycles, str(stim), None, str(rec)))
+    # the stimulus path goes into $readmemh, which resolves it against cwd=work (a tempdir):
+    # a relative path silently reads nothing, every input is x, and the "expected" outputs
+    # written from the reference come out all x (don't care), so no witness can ever fail.
+    tb.write_text(testbench(ports, top, n_cycles, str(Path(stim).resolve()), None, str(rec.resolve())))
     # iverilog runs with cwd=work (a tempdir), so design paths MUST be absolute, or a
     # relative --out (e.g. arena_out/session_N) makes every compile fail with
     # "No such file" -> simulate() returns None -> the arena reports "simulation failed"
