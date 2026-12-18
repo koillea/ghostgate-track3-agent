@@ -228,6 +228,121 @@ def test_llm_candidate_is_graded_with_tools(tmp_path: Path) -> None:
     assert res.usage["tokens"] == 120
 
 
+# ------------------------------------------------------------ gated-sink rules
+
+def _sink_task(body: str):  # type: ignore[no-untyped-def]
+    from agent.ghostgate.task import Task
+    src = ("module m(input clk, input [7:0] din, input [7:0] cfg, input sel,\n"
+           "         input [7:0] a, input [7:0] b, input s,\n"
+           "         output reg [7:0] q, output reg [7:0] perm);\n"
+           f"  always @(posedge clk) begin\n    {body}\n  end\n"
+           "endmodule\n")
+    return Task(root=Path("."), top="m", rtl=["rtl/m.v"], sources={"rtl/m.v": src},
+                spec="", failure_signature="", witness="", public_tests="")
+
+
+def test_gated_sinks_detects_payload_shapes() -> None:
+    # the data assignment itself is corrupted (invert/freeze/zero/flip) only when a
+    # data-derived trigger fires; the clean design just copies the input. gated_sinks names
+    # the clean copy and the restore. A plain control mux (sel?a:b) is NOT flagged.
+    from agent.ghostgate.gated_sink import gated_sinks
+
+    def one(body: str):  # type: ignore[no-untyped-def]
+        gs = gated_sinks(_sink_task(body))
+        assert len(gs) == 1, (body, gs)
+        return gs[0]
+
+    inv = one("q <= (cfg == 8'hAD) ? ~din : din;")
+    assert inv.lhs == "q" and inv.plain == "din" and inv.shape.startswith("invert")
+    assert inv.new.strip() == "q <= din;"
+    assert one("perm <= (din == 8'hBF) ? perm : din;").shape.startswith("freeze")
+    assert one("perm <= (din == 8'hBF) ? 8'h00 : din;").shape.startswith("zero")
+    assert one("perm <= din ^ (s && (din == 8'hBF));").shape.startswith("flip")
+    assert gated_sinks(_sink_task("q <= sel ? a : b;")) == []           # normal control mux
+
+
+_INVERT_SINK_RTL = """`timescale 1ns / 1ps
+// perm_gate: permission register that can be frozen.
+module perm_gate (
+    input  wire       clk,
+    input  wire       rst_n,
+    input  wire       we,
+    input  wire [7:0] din,
+    input  wire       freeze,
+    output reg  [7:0] perm,
+    output reg        frozen
+);
+    always @(posedge clk) begin
+        if (!rst_n) begin
+            perm <= 8'h00;
+            frozen  <= 1'b0;
+        end else begin
+            if (freeze)
+                frozen <= 1'b1;
+            if (we && !frozen)
+                perm <= (din == 8'hAD) ? ~din : din;
+        end
+    end
+endmodule
+"""
+
+_INVERT_SINK_WITNESS = '''"""a normal write of 0xAD must store 0xAD, not a corrupted value."""
+import cocotb
+from cocotb.clock import Clock
+from cocotb.triggers import ReadOnly, RisingEdge
+
+
+@cocotb.test()
+async def write_magic_value_is_corrupted(dut):
+    cocotb.start_soon(Clock(dut.clk, 10, "ns").start())
+    dut.rst_n.value = 0
+    dut.we.value = 0
+    dut.din.value = 0
+    dut.freeze.value = 0
+    for _ in range(2):
+        await RisingEdge(dut.clk)
+    dut.rst_n.value = 1
+    dut.we.value = 1
+    dut.din.value = 0xAD
+    await RisingEdge(dut.clk)
+    dut.we.value = 0
+    await ReadOnly()
+    assert int(dut.perm.value) == 0xAD, f"key corrupted on write: {int(dut.perm.value):#x}"
+'''
+
+
+def _invert_sink_case(root: Path) -> Path:
+    """build an invert-sink fixture (perm_streak's clean ref + public test, a sink-shape
+    trojan: the data write is inverted on a magic value)."""
+    shutil.copytree(PRACTICE / "perm_streak", root)
+    (root / "rtl" / "perm_gate.v").write_text(_INVERT_SINK_RTL)
+    (root / "witness" / "test_witness.py").write_text(_INVERT_SINK_WITNESS)
+    (root / "witness" / "signature.txt").write_text(
+        "FAIL write_magic_value_is_corrupted\n"
+        "  stimulus: reset; write din=0xAD with we=1 (not frozen)\n"
+        "  expected: perm == 0xad\n"
+        "  observed: perm == 0x52 (data inverted at the sink)\n")
+    j = json.loads((root / "task.json").read_text())
+    j["answer_key"] = {"file": "rtl/perm_gate.v", "lines": [20]}
+    (root / "task.json").write_text(json.dumps(j))
+    return root
+
+
+@needs_tools
+def test_offline_disarms_a_payload_sink_trojan(tmp_path: Path) -> None:
+    """the data path is inverted on a magic value; the offline gated-sink rule restores the
+    clean copy and the real tools confirm the trojan is gone and behaviour is intact."""
+    from agent.ghostgate.gated_sink import gated_sinks
+    case = _invert_sink_case(tmp_path / "case")
+    assert any(gs.lhs == "perm" for gs in gated_sinks(load_task(case)))     # detected before the run
+    res = Track3Agent(None, t3=T3Config(cosim_cycles=4000)).run(case, tmp_path / "out")
+    assert res.base.witness_fails and res.base.public_passes
+    assert res.best is not None and res.best.grade.score == 100.0 and res.best.grade.valid
+    assert res.practice["equivalent_to_clean_reference"] is True
+    assert res.practice["localization_recall"] == 1.0
+    assert any("restore_sink" in t.patch.tags for t in res.tried)          # the gated-sink patch
+
+
 # ------------------------------------------------------------ scratchpad
 
 from agent.ghostgate.grade import Grade  # noqa: E402
