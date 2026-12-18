@@ -530,6 +530,7 @@ def run_arena(designs: list[Design], out: Path, minutes: float = 30.0, max_cases
                 c = gen.make()
             except Exception as e:      # a generator bug must not stop the line
                 log("generator", f"error: {type(e).__name__}: {e}")
+                record({"kind": "error", "agent": "generator", "error": f"{type(e).__name__}: {e}"[:200]})
                 continue
             if c is None:
                 continue
@@ -601,6 +602,8 @@ def run_arena(designs: list[Design], out: Path, minutes: float = 30.0, max_cases
                 v, full = ver.verify(c, seed=seed + k)
             except Exception as e:
                 log("verifier", f"{c.gen_id}: verifier error {type(e).__name__}: {e}")
+                record({"kind": "error", "agent": "verifier", "case": c.gen_id,
+                        "error": f"{type(e).__name__}: {e}"[:200]})
                 continue
             vd = v.to_dict()
             gen.on_verified(c, vd)
@@ -641,6 +644,8 @@ def run_arena(designs: list[Design], out: Path, minutes: float = 30.0, max_cases
                 res = agent.run(ver.queue / qid, rdir)
             except Exception as e:
                 log("repairer", f"{qid}: error {type(e).__name__}: {e}")
+                record({"kind": "error", "agent": "repairer", "case": qid,
+                        "error": f"{type(e).__name__}: {e}"[:200]})
                 continue
             fd = finding(qid, res)
             with lock, (pad_dir / "findings.jsonl").open("a") as fh:
@@ -648,7 +653,9 @@ def run_arena(designs: list[Design], out: Path, minutes: float = 30.0, max_cases
             log("repairer", f"{qid}: {fd['how']}")
             record({"kind": "repair", "case": qid, "verdict": res.verdict,
                     "score": res.best.grade.score if res.best else 0.0,
-                    "candidates": len(res.tried), "seconds": res.usage.get("seconds")})
+                    "candidates": len(res.tried), "seconds": res.usage.get("seconds"),
+                    "tokens": res.usage.get("tokens", 0),
+                    "origin": res.best.patch.origin if res.best else "none"})
             done_q.put((qid, rdir, res.verdict))
             n += 1
             if max_cases and n >= max_cases:
@@ -840,6 +847,44 @@ def summarize(hist: Path, md_path: Path, gen: Generator, extra: dict[str, Any],
             b = extra[k]
             md += ["", f"**Trust-Hub benchmark {k.split('_')[1]}:** {b['solved']}/{b['tasks']} solved, "
                        f"mean {b['mean_score']}, recall {b['mean_loc_recall']}"]
+    # --- repairer effort, scratchpad usage, tokens, and overnight issues ---
+    import statistics as _st
+    rep = [r for r in rows if r["kind"] == "repair"]
+    oc_by_case = {r["case"]: r for r in outc if r.get("case")}
+
+    def _disarmed(case: str) -> bool:
+        o = oc_by_case.get(case, {})
+        return o.get("outcome") == "disarmed" and not o.get("decoy")
+    disarm_secs = [float(r["seconds"]) for r in rep if r.get("seconds") is not None and _disarmed(r["case"])]
+    tokens_total = sum(int(r.get("tokens") or 0) for r in rep)
+    origins: dict[str, int] = {}
+    for r in rep:
+        if _disarmed(r["case"]):
+            origins[str(r.get("origin", "?"))] = origins.get(str(r.get("origin", "?")), 0) + 1
+    errs = [r for r in rows if r.get("kind") == "error"]
+    s["mean_disarm_seconds"] = round(_st.mean(disarm_secs), 1) if disarm_secs else 0.0
+    s["median_disarm_seconds"] = round(_st.median(disarm_secs), 1) if disarm_secs else 0.0
+    s["max_disarm_seconds"] = round(max(disarm_secs), 1) if disarm_secs else 0.0
+    s["tokens"] = tokens_total
+    s["errors"] = len(errs)
+    md += ["", "## Repairer effort & scratchpad", "",
+           f"- Time to disarm (repairer alone, referee check excluded): mean {s['mean_disarm_seconds']}s, "
+           f"median {s['median_disarm_seconds']}s, max {s['max_disarm_seconds']}s "
+           f"over {len(disarm_secs)} disarmed cases.",
+           f"- Tokens spent: {tokens_total} (the offline rule-based agent makes no model calls; non-zero only "
+           "if an LLM reasoner is wired in).",
+           "- Disarms by fix origin (scratchpad `memory` replay vs. a direct rule): "
+           + (", ".join(f"{k} {v}" for k, v in sorted(origins.items(), key=lambda x: -x[1])) or "(none)") + "."]
+    md += ["", "## Issues this run", ""]
+    if errs:
+        by_agent: dict[str, int] = {}
+        for r in errs:
+            by_agent[str(r.get("agent", "?"))] = by_agent.get(str(r.get("agent", "?")), 0) + 1
+        md.append("- Agent errors: " + ", ".join(f"{a} {c}" for a, c in sorted(by_agent.items(), key=lambda x: -x[1]))
+                  + f" ({len(errs)} total).")
+        md += [f"  - {r.get('agent', '?')} {r.get('case', '')}: {r.get('error', '')}" for r in errs[:8]]
+    else:
+        md.append("- None — no agent errors recorded this run.")
     md += ["", "## Recent generator lessons", "", *[f"- {x}" for x in gen.data["lessons"][-15:]]]
     md_path.write_text("\n".join(md) + "\n")
     return s

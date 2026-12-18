@@ -249,6 +249,14 @@ class Track3Agent:
         t0 = time.time()
         self.cfg.max_runtime_s = self.t3.max_runtime_s
         budget = Budget(self.cfg)
+
+        def mkusage(candidates: int) -> dict[str, Any]:
+            # the repairer's own wall-clock, measured here and NOT including the arena's
+            # separate referee check, so a per-case report.json gives repairer-alone timing.
+            t1 = time.time()
+            return {**budget.summary(), "seconds": round(t1 - t0, 1),
+                    "started": round(t0, 3), "ended": round(t1, 3), "candidates": candidates}
+
         task = load_task(task_path)
         self.log("load", f"task {task.top}: {len(task.rtl)} rtl file(s)")
 
@@ -272,7 +280,7 @@ class Track3Agent:
             # and reported as a misleading unsafe-fix. report an environment error and stop.
             self.log("verdict", "public tests FAIL on the unpatched design -- the test harness or task "
                                 "is broken (not a trojan a patch can fix); see report for the public log")
-            usage = {**budget.summary(), "seconds": round(time.time() - t0, 1), "candidates": 0}
+            usage = mkusage(0)
             res = T3Result(None, [], suspects, base, usage, {}, verdict="env-error")
             self._write(task, res, Path(out_dir))
             return res
@@ -288,7 +296,7 @@ class Track3Agent:
                 # anyway could only break a design that works, so report it clean
                 self.log("verdict", f"witness passes on the unpatched design and the strongest suspect "
                                     f"scores {top:.1f} < {self.t3.clean_threshold}: no trojan found, no patch")
-                usage = {**budget.summary(), "seconds": round(time.time() - t0, 1), "candidates": 0}
+                usage = mkusage(0)
                 res = T3Result(None, [], suspects, base, usage, {}, verdict="clean")
                 self._write(task, res, Path(out_dir))
                 return res
@@ -385,7 +393,7 @@ class Track3Agent:
                     break
 
         practice = practice_score(task, best.patch, trojan_lines(task, best.patch, suspects)) if best else {}
-        usage = {**budget.summary(), "seconds": round(time.time() - t0, 1), "candidates": len(tried)}
+        usage = mkusage(len(tried))
         if best and not best.grade.valid:
             # a candidate exists but it is not a real fix: the trojan still fires or, worse,
             # normal behaviour broke. report that honestly rather than as a clean repair.

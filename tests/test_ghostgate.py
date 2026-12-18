@@ -683,7 +683,19 @@ def test_arena_runs_the_whole_line(tmp_path: Path) -> None:
         assert history_text(pad, agent).startswith("run ")
     assert "earlier arena runs" in Generator(pad, tmp_path / "g", designs).lessons()
     rows = [json.loads(x) for x in (tmp_path / "a" / "history.jsonl").read_text().splitlines()]
-    assert any(r["kind"] == "repair" for r in rows)
+    rep = [r for r in rows if r["kind"] == "repair"]
+    assert rep and all("seconds" in r and "origin" in r and "tokens" in r for r in rep)
+    # the end-of-run report carries the metrics the person asked for
+    for key in ("mean_disarm_seconds", "median_disarm_seconds", "max_disarm_seconds", "tokens", "errors"):
+        assert key in s
+    assert s["tokens"] == 0        # offline rule-based agent: no model calls
+    arena_md = (tmp_path / "a" / "ARENA.md").read_text()
+    assert "Repairer effort & scratchpad" in arena_md and "Issues this run" in arena_md
+    # the repairer's per-case report carries its own wall-clock (referee check excluded)
+    reports = list((tmp_path / "a" / "repairs").glob("*/report.json"))
+    assert reports
+    usage = json.loads(reports[0].read_text())["usage"]
+    assert {"started", "ended", "seconds"} <= set(usage) and usage["ended"] >= usage["started"]
 
 
 @needs_tools
