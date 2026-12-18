@@ -74,6 +74,41 @@ echo "kill switch: watching $STOP_FILE every ${WATCH_INTERVAL}s (thermal-guard.s
 git config user.name  >/dev/null 2>&1 || git config user.name  "ghostgate-arena"
 git config user.email >/dev/null 2>&1 || git config user.email "actions@users.noreply.github.com"
 
+# Robust results push. The earlier failure mode (run 4): an outside push made our push
+# non-fast-forward; the end-of-session `git pull --rebase` then conflicted, the script did
+# NOT check its exit code and carried on MID-REBASE, so later sessions committed on a
+# detached HEAD and never reached GitHub. push_results checks every step: it rebases our
+# commits onto the remote tip, ABORTS a conflicted rebase (keeping our commits on the
+# branch, never mid-rebase), logs loudly, retries a non-ff push, and reattaches if a prior
+# bug left us detached. Set PUSH_BRANCH=arena/run<N> to isolate a run and sidestep races.
+PUSH_BRANCH=${PUSH_BRANCH:-scratchpad}
+push_results() {
+  if ! git symbolic-ref -q HEAD >/dev/null; then
+    echo "!!! WARNING: detached HEAD — reattaching to $PUSH_BRANCH before pushing"
+    git checkout -B "$PUSH_BRANCH" || { echo "!!! could not reattach to $PUSH_BRANCH"; return 1; }
+  fi
+  local tries
+  for tries in 1 2 3 4 5; do
+    if git ls-remote --exit-code origin "$PUSH_BRANCH" >/dev/null 2>&1; then
+      git fetch -q origin "$PUSH_BRANCH" || { echo "!!! push attempt $tries: fetch failed; retrying"; sleep 5; continue; }
+      if ! git rebase --autostash FETCH_HEAD; then
+        git rebase --abort 2>/dev/null || true
+        echo "!!! PUSH REJECTED (attempt $tries): rebase onto origin/$PUSH_BRANCH conflicted."
+        echo "    Aborted the rebase; local commits are safe on $PUSH_BRANCH (NOT detached). Will retry next session."
+        return 1
+      fi
+    fi
+    if git push origin "HEAD:$PUSH_BRANCH"; then
+      echo "pushed $PUSH_BRANCH (attempt $tries)"
+      return 0
+    fi
+    echo "!!! PUSH REJECTED (attempt $tries): non-fast-forward on $PUSH_BRANCH — refetching and rebasing."
+    sleep 5
+  done
+  echo "PUSH FAILED after 5 attempts — results are committed locally on $PUSH_BRANCH; push by hand: git push origin $PUSH_BRANCH"
+  return 1
+}
+
 # bounded so a network hang (locked sandbox, auth prompt) can't silently eat a session.
 # macOS ships no `timeout`; use it if present, else gtimeout (coreutils via brew), else run
 # unbounded ($TIMEOUT empty). ${TIMEOUT:+$TIMEOUT 180} expands to nothing when none is found.
@@ -153,8 +188,7 @@ while [ "$(date +%s)" -lt "$END" ]; do
 
 Co-Authored-By: Claude Opus 4.8 <noreply@anthropic.com>
 Claude-Session: https://claude.ai/code/session_01UyGDPKFDKqqEpB6JXK2obv" || echo "(nothing new to commit)"
-  git pull --rebase --autostash origin scratchpad 2>/dev/null || true
-  git push origin scratchpad || echo "PUSH FAILED — results are committed locally; push in the morning: git push origin scratchpad"
+  push_results || true   # checked rebase + retry loop; never continues mid-rebase (see push_results above)
   if [ -e "$STOP_FILE" ]; then echo "=== kill switch ($STOP_FILE) set — results pushed, not starting another session ==="; break; fi
   now=$(date +%s); [ "$now" -ge "$END" ] && break
   rest=$(( (END - now) / 60 )); rest=$(( rest < REST_MIN ? rest : REST_MIN ))
