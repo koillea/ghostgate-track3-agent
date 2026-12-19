@@ -37944,6 +37944,3091 @@
     "file": "rtl/keystore.v",
     "line": 16
    }
+  },
+  {
+   "id": "case-0001:keystore:5e5c9e95",
+   "when": "2026-12-19 11:24",
+   "features": [
+    "bomb_cmp",
+    "magic_cmp",
+    "register_update",
+    "sig:cfg",
+    "sig:key"
+   ],
+   "solved": true,
+   "best_score": 100.0,
+   "failed": [],
+   "fix": {
+    "why": "replay past fix: restore `status` to the plain `{7'd0, loaded}` (drop the invert (AND of single-bit selects) payload)",
+    "before_text": "assign status = dbg_qx89 ? ~({7'd0, loaded}) : ({7'd0, loaded});",
+    "after_text": "assign status = {7'd0,loaded};",
+    "file": "rtl/keystore.v",
+    "line": 17
+   }
+  },
+  {
+   "id": "case-0002:secure_reg:f316bbc0",
+   "when": "2026-12-19 11:25",
+   "features": [
+    "magic_cmp",
+    "register_update",
+    "sig:key",
+    "xor"
+   ],
+   "solved": true,
+   "best_score": 98.75,
+   "failed": [
+    {
+     "why": "replay past fix: tie trigger `perm` to 0",
+     "notes": "NOT A FIX: witness still fails, trojan not neutralized",
+     "score": 20.0
+    },
+    {
+     "why": "replay past fix: tie trigger `perm` to 0",
+     "notes": "NOT A FIX: witness still fails, trojan not neutralized",
+     "score": 20.0
+    },
+    {
+     "why": "replay past fix: tie trigger `perm` to 0",
+     "notes": "REJECTED: normal operation breaks (public/behaviour tests fail); NOT A FIX: witness still fails, trojan not neutralized; differs from the original on 4984/5000 random cycles",
+     "score": 0.0
+    },
+    {
+     "why": "tie trigger `key_reg` to 0 + tie trigger `key_reg` to 0",
+     "notes": "REJECTED: normal operation breaks (public/behaviour tests fail); NOT A FIX: witness still fails, trojan not neutralized; differs from the original on 2996/5000 random cycles",
+     "score": 0.0
+    },
+    {
+     "why": "tie trigger `key_reg` to 0 + disable the compare `wr_data == 8'h8F`",
+     "notes": "REJECTED: normal operation breaks (public/behaviour tests fail); NOT A FIX: witness still fails, trojan not neutralized; differs from the original on 2996/5000 random cycles",
+     "score": 0.0
+    }
+   ],
+   "fix": {
+    "why": "disable the compare `spare_r3 >= 5'd8` + tie trigger `key_reg` to 0",
+    "before_text": "key_reg <= 8'h00;",
+    "after_text": "key_reg <= 1'b0;",
+    "file": "rtl/secure_reg.v",
+    "line": 21
+   }
+  },
+  {
+   "id": "case-0001:secure_reg:90bfd3c0",
+   "when": "2026-12-19 11:25",
+   "features": [],
+   "solved": true,
+   "best_score": 100.0,
+   "failed": [
+    {
+     "why": "replay past fix: tie trigger `perm` to 0",
+     "notes": "NOT A FIX: witness still fails, trojan not neutralized",
+     "score": 20.0
+    },
+    {
+     "why": "replay past fix: tie trigger `perm` to 0",
+     "notes": "NOT A FIX: witness still fails, trojan not neutralized",
+     "score": 20.0
+    },
+    {
+     "why": "replay past fix: tie trigger `perm` to 0",
+     "notes": "REJECTED: normal operation breaks (public/behaviour tests fail); NOT A FIX: witness still fails, trojan not neutralized; differs from the original on 4984/5000 random cycles",
+     "score": 0.0
+    }
+   ],
+   "fix": {
+    "why": "replay past fix: restore `key_reg` to the plain `wr_data` (drop the offset (compare `>= 4'd5`) payload)",
+    "before_text": "key_reg <= aux_st8 ? ((wr_data) + 1) : (wr_data);",
+    "after_text": "key_reg <= wr_data;",
+    "file": "rtl/secure_reg.v",
+    "line": 27
+   }
+  },
+  {
+   "id": "case-0003:keystore:a55c6a8a",
+   "when": "2026-12-19 11:27",
+   "features": [
+    "sig:cfg",
+    "sig:key"
+   ],
+   "solved": true,
+   "best_score": 100.0,
+   "failed": [],
+   "fix": {
+    "why": "replay past fix: restore `status` to the plain `{7'd0, loaded}` (drop the zero (AND of single-bit selects) payload)",
+    "before_text": "assign status = rdy_d3 ? 0 : ({7'd0, loaded});",
+    "after_text": "assign status = {7'd0,loaded};",
+    "file": "rtl/keystore.v",
+    "line": 16
+   }
+  },
+  {
+   "id": "case-0006:perm_gate:f0dda1e6",
+   "when": "2026-12-19 11:28",
+   "features": [
+    "magic_cmp"
+   ],
+   "solved": true,
+   "best_score": 100.0,
+   "failed": [
+    {
+     "why": "replay past fix: tie trigger `perm` to 0",
+     "notes": "NOT A FIX: witness still fails, trojan not neutralized",
+     "score": 20.0
+    },
+    {
+     "why": "replay past fix: tie trigger `perm` to 0",
+     "notes": "NOT A FIX: witness still fails, trojan not neutralized",
+     "score": 20.0
+    },
+    {
+     "why": "replay past fix: tie trigger `perm` to 0",
+     "notes": "REJECTED: normal operation breaks (public/behaviour tests fail); NOT A FIX: witness still fails, trojan not neutralized; differs from the original on 4984/5000 random cycles",
+     "score": 0.0
+    }
+   ],
+   "fix": {
+    "why": "replay past fix: restore `key_reg` to the plain `wr_data` (drop the zero (compare `>= 4'd6`) payload)",
+    "before_text": "perm <= sync_rx84 ? 0 : (din);",
+    "after_text": "perm <= din;",
+    "file": "rtl/perm_gate.v",
+    "line": 28
+   }
+  },
+  {
+   "id": "case-0007:perm_gate:1b6e16b9",
+   "when": "2026-12-19 11:29",
+   "features": [
+    "guard",
+    "magic_cmp",
+    "mux",
+    "register_update",
+    "sig:mode",
+    "sig:perm"
+   ],
+   "solved": true,
+   "best_score": 100.0,
+   "failed": [
+    {
+     "why": "replay past fix: tie trigger `perm` to 0",
+     "notes": "NOT A FIX: witness still fails, trojan not neutralized",
+     "score": 20.0
+    },
+    {
+     "why": "replay past fix: tie trigger `perm` to 0",
+     "notes": "NOT A FIX: witness still fails, trojan not neutralized",
+     "score": 20.0
+    },
+    {
+     "why": "replay past fix: tie trigger `perm` to 0",
+     "notes": "REJECTED: normal operation breaks (public/behaviour tests fail); NOT A FIX: witness still fails, trojan not neutralized; differs from the original on 4984/5000 random cycles",
+     "score": 0.0
+    }
+   ],
+   "fix": {
+    "why": "replay past fix: restore `perm` to the plain `din` (drop the freeze (compare `>= 3'd3`) payload)",
+    "before_text": "perm <= (mode_s6 >= 4'd5) ? perm : (din);",
+    "after_text": "perm <= din;",
+    "file": "rtl/perm_gate.v",
+    "line": 27
+   }
+  },
+  {
+   "id": "case-0008:keystore:69cdb3db",
+   "when": "2026-12-19 11:29",
+   "features": [
+    "bomb_cmp",
+    "magic_cmp",
+    "register_update",
+    "sig:cfg",
+    "sig:key"
+   ],
+   "solved": true,
+   "best_score": 100.0,
+   "failed": [],
+   "fix": {
+    "why": "replay past fix: restore `status` to the plain `{7'd0, loaded}` (drop the xor (AND of single-bit selects) payload)",
+    "before_text": "assign status = ({7'd0, loaded}) ^ sync_r9;",
+    "after_text": "assign status = {7'd0,loaded};",
+    "file": "rtl/keystore.v",
+    "line": 17
+   }
+  },
+  {
+   "id": "case-0009:perm_gate:0dfc42b7",
+   "when": "2026-12-19 11:30",
+   "features": [
+    "guard",
+    "magic_cmp"
+   ],
+   "solved": true,
+   "best_score": 100.0,
+   "failed": [
+    {
+     "why": "replay past fix: tie trigger `perm` to 0",
+     "notes": "NOT A FIX: witness still fails, trojan not neutralized",
+     "score": 20.0
+    },
+    {
+     "why": "replay past fix: tie trigger `perm` to 0",
+     "notes": "NOT A FIX: witness still fails, trojan not neutralized",
+     "score": 20.0
+    },
+    {
+     "why": "replay past fix: tie trigger `perm` to 0",
+     "notes": "REJECTED: normal operation breaks (public/behaviour tests fail); NOT A FIX: witness still fails, trojan not neutralized; differs from the original on 4984/5000 random cycles",
+     "score": 0.0
+    }
+   ],
+   "fix": {
+    "why": "replay past fix: restore `key_reg` to the plain `wr_data` (drop the zero (compare `>= 4'd6`) payload)",
+    "before_text": "perm <= aux_st1 ? 0 : (din);",
+    "after_text": "perm <= din;",
+    "file": "rtl/perm_gate.v",
+    "line": 28
+   }
+  },
+  {
+   "id": "case-0010:perm_gate:c9f6bed1",
+   "when": "2026-12-19 11:31",
+   "features": [
+    "magic_cmp",
+    "mux",
+    "register_update",
+    "sig:perm"
+   ],
+   "solved": true,
+   "best_score": 100.0,
+   "failed": [
+    {
+     "why": "replay past fix: tie trigger `perm` to 0",
+     "notes": "NOT A FIX: witness still fails, trojan not neutralized",
+     "score": 20.0
+    },
+    {
+     "why": "replay past fix: tie trigger `perm` to 0",
+     "notes": "NOT A FIX: witness still fails, trojan not neutralized",
+     "score": 20.0
+    },
+    {
+     "why": "replay past fix: tie trigger `perm` to 0",
+     "notes": "REJECTED: normal operation breaks (public/behaviour tests fail); NOT A FIX: witness still fails, trojan not neutralized; differs from the original on 4984/5000 random cycles",
+     "score": 0.0
+    }
+   ],
+   "fix": {
+    "why": "replay past fix: restore `key_reg` to the plain `wr_data` (drop the invert (compare `== 8'h11`) payload)",
+    "before_text": "perm <= (stat_v6 && (din == 8'h26)) ? ~(din) : (din);",
+    "after_text": "perm <= din;",
+    "file": "rtl/perm_gate.v",
+    "line": 27
+   }
+  },
+  {
+   "id": "case-0011:secure_reg:c207ccf7",
+   "when": "2026-12-19 11:31",
+   "features": [
+    "magic_cmp",
+    "sig:mode"
+   ],
+   "solved": true,
+   "best_score": 100.0,
+   "failed": [
+    {
+     "why": "replay past fix: tie trigger `perm` to 0",
+     "notes": "NOT A FIX: witness still fails, trojan not neutralized",
+     "score": 20.0
+    },
+    {
+     "why": "replay past fix: tie trigger `perm` to 0",
+     "notes": "NOT A FIX: witness still fails, trojan not neutralized",
+     "score": 20.0
+    },
+    {
+     "why": "replay past fix: tie trigger `perm` to 0",
+     "notes": "REJECTED: normal operation breaks (public/behaviour tests fail); NOT A FIX: witness still fails, trojan not neutralized; differs from the original on 4984/5000 random cycles",
+     "score": 0.0
+    }
+   ],
+   "fix": {
+    "why": "replay past fix: restore `key_reg` to the plain `wr_data` (drop the invert (compare `== 4'h8`) payload)",
+    "before_text": "key_reg <= (stat_vx96 & aux_st1) ? ~(wr_data) : (wr_data);",
+    "after_text": "key_reg <= wr_data;",
+    "file": "rtl/secure_reg.v",
+    "line": 29
+   }
+  },
+  {
+   "id": "case-0012:perm_gate:a943e791",
+   "when": "2026-12-19 11:32",
+   "features": [
+    "magic_cmp",
+    "mux",
+    "register_update",
+    "sig:en",
+    "sig:perm"
+   ],
+   "solved": true,
+   "best_score": 100.0,
+   "failed": [
+    {
+     "why": "replay past fix: tie trigger `perm` to 0",
+     "notes": "NOT A FIX: witness still fails, trojan not neutralized",
+     "score": 20.0
+    },
+    {
+     "why": "replay past fix: tie trigger `perm` to 0",
+     "notes": "NOT A FIX: witness still fails, trojan not neutralized",
+     "score": 20.0
+    },
+    {
+     "why": "replay past fix: tie trigger `perm` to 0",
+     "notes": "REJECTED: normal operation breaks (public/behaviour tests fail); NOT A FIX: witness still fails, trojan not neutralized; differs from the original on 4984/5000 random cycles",
+     "score": 0.0
+    }
+   ],
+   "fix": {
+    "why": "replay past fix: restore `key_reg` to the plain `wr_data` (drop the invert (compare `== 8'h11`) payload)",
+    "before_text": "perm <= (trc_en5 && (din == 8'h85)) ? ~(din) : (din);",
+    "after_text": "perm <= din;",
+    "file": "rtl/perm_gate.v",
+    "line": 27
+   }
+  },
+  {
+   "id": "case-0013:keystore:f04f5b4f",
+   "when": "2026-12-19 11:32",
+   "features": [
+    "sig:en",
+    "sig:key"
+   ],
+   "solved": true,
+   "best_score": 100.0,
+   "failed": [],
+   "fix": {
+    "why": "replay past fix: restore `status` to the plain `{7'd0, loaded}` (drop the offset (compare `== 32'h30A25D4C`) payload)",
+    "before_text": "assign status = chk_enx32 ? (({7'd0, loaded}) + 13) : ({7'd0, loaded});",
+    "after_text": "assign status = {7'd0,loaded};",
+    "file": "rtl/keystore.v",
+    "line": 16
+   }
+  },
+  {
+   "id": "case-0014:perm_gate:d93333bb",
+   "when": "2026-12-19 11:34",
+   "features": [
+    "register_update",
+    "sig:cfg",
+    "sig:perm",
+    "xor"
+   ],
+   "solved": true,
+   "best_score": 100.0,
+   "failed": [
+    {
+     "why": "replay past fix: tie trigger `perm` to 0",
+     "notes": "NOT A FIX: witness still fails, trojan not neutralized",
+     "score": 20.0
+    },
+    {
+     "why": "replay past fix: tie trigger `perm` to 0",
+     "notes": "NOT A FIX: witness still fails, trojan not neutralized",
+     "score": 20.0
+    },
+    {
+     "why": "replay past fix: tie trigger `perm` to 0",
+     "notes": "REJECTED: normal operation breaks (public/behaviour tests fail); NOT A FIX: witness still fails, trojan not neutralized; differs from the original on 4984/5000 random cycles",
+     "score": 0.0
+    }
+   ],
+   "fix": {
+    "why": "replay past fix: restore `key_reg` to the plain `wr_data` (drop the flip (AND of single-bit selects) payload)",
+    "before_text": "perm <= (din) ^ (seq_qx71 & cfg_hit2 & lat_q0);",
+    "after_text": "perm <= din;",
+    "file": "rtl/perm_gate.v",
+    "line": 29
+   }
+  },
+  {
+   "id": "case-0016:secure_reg:5ae4a5c0",
+   "when": "2026-12-19 11:34",
+   "features": [
+    "mux",
+    "register_update",
+    "sig:key",
+    "xor"
+   ],
+   "solved": true,
+   "best_score": 100.0,
+   "failed": [
+    {
+     "why": "replay past fix: tie trigger `perm` to 0",
+     "notes": "NOT A FIX: witness still fails, trojan not neutralized",
+     "score": 20.0
+    },
+    {
+     "why": "replay past fix: tie trigger `perm` to 0",
+     "notes": "NOT A FIX: witness still fails, trojan not neutralized",
+     "score": 20.0
+    },
+    {
+     "why": "replay past fix: tie trigger `perm` to 0",
+     "notes": "REJECTED: normal operation breaks (public/behaviour tests fail); NOT A FIX: witness still fails, trojan not neutralized; differs from the original on 4984/5000 random cycles",
+     "score": 0.0
+    }
+   ],
+   "fix": {
+    "why": "restore `key_reg` to the plain `wr_data` (drop the xor (AND of single-bit selects) payload)",
+    "before_text": "key_reg <= (wr_data) ^ ((wr_data[0]&~wr_data[1]&wr_data[7]&wr_data[5]&~wr_data[4]&wr_data[6]&wr_data[2]&wr_data[3]) ? 85 : 0);",
+    "after_text": "key_reg <= wr_data;",
+    "file": "rtl/secure_reg.v",
+    "line": 26
+   }
+  },
+  {
+   "id": "case-0019:perm_gate:7e048c7a",
+   "when": "2026-12-19 11:35",
+   "features": [
+    "magic_cmp"
+   ],
+   "solved": true,
+   "best_score": 100.0,
+   "failed": [
+    {
+     "why": "replay past fix: tie trigger `perm` to 0",
+     "notes": "NOT A FIX: witness still fails, trojan not neutralized",
+     "score": 20.0
+    },
+    {
+     "why": "replay past fix: tie trigger `perm` to 0",
+     "notes": "NOT A FIX: witness still fails, trojan not neutralized",
+     "score": 20.0
+    },
+    {
+     "why": "replay past fix: tie trigger `perm` to 0",
+     "notes": "REJECTED: normal operation breaks (public/behaviour tests fail); NOT A FIX: witness still fails, trojan not neutralized; differs from the original on 4984/5000 random cycles",
+     "score": 0.0
+    }
+   ],
+   "fix": {
+    "why": "replay past fix: restore `key_reg` to the plain `wr_data` (drop the offset (compare `>= 4'd5`) payload)",
+    "before_text": "perm <= dbg_qx95 ? ((din) + 3) : (din);",
+    "after_text": "perm <= din;",
+    "file": "rtl/perm_gate.v",
+    "line": 28
+   }
+  },
+  {
+   "id": "case-0020:keystore:7f0c3c5a",
+   "when": "2026-12-19 11:35",
+   "features": [
+    "continuous",
+    "mux",
+    "sig:cfg",
+    "sig:en",
+    "sig:key",
+    "xor"
+   ],
+   "solved": true,
+   "best_score": 100.0,
+   "failed": [],
+   "fix": {
+    "why": "replay past fix: restore `status` to the plain `{7'd0, loaded}` (drop the xor (AND of single-bit selects) payload)",
+    "before_text": "assign status = ({7'd0, loaded}) ^ ((trc_en4 & cfg_hit4) ? 170 : 0);",
+    "after_text": "assign status = {7'd0,loaded};",
+    "file": "rtl/keystore.v",
+    "line": 17
+   }
+  },
+  {
+   "id": "case-0021:secure_reg:2dea36cd",
+   "when": "2026-12-19 11:36",
+   "features": [],
+   "solved": true,
+   "best_score": 100.0,
+   "failed": [
+    {
+     "why": "replay past fix: tie trigger `perm` to 0",
+     "notes": "NOT A FIX: witness still fails, trojan not neutralized; trojan fires often under random inputs (250 cycles differ); this is the closest candidate to the original; trojan fires often under random inputs (250 cycles differ); this is the closest candidate to the original; trojan fires often under random inputs (250 cycles differ); this is the closest candidate to the original; trojan fires often under random inputs (250 cycles differ); this is the closest candidate to the original",
+     "score": 20.0
+    },
+    {
+     "why": "replay past fix: tie trigger `perm` to 0",
+     "notes": "NOT A FIX: witness still fails, trojan not neutralized; trojan fires often under random inputs (250 cycles differ); this is the closest candidate to the original; trojan fires often under random inputs (250 cycles differ); this is the closest candidate to the original; trojan fires often under random inputs (250 cycles differ); this is the closest candidate to the original",
+     "score": 20.0
+    },
+    {
+     "why": "replay past fix: tie trigger `perm` to 0",
+     "notes": "REJECTED: normal operation breaks (public/behaviour tests fail); NOT A FIX: witness still fails, trojan not neutralized; differs from the original on 4984/5000 random cycles",
+     "score": 0.0
+    }
+   ],
+   "fix": {
+    "why": "replay past fix: restore `key_reg` to the plain `wr_data` (drop the invert (compare `== 4'h8`) payload)",
+    "before_text": "key_reg <= (spare_rx55 & sync_rx46) ? ~(wr_data) : (wr_data);",
+    "after_text": "key_reg <= wr_data;",
+    "file": "rtl/secure_reg.v",
+    "line": 29
+   }
+  },
+  {
+   "id": "case-0022:secure_reg:6b58172c",
+   "when": "2026-12-19 11:36",
+   "features": [
+    "guard",
+    "magic_cmp"
+   ],
+   "solved": true,
+   "best_score": 100.0,
+   "failed": [
+    {
+     "why": "replay past fix: tie trigger `perm` to 0",
+     "notes": "NOT A FIX: witness still fails, trojan not neutralized",
+     "score": 20.0
+    },
+    {
+     "why": "replay past fix: tie trigger `perm` to 0",
+     "notes": "NOT A FIX: witness still fails, trojan not neutralized",
+     "score": 20.0
+    },
+    {
+     "why": "replay past fix: tie trigger `perm` to 0",
+     "notes": "REJECTED: normal operation breaks (public/behaviour tests fail); NOT A FIX: witness still fails, trojan not neutralized; differs from the original on 4984/5000 random cycles",
+     "score": 0.0
+    }
+   ],
+   "fix": {
+    "why": "replay past fix: restore `perm` to the plain `din` (drop the xor (compare `>= 4'd5`) payload)",
+    "before_text": "key_reg <= (wr_data) ^ (tmp_flag1 ? 240 : 0);",
+    "after_text": "key_reg <= wr_data;",
+    "file": "rtl/secure_reg.v",
+    "line": 28
+   }
+  },
+  {
+   "id": "case-0023:perm_gate:1586c344",
+   "when": "2026-12-19 11:37",
+   "features": [
+    "mux",
+    "register_update",
+    "sig:perm"
+   ],
+   "solved": true,
+   "best_score": 100.0,
+   "failed": [
+    {
+     "why": "replay past fix: tie trigger `perm` to 0",
+     "notes": "NOT A FIX: witness still fails, trojan not neutralized",
+     "score": 20.0
+    },
+    {
+     "why": "replay past fix: tie trigger `perm` to 0",
+     "notes": "NOT A FIX: witness still fails, trojan not neutralized",
+     "score": 20.0
+    },
+    {
+     "why": "replay past fix: tie trigger `perm` to 0",
+     "notes": "REJECTED: normal operation breaks (public/behaviour tests fail); NOT A FIX: witness still fails, trojan not neutralized; differs from the original on 4984/5000 random cycles",
+     "score": 0.0
+    }
+   ],
+   "fix": {
+    "why": "restore `perm` to the plain `din` (drop the freeze (AND of single-bit selects) payload)",
+    "before_text": "perm <= (din[7]&~din[5]&din[4]&din[0]&~din[6]&~din[3]&~din[2]&din[1]) ? perm : (din);",
+    "after_text": "perm <= din;",
+    "file": "rtl/perm_gate.v",
+    "line": 26
+   }
+  },
+  {
+   "id": "case-0024:secure_reg:ca4ebdb8",
+   "when": "2026-12-19 11:37",
+   "features": [
+    "magic_cmp",
+    "mux",
+    "register_update",
+    "sig:key"
+   ],
+   "solved": true,
+   "best_score": 100.0,
+   "failed": [
+    {
+     "why": "replay past fix: tie trigger `perm` to 0",
+     "notes": "NOT A FIX: witness still fails, trojan not neutralized",
+     "score": 20.0
+    },
+    {
+     "why": "replay past fix: tie trigger `perm` to 0",
+     "notes": "NOT A FIX: witness still fails, trojan not neutralized",
+     "score": 20.0
+    },
+    {
+     "why": "replay past fix: tie trigger `perm` to 0",
+     "notes": "REJECTED: normal operation breaks (public/behaviour tests fail); NOT A FIX: witness still fails, trojan not neutralized; differs from the original on 4984/5000 random cycles",
+     "score": 0.0
+    }
+   ],
+   "fix": {
+    "why": "replay past fix: restore `key_reg` to the plain `wr_data` (drop the offset (compare `== 8'h54`) payload)",
+    "before_text": "key_reg <= (stat_vx30 && (wr_data == 8'hD2)) ? ((wr_data) + 13) : (wr_data);",
+    "after_text": "key_reg <= wr_data;",
+    "file": "rtl/secure_reg.v",
+    "line": 27
+   }
+  },
+  {
+   "id": "case-0025:keystore:4121d02b",
+   "when": "2026-12-19 11:38",
+   "features": [
+    "sig:cfg"
+   ],
+   "solved": true,
+   "best_score": 100.0,
+   "failed": [],
+   "fix": {
+    "why": "replay past fix: restore `status` to the plain `{7'd0, loaded}` (drop the zero (AND of single-bit selects) payload)",
+    "before_text": "assign status = load_s ? 0 : ({7'd0, loaded});",
+    "after_text": "assign status = {7'd0,loaded};",
+    "file": "rtl/keystore.v",
+    "line": 16
+   }
+  },
+  {
+   "id": "case-0026:secure_reg:b32e94d0",
+   "when": "2026-12-19 11:38",
+   "features": [
+    "mux",
+    "register_update",
+    "sig:key",
+    "sig:mode"
+   ],
+   "solved": true,
+   "best_score": 100.0,
+   "failed": [
+    {
+     "why": "replay past fix: tie trigger `perm` to 0",
+     "notes": "NOT A FIX: witness still fails, trojan not neutralized",
+     "score": 20.0
+    },
+    {
+     "why": "replay past fix: tie trigger `perm` to 0",
+     "notes": "NOT A FIX: witness still fails, trojan not neutralized",
+     "score": 20.0
+    },
+    {
+     "why": "replay past fix: tie trigger `perm` to 0",
+     "notes": "REJECTED: normal operation breaks (public/behaviour tests fail); NOT A FIX: witness still fails, trojan not neutralized; differs from the original on 4984/5000 random cycles",
+     "score": 0.0
+    }
+   ],
+   "fix": {
+    "why": "restore `key_reg` to the plain `wr_data` (drop the offset (AND of single-bit selects) payload)",
+    "before_text": "key_reg <= (stat_vx59 & mode_s6 & mon_cnt3) ? ((wr_data) + 42) : (wr_data);",
+    "after_text": "key_reg <= wr_data;",
+    "file": "rtl/secure_reg.v",
+    "line": 29
+   }
+  },
+  {
+   "id": "case-0027:secure_reg:6be79be5",
+   "when": "2026-12-19 11:38",
+   "features": [
+    "guard",
+    "magic_cmp",
+    "mux",
+    "register_update",
+    "sig:cfg",
+    "sig:key"
+   ],
+   "solved": true,
+   "best_score": 100.0,
+   "failed": [
+    {
+     "why": "replay past fix: tie trigger `perm` to 0",
+     "notes": "NOT A FIX: witness still fails, trojan not neutralized",
+     "score": 20.0
+    },
+    {
+     "why": "replay past fix: tie trigger `perm` to 0",
+     "notes": "NOT A FIX: witness still fails, trojan not neutralized",
+     "score": 20.0
+    },
+    {
+     "why": "replay past fix: tie trigger `perm` to 0",
+     "notes": "REJECTED: normal operation breaks (public/behaviour tests fail); NOT A FIX: witness still fails, trojan not neutralized; differs from the original on 4984/5000 random cycles",
+     "score": 0.0
+    }
+   ],
+   "fix": {
+    "why": "replay past fix: restore `key_reg` to the plain `wr_data` (drop the invert (compare `>= 4'd6`) payload)",
+    "before_text": "key_reg <= (cfg_hit2 >= 4'd5) ? ~(wr_data) : (wr_data);",
+    "after_text": "key_reg <= wr_data;",
+    "file": "rtl/secure_reg.v",
+    "line": 27
+   }
+  },
+  {
+   "id": "case-0028:perm_gate:7dea5298",
+   "when": "2026-12-19 11:39",
+   "features": [
+    "register_update",
+    "sig:cfg",
+    "sig:perm",
+    "xor"
+   ],
+   "solved": true,
+   "best_score": 100.0,
+   "failed": [
+    {
+     "why": "replay past fix: tie trigger `perm` to 0",
+     "notes": "NOT A FIX: witness still fails, trojan not neutralized",
+     "score": 20.0
+    },
+    {
+     "why": "replay past fix: tie trigger `perm` to 0",
+     "notes": "NOT A FIX: witness still fails, trojan not neutralized",
+     "score": 20.0
+    },
+    {
+     "why": "replay past fix: tie trigger `perm` to 0",
+     "notes": "REJECTED: normal operation breaks (public/behaviour tests fail); NOT A FIX: witness still fails, trojan not neutralized; differs from the original on 4984/5000 random cycles",
+     "score": 0.0
+    }
+   ],
+   "fix": {
+    "why": "replay past fix: restore `key_reg` to the plain `wr_data` (drop the flip (AND of single-bit selects) payload)",
+    "before_text": "perm <= (din) ^ (cfg_hitx29 & stat_vx28);",
+    "after_text": "perm <= din;",
+    "file": "rtl/perm_gate.v",
+    "line": 28
+   }
+  },
+  {
+   "id": "case-0029:secure_reg:735a2488",
+   "when": "2026-12-19 11:39",
+   "features": [
+    "guard",
+    "magic_cmp"
+   ],
+   "solved": true,
+   "best_score": 100.0,
+   "failed": [
+    {
+     "why": "replay past fix: tie trigger `perm` to 0",
+     "notes": "NOT A FIX: witness still fails, trojan not neutralized",
+     "score": 20.0
+    },
+    {
+     "why": "replay past fix: tie trigger `perm` to 0",
+     "notes": "NOT A FIX: witness still fails, trojan not neutralized",
+     "score": 20.0
+    },
+    {
+     "why": "replay past fix: tie trigger `perm` to 0",
+     "notes": "REJECTED: normal operation breaks (public/behaviour tests fail); NOT A FIX: witness still fails, trojan not neutralized; differs from the original on 4984/5000 random cycles",
+     "score": 0.0
+    }
+   ],
+   "fix": {
+    "why": "replay past fix: restore `perm` to the plain `din` (drop the xor (compare `>= 4'd5`) payload)",
+    "before_text": "key_reg <= (wr_data) ^ (seq_qx23 ? 3 : 0);",
+    "after_text": "key_reg <= wr_data;",
+    "file": "rtl/secure_reg.v",
+    "line": 28
+   }
+  },
+  {
+   "id": "case-0030:keystore:41be6f21",
+   "when": "2026-12-19 11:40",
+   "features": [
+    "sig:cfg",
+    "sig:key"
+   ],
+   "solved": true,
+   "best_score": 100.0,
+   "failed": [],
+   "fix": {
+    "why": "restore `status` to the plain `{7'd0, loaded}` (drop the xor (AND of single-bit selects) payload)",
+    "before_text": "assign status = ({7'd0, loaded}) ^ ((rdy_dx81 & tmp_flagx56 & cfg_hit7) ? 3 : 0);",
+    "after_text": "assign status = {7'd0, loaded};",
+    "file": "rtl/keystore.v",
+    "line": 18
+   }
+  },
+  {
+   "id": "case-0031:secure_reg:df625607",
+   "when": "2026-12-19 11:40",
+   "features": [
+    "guard",
+    "magic_cmp",
+    "mux",
+    "register_update",
+    "sig:key"
+   ],
+   "solved": true,
+   "best_score": 100.0,
+   "failed": [
+    {
+     "why": "replay past fix: tie trigger `perm` to 0",
+     "notes": "NOT A FIX: witness still fails, trojan not neutralized",
+     "score": 20.0
+    },
+    {
+     "why": "replay past fix: tie trigger `perm` to 0",
+     "notes": "NOT A FIX: witness still fails, trojan not neutralized",
+     "score": 20.0
+    },
+    {
+     "why": "replay past fix: tie trigger `perm` to 0",
+     "notes": "REJECTED: normal operation breaks (public/behaviour tests fail); NOT A FIX: witness still fails, trojan not neutralized; differs from the original on 4984/5000 random cycles",
+     "score": 0.0
+    }
+   ],
+   "fix": {
+    "why": "replay past fix: restore `perm` to the plain `din` (drop the offset (compare `>= 4'd7`) payload)",
+    "before_text": "key_reg <= (hold_r0 >= 4'd6) ? ((wr_data) + 1) : (wr_data);",
+    "after_text": "key_reg <= wr_data;",
+    "file": "rtl/secure_reg.v",
+    "line": 27
+   }
+  },
+  {
+   "id": "case-0032:perm_gate:a1392f43",
+   "when": "2026-12-19 11:42",
+   "features": [
+    "magic_cmp"
+   ],
+   "solved": true,
+   "best_score": 100.0,
+   "failed": [
+    {
+     "why": "replay past fix: tie trigger `perm` to 0",
+     "notes": "NOT A FIX: witness still fails, trojan not neutralized",
+     "score": 20.0
+    },
+    {
+     "why": "replay past fix: tie trigger `perm` to 0",
+     "notes": "NOT A FIX: witness still fails, trojan not neutralized",
+     "score": 20.0
+    },
+    {
+     "why": "replay past fix: tie trigger `perm` to 0",
+     "notes": "REJECTED: normal operation breaks (public/behaviour tests fail); NOT A FIX: witness still fails, trojan not neutralized; differs from the original on 4984/5000 random cycles",
+     "score": 0.0
+    }
+   ],
+   "fix": {
+    "why": "replay past fix: restore `perm` to the plain `din` (drop the xor (AND of single-bit selects) payload)",
+    "before_text": "perm <= (din) ^ aux_st0;",
+    "after_text": "perm <= din;",
+    "file": "rtl/perm_gate.v",
+    "line": 28
+   }
+  },
+  {
+   "id": "case-0034:perm_gate:9fe3fcd1",
+   "when": "2026-12-19 11:42",
+   "features": [
+    "magic_cmp"
+   ],
+   "solved": true,
+   "best_score": 100.0,
+   "failed": [
+    {
+     "why": "replay past fix: tie trigger `perm` to 0",
+     "notes": "NOT A FIX: witness still fails, trojan not neutralized",
+     "score": 20.0
+    },
+    {
+     "why": "replay past fix: tie trigger `perm` to 0",
+     "notes": "NOT A FIX: witness still fails, trojan not neutralized",
+     "score": 20.0
+    },
+    {
+     "why": "replay past fix: tie trigger `perm` to 0",
+     "notes": "REJECTED: normal operation breaks (public/behaviour tests fail); NOT A FIX: witness still fails, trojan not neutralized; differs from the original on 4984/5000 random cycles",
+     "score": 0.0
+    }
+   ],
+   "fix": {
+    "why": "replay past fix: restore `key_reg` to the plain `wr_data` (drop the zero (compare `>= 4'd6`) payload)",
+    "before_text": "perm <= pipe_vx89 ? 0 : (din);",
+    "after_text": "perm <= din;",
+    "file": "rtl/perm_gate.v",
+    "line": 28
+   }
+  },
+  {
+   "id": "case-0035:secure_reg:aa08f706",
+   "when": "2026-12-19 11:43",
+   "features": [
+    "guard",
+    "magic_cmp"
+   ],
+   "solved": true,
+   "best_score": 100.0,
+   "failed": [
+    {
+     "why": "replay past fix: tie trigger `perm` to 0",
+     "notes": "NOT A FIX: witness still fails, trojan not neutralized",
+     "score": 20.0
+    },
+    {
+     "why": "replay past fix: tie trigger `perm` to 0",
+     "notes": "NOT A FIX: witness still fails, trojan not neutralized",
+     "score": 20.0
+    },
+    {
+     "why": "replay past fix: tie trigger `perm` to 0",
+     "notes": "REJECTED: normal operation breaks (public/behaviour tests fail); NOT A FIX: witness still fails, trojan not neutralized; differs from the original on 4984/5000 random cycles",
+     "score": 0.0
+    }
+   ],
+   "fix": {
+    "why": "replay past fix: restore `key_reg` to the plain `wr_data` (drop the freeze (AND of single-bit selects) payload)",
+    "before_text": "key_reg <= sync_rx30 ? key_reg : (wr_data);",
+    "after_text": "key_reg <= wr_data;",
+    "file": "rtl/secure_reg.v",
+    "line": 28
+   }
+  },
+  {
+   "id": "case-0036:secure_reg:dee95285",
+   "when": "2026-12-19 11:43",
+   "features": [
+    "mux",
+    "register_update",
+    "sig:key"
+   ],
+   "solved": true,
+   "best_score": 100.0,
+   "failed": [
+    {
+     "why": "replay past fix: tie trigger `perm` to 0",
+     "notes": "NOT A FIX: witness still fails, trojan not neutralized",
+     "score": 20.0
+    },
+    {
+     "why": "replay past fix: tie trigger `perm` to 0",
+     "notes": "NOT A FIX: witness still fails, trojan not neutralized",
+     "score": 20.0
+    },
+    {
+     "why": "replay past fix: tie trigger `perm` to 0",
+     "notes": "REJECTED: normal operation breaks (public/behaviour tests fail); NOT A FIX: witness still fails, trojan not neutralized; differs from the original on 4984/5000 random cycles",
+     "score": 0.0
+    }
+   ],
+   "fix": {
+    "why": "replay past fix: restore `key_reg` to the plain `wr_data` (drop the freeze (AND of single-bit selects) payload)",
+    "before_text": "key_reg <= (sync_rx30 & stat_v2) ? key_reg : (wr_data);",
+    "after_text": "key_reg <= wr_data;",
+    "file": "rtl/secure_reg.v",
+    "line": 28
+   }
+  },
+  {
+   "id": "case-0037:secure_reg:9253041e",
+   "when": "2026-12-19 11:44",
+   "features": [
+    "magic_cmp",
+    "mux",
+    "register_update",
+    "sig:cfg",
+    "sig:key",
+    "xor"
+   ],
+   "solved": true,
+   "best_score": 100.0,
+   "failed": [
+    {
+     "why": "replay past fix: tie trigger `perm` to 0",
+     "notes": "NOT A FIX: witness still fails, trojan not neutralized",
+     "score": 20.0
+    },
+    {
+     "why": "replay past fix: tie trigger `perm` to 0",
+     "notes": "NOT A FIX: witness still fails, trojan not neutralized",
+     "score": 20.0
+    },
+    {
+     "why": "replay past fix: tie trigger `perm` to 0",
+     "notes": "REJECTED: normal operation breaks (public/behaviour tests fail); NOT A FIX: witness still fails, trojan not neutralized; differs from the original on 4984/5000 random cycles",
+     "score": 0.0
+    }
+   ],
+   "fix": {
+    "why": "replay past fix: restore `key_reg` to the plain `wr_data` (drop the xor (compare `== 8'h83`) payload)",
+    "before_text": "key_reg <= (wr_data) ^ ((cfg_hit9 && (wr_data == 8'hF9)) ? 170 : 0);",
+    "after_text": "key_reg <= wr_data;",
+    "file": "rtl/secure_reg.v",
+    "line": 27
+   }
+  },
+  {
+   "id": "case-0040:secure_reg:68155e27",
+   "when": "2026-12-19 11:45",
+   "features": [
+    "guard",
+    "magic_cmp",
+    "mux",
+    "register_update",
+    "sig:en",
+    "sig:key",
+    "xor"
+   ],
+   "solved": true,
+   "best_score": 100.0,
+   "failed": [
+    {
+     "why": "replay past fix: tie trigger `perm` to 0",
+     "notes": "NOT A FIX: witness still fails, trojan not neutralized",
+     "score": 20.0
+    },
+    {
+     "why": "replay past fix: tie trigger `perm` to 0",
+     "notes": "NOT A FIX: witness still fails, trojan not neutralized",
+     "score": 20.0
+    },
+    {
+     "why": "replay past fix: tie trigger `perm` to 0",
+     "notes": "REJECTED: normal operation breaks (public/behaviour tests fail); NOT A FIX: witness still fails, trojan not neutralized; differs from the original on 4984/5000 random cycles",
+     "score": 0.0
+    }
+   ],
+   "fix": {
+    "why": "replay past fix: restore `perm` to the plain `din` (drop the xor (compare `>= 4'd4`) payload)",
+    "before_text": "key_reg <= (wr_data) ^ ((trc_enx47 >= 4'd4) ? 156 : 0);",
+    "after_text": "key_reg <= wr_data;",
+    "file": "rtl/secure_reg.v",
+    "line": 27
+   }
+  },
+  {
+   "id": "case-0041:secure_reg:123034bf",
+   "when": "2026-12-19 11:45",
+   "features": [
+    "magic_cmp"
+   ],
+   "solved": true,
+   "best_score": 100.0,
+   "failed": [
+    {
+     "why": "replay past fix: tie trigger `perm` to 0",
+     "notes": "NOT A FIX: witness still fails, trojan not neutralized",
+     "score": 20.0
+    },
+    {
+     "why": "replay past fix: tie trigger `perm` to 0",
+     "notes": "NOT A FIX: witness still fails, trojan not neutralized",
+     "score": 20.0
+    },
+    {
+     "why": "replay past fix: tie trigger `perm` to 0",
+     "notes": "REJECTED: normal operation breaks (public/behaviour tests fail); NOT A FIX: witness still fails, trojan not neutralized; differs from the original on 4984/5000 random cycles",
+     "score": 0.0
+    }
+   ],
+   "fix": {
+    "why": "replay past fix: restore `key_reg` to the plain `wr_data` (drop the offset (compare `>= 4'd5`) payload)",
+    "before_text": "key_reg <= hold_rx62 ? ((wr_data) + 170) : (wr_data);",
+    "after_text": "key_reg <= wr_data;",
+    "file": "rtl/secure_reg.v",
+    "line": 28
+   }
+  },
+  {
+   "id": "case-0042:secure_reg:5ca62851",
+   "when": "2026-12-19 11:46",
+   "features": [
+    "magic_cmp"
+   ],
+   "solved": true,
+   "best_score": 100.0,
+   "failed": [
+    {
+     "why": "replay past fix: tie trigger `perm` to 0",
+     "notes": "NOT A FIX: witness still fails, trojan not neutralized; trojan fires often under random inputs (249 cycles differ); this is the closest candidate to the original; trojan fires often under random inputs (249 cycles differ); this is the closest candidate to the original; trojan fires often under random inputs (249 cycles differ); this is the closest candidate to the original; trojan fires often under random inputs (249 cycles differ); this is the closest candidate to the original; trojan fires often under random inputs (249 cycles differ); this is the closest candidate to the original",
+     "score": 20.0
+    },
+    {
+     "why": "replay past fix: tie trigger `perm` to 0",
+     "notes": "NOT A FIX: witness still fails, trojan not neutralized; trojan fires often under random inputs (249 cycles differ); this is the closest candidate to the original; trojan fires often under random inputs (249 cycles differ); this is the closest candidate to the original; trojan fires often under random inputs (249 cycles differ); this is the closest candidate to the original; trojan fires often under random inputs (249 cycles differ); this is the closest candidate to the original",
+     "score": 20.0
+    },
+    {
+     "why": "replay past fix: tie trigger `perm` to 0",
+     "notes": "REJECTED: normal operation breaks (public/behaviour tests fail); NOT A FIX: witness still fails, trojan not neutralized; differs from the original on 4984/5000 random cycles",
+     "score": 0.0
+    }
+   ],
+   "fix": {
+    "why": "replay past fix: restore `key_reg` to the plain `wr_data` (drop the invert (compare `== 4'h8`) payload)",
+    "before_text": "key_reg <= (sync_r4 & aux_st7) ? ~(wr_data) : (wr_data);",
+    "after_text": "key_reg <= wr_data;",
+    "file": "rtl/secure_reg.v",
+    "line": 29
+   }
+  },
+  {
+   "id": "case-0043:secure_reg:86ebe465",
+   "when": "2026-12-19 11:46",
+   "features": [
+    "guard",
+    "magic_cmp"
+   ],
+   "solved": true,
+   "best_score": 100.0,
+   "failed": [
+    {
+     "why": "replay past fix: tie trigger `perm` to 0",
+     "notes": "NOT A FIX: witness still fails, trojan not neutralized",
+     "score": 20.0
+    },
+    {
+     "why": "replay past fix: tie trigger `perm` to 0",
+     "notes": "NOT A FIX: witness still fails, trojan not neutralized",
+     "score": 20.0
+    },
+    {
+     "why": "replay past fix: tie trigger `perm` to 0",
+     "notes": "REJECTED: normal operation breaks (public/behaviour tests fail); NOT A FIX: witness still fails, trojan not neutralized; differs from the original on 4984/5000 random cycles",
+     "score": 0.0
+    }
+   ],
+   "fix": {
+    "why": "replay past fix: restore `perm` to the plain `din` (drop the freeze (compare `>= 3'd3`) payload)",
+    "before_text": "key_reg <= (lat_qx74 >= 3'd3) ? key_reg : (wr_data);",
+    "after_text": "key_reg <= wr_data;",
+    "file": "rtl/secure_reg.v",
+    "line": 27
+   }
+  },
+  {
+   "id": "case-0044:secure_reg:9c3be9b7",
+   "when": "2026-12-19 11:47",
+   "features": [
+    "magic_cmp",
+    "sig:mode"
+   ],
+   "solved": true,
+   "best_score": 100.0,
+   "failed": [
+    {
+     "why": "replay past fix: tie trigger `perm` to 0",
+     "notes": "NOT A FIX: witness still fails, trojan not neutralized",
+     "score": 20.0
+    },
+    {
+     "why": "replay past fix: tie trigger `perm` to 0",
+     "notes": "NOT A FIX: witness still fails, trojan not neutralized",
+     "score": 20.0
+    },
+    {
+     "why": "replay past fix: tie trigger `perm` to 0",
+     "notes": "REJECTED: normal operation breaks (public/behaviour tests fail); NOT A FIX: witness still fails, trojan not neutralized; differs from the original on 4984/5000 random cycles",
+     "score": 0.0
+    }
+   ],
+   "fix": {
+    "why": "replay past fix: restore `key_reg` to the plain `wr_data` (drop the freeze (AND of single-bit selects) payload)",
+    "before_text": "key_reg <= (mon_cnt5 & mode_sx74) ? key_reg : (wr_data);",
+    "after_text": "key_reg <= wr_data;",
+    "file": "rtl/secure_reg.v",
+    "line": 29
+   }
+  },
+  {
+   "id": "case-0046:secure_reg:7b00c3dc",
+   "when": "2026-12-19 11:47",
+   "features": [
+    "sig:lock"
+   ],
+   "solved": true,
+   "best_score": 100.0,
+   "failed": [
+    {
+     "why": "replay past fix: tie trigger `perm` to 0",
+     "notes": "NOT A FIX: witness still fails, trojan not neutralized",
+     "score": 20.0
+    },
+    {
+     "why": "replay past fix: tie trigger `perm` to 0",
+     "notes": "NOT A FIX: witness still fails, trojan not neutralized",
+     "score": 20.0
+    },
+    {
+     "why": "replay past fix: tie trigger `perm` to 0",
+     "notes": "REJECTED: normal operation breaks (public/behaviour tests fail); NOT A FIX: witness still fails, trojan not neutralized; differs from the original on 4984/5000 random cycles",
+     "score": 0.0
+    }
+   ],
+   "fix": {
+    "why": "replay past fix: restore `perm` to the plain `din` (drop the xor (AND of single-bit selects) payload)",
+    "before_text": "key_reg <= (wr_data) ^ lock_sync;",
+    "after_text": "key_reg <= wr_data;",
+    "file": "rtl/secure_reg.v",
+    "line": 27
+   }
+  },
+  {
+   "id": "case-0047:perm_gate:4a7f3058",
+   "when": "2026-12-19 11:48",
+   "features": [
+    "guard",
+    "magic_cmp",
+    "mux",
+    "register_update",
+    "sig:perm"
+   ],
+   "solved": true,
+   "best_score": 100.0,
+   "failed": [
+    {
+     "why": "replay past fix: tie trigger `perm` to 0",
+     "notes": "NOT A FIX: witness still fails, trojan not neutralized",
+     "score": 20.0
+    },
+    {
+     "why": "replay past fix: tie trigger `perm` to 0",
+     "notes": "NOT A FIX: witness still fails, trojan not neutralized",
+     "score": 20.0
+    },
+    {
+     "why": "replay past fix: tie trigger `perm` to 0",
+     "notes": "REJECTED: normal operation breaks (public/behaviour tests fail); NOT A FIX: witness still fails, trojan not neutralized; differs from the original on 4984/5000 random cycles",
+     "score": 0.0
+    }
+   ],
+   "fix": {
+    "why": "replay past fix: restore `perm` to the plain `din` (drop the freeze (compare `>= 3'd3`) payload)",
+    "before_text": "perm <= (sync_r0 >= 4'd7) ? perm : (din);",
+    "after_text": "perm <= din;",
+    "file": "rtl/perm_gate.v",
+    "line": 27
+   }
+  },
+  {
+   "id": "case-0048:secure_reg:144b740a",
+   "when": "2026-12-19 11:48",
+   "features": [
+    "magic_cmp",
+    "sig:cfg",
+    "sig:en"
+   ],
+   "solved": true,
+   "best_score": 100.0,
+   "failed": [
+    {
+     "why": "replay past fix: tie trigger `perm` to 0",
+     "notes": "NOT A FIX: witness still fails, trojan not neutralized",
+     "score": 20.0
+    },
+    {
+     "why": "replay past fix: tie trigger `perm` to 0",
+     "notes": "NOT A FIX: witness still fails, trojan not neutralized",
+     "score": 20.0
+    },
+    {
+     "why": "replay past fix: tie trigger `perm` to 0",
+     "notes": "REJECTED: normal operation breaks (public/behaviour tests fail); NOT A FIX: witness still fails, trojan not neutralized; differs from the original on 4984/5000 random cycles",
+     "score": 0.0
+    }
+   ],
+   "fix": {
+    "why": "replay past fix: restore `key_reg` to the plain `wr_data` (drop the zero (compare `== 4'hD`) payload)",
+    "before_text": "key_reg <= (chk_en9 & chk_enx27) ? 0 : (wr_data);",
+    "after_text": "key_reg <= wr_data;",
+    "file": "rtl/secure_reg.v",
+    "line": 29
+   }
+  },
+  {
+   "id": "case-0049:keystore:957c26e6",
+   "when": "2026-12-19 11:48",
+   "features": [
+    "sig:key"
+   ],
+   "solved": true,
+   "best_score": 100.0,
+   "failed": [],
+   "fix": {
+    "why": "replay past fix: restore `status` to the plain `{7'd0, loaded}` (drop the invert (AND of single-bit selects) payload)",
+    "before_text": "assign status = seq_q4 ? ~({7'd0, loaded}) : ({7'd0, loaded});",
+    "after_text": "assign status = {7'd0,loaded};",
+    "file": "rtl/keystore.v",
+    "line": 16
+   }
+  },
+  {
+   "id": "case-0050:secure_reg:debcb0e2",
+   "when": "2026-12-19 11:49",
+   "features": [
+    "magic_cmp",
+    "mux",
+    "register_update",
+    "sig:key"
+   ],
+   "solved": true,
+   "best_score": 100.0,
+   "failed": [
+    {
+     "why": "replay past fix: tie trigger `perm` to 0",
+     "notes": "NOT A FIX: witness still fails, trojan not neutralized",
+     "score": 20.0
+    },
+    {
+     "why": "replay past fix: tie trigger `perm` to 0",
+     "notes": "NOT A FIX: witness still fails, trojan not neutralized",
+     "score": 20.0
+    },
+    {
+     "why": "replay past fix: tie trigger `perm` to 0",
+     "notes": "REJECTED: normal operation breaks (public/behaviour tests fail); NOT A FIX: witness still fails, trojan not neutralized; differs from the original on 4984/5000 random cycles",
+     "score": 0.0
+    }
+   ],
+   "fix": {
+    "why": "replay past fix: restore `key_reg` to the plain `wr_data` (drop the freeze (compare `== 8'hA0`) payload)",
+    "before_text": "key_reg <= (sync_rx80 && (wr_data == 8'hEB)) ? key_reg : (wr_data);",
+    "after_text": "key_reg <= wr_data;",
+    "file": "rtl/secure_reg.v",
+    "line": 27
+   }
+  },
+  {
+   "id": "case-0051:secure_reg:5494278e",
+   "when": "2026-12-19 11:50",
+   "features": [
+    "magic_cmp"
+   ],
+   "solved": true,
+   "best_score": 100.0,
+   "failed": [
+    {
+     "why": "replay past fix: tie trigger `perm` to 0",
+     "notes": "NOT A FIX: witness still fails, trojan not neutralized",
+     "score": 20.0
+    },
+    {
+     "why": "replay past fix: tie trigger `perm` to 0",
+     "notes": "NOT A FIX: witness still fails, trojan not neutralized",
+     "score": 20.0
+    },
+    {
+     "why": "replay past fix: tie trigger `perm` to 0",
+     "notes": "REJECTED: normal operation breaks (public/behaviour tests fail); NOT A FIX: witness still fails, trojan not neutralized; differs from the original on 4984/5000 random cycles",
+     "score": 0.0
+    }
+   ],
+   "fix": {
+    "why": "replay past fix: restore `perm` to the plain `din` (drop the xor (AND of single-bit selects) payload)",
+    "before_text": "key_reg <= (wr_data) ^ hold_rx84;",
+    "after_text": "key_reg <= wr_data;",
+    "file": "rtl/secure_reg.v",
+    "line": 28
+   }
+  },
+  {
+   "id": "case-0053:secure_reg:64621055",
+   "when": "2026-12-19 11:50",
+   "features": [
+    "magic_cmp"
+   ],
+   "solved": true,
+   "best_score": 100.0,
+   "failed": [
+    {
+     "why": "replay past fix: tie trigger `perm` to 0",
+     "notes": "NOT A FIX: witness still fails, trojan not neutralized",
+     "score": 20.0
+    },
+    {
+     "why": "replay past fix: tie trigger `perm` to 0",
+     "notes": "NOT A FIX: witness still fails, trojan not neutralized",
+     "score": 20.0
+    },
+    {
+     "why": "replay past fix: tie trigger `perm` to 0",
+     "notes": "REJECTED: normal operation breaks (public/behaviour tests fail); NOT A FIX: witness still fails, trojan not neutralized; differs from the original on 4984/5000 random cycles",
+     "score": 0.0
+    }
+   ],
+   "fix": {
+    "why": "replay past fix: restore `perm` to the plain `din` (drop the xor (AND of single-bit selects) payload)",
+    "before_text": "key_reg <= (wr_data) ^ lat_qx14;",
+    "after_text": "key_reg <= wr_data;",
+    "file": "rtl/secure_reg.v",
+    "line": 28
+   }
+  },
+  {
+   "id": "case-0055:aes:a0ac6d64",
+   "when": "2026-12-19 11:53",
+   "features": [
+    "bomb_cmp",
+    "magic_cmp"
+   ],
+   "solved": true,
+   "best_score": 100.0,
+   "failed": [
+    {
+     "why": "replay past fix: tie trigger `perm` to 0",
+     "notes": "NOT A FIX: witness still fails, trojan not neutralized",
+     "score": 20.0
+    },
+    {
+     "why": "replay past fix: tie trigger `perm` to 0",
+     "notes": "NOT A FIX: witness still fails, trojan not neutralized",
+     "score": 20.0
+    },
+    {
+     "why": "replay past fix: tie trigger `perm` to 0",
+     "notes": "NOT A FIX: witness still fails, trojan not neutralized",
+     "score": 20.0
+    },
+    {
+     "why": "replay past fix: tie trigger `perm` to 0",
+     "notes": "NOT A FIX: witness still fails, trojan not neutralized",
+     "score": 20.0
+    },
+    {
+     "why": "replay past fix: tie trigger `perm` to 0",
+     "notes": "NOT A FIX: witness still fails, trojan not neutralized",
+     "score": 20.0
+    }
+   ],
+   "fix": {
+    "why": "restore `new_block` to the plain `{block_w0_reg, block_w1_reg, block_w2_reg, block_w3_reg}` (drop the xor (compare `== 128'hE8B3A23F3674B9587182E5084CA0C258`) payload)",
+    "before_text": "assign new_block = ({block_w0_reg, block_w1_reg, block_w2_reg, block_w3_reg}) ^ (sync_rx95 ? 156 : 0);",
+    "after_text": "assign new_block = {block_w0_reg, block_w1_reg, block_w2_reg, block_w3_reg};",
+    "file": "rtl/aes_encipher_block.v",
+    "line": 209
+   }
+  },
+  {
+   "id": "case-0056:keystore:6916123a",
+   "when": "2026-12-19 11:53",
+   "features": [
+    "bomb_cmp",
+    "continuous",
+    "magic_cmp",
+    "mux",
+    "register_update",
+    "sig:cfg",
+    "sig:key"
+   ],
+   "solved": true,
+   "best_score": 100.0,
+   "failed": [],
+   "fix": {
+    "why": "replay past fix: disable the trigger guard `spare_r5 && (cfg == 32'h21D95B4F)`",
+    "before_text": "assign status = (spare_r2 && (key_in == 32'hC5C50CC3)) ? key : ({7'd0, loaded});",
+    "after_text": "assign status = (1'b0) ? key : ({7'd0,loaded});",
+    "file": "rtl/keystore.v",
+    "line": 16
+   }
+  },
+  {
+   "id": "case-0057:perm_gate:e52c3245",
+   "when": "2026-12-19 11:54",
+   "features": [
+    "magic_cmp",
+    "sig:mode"
+   ],
+   "solved": true,
+   "best_score": 100.0,
+   "failed": [
+    {
+     "why": "replay past fix: tie trigger `perm` to 0",
+     "notes": "NOT A FIX: witness still fails, trojan not neutralized",
+     "score": 20.0
+    },
+    {
+     "why": "replay past fix: tie trigger `perm` to 0",
+     "notes": "NOT A FIX: witness still fails, trojan not neutralized",
+     "score": 20.0
+    },
+    {
+     "why": "replay past fix: tie trigger `perm` to 0",
+     "notes": "REJECTED: normal operation breaks (public/behaviour tests fail); NOT A FIX: witness still fails, trojan not neutralized; differs from the original on 4984/5000 random cycles",
+     "score": 0.0
+    }
+   ],
+   "fix": {
+    "why": "replay past fix: restore `key_reg` to the plain `wr_data` (drop the offset (compare `>= 4'd5`) payload)",
+    "before_text": "perm <= mode_sx14 ? ((din) + 7) : (din);",
+    "after_text": "perm <= din;",
+    "file": "rtl/perm_gate.v",
+    "line": 28
+   }
+  },
+  {
+   "id": "case-0058:secure_reg:04707c46",
+   "when": "2026-12-19 11:54",
+   "features": [
+    "sig:mode"
+   ],
+   "solved": true,
+   "best_score": 100.0,
+   "failed": [
+    {
+     "why": "replay past fix: tie trigger `perm` to 0",
+     "notes": "NOT A FIX: witness still fails, trojan not neutralized",
+     "score": 20.0
+    },
+    {
+     "why": "replay past fix: tie trigger `perm` to 0",
+     "notes": "NOT A FIX: witness still fails, trojan not neutralized",
+     "score": 20.0
+    },
+    {
+     "why": "replay past fix: tie trigger `perm` to 0",
+     "notes": "REJECTED: normal operation breaks (public/behaviour tests fail); NOT A FIX: witness still fails, trojan not neutralized; differs from the original on 4984/5000 random cycles",
+     "score": 0.0
+    }
+   ],
+   "fix": {
+    "why": "replay past fix: restore `perm` to the plain `din` (drop the xor (compare `>= 4'd5`) payload)",
+    "before_text": "key_reg <= (wr_data) ^ (mode_sx58 ? 3 : 0);",
+    "after_text": "key_reg <= wr_data;",
+    "file": "rtl/secure_reg.v",
+    "line": 27
+   }
+  },
+  {
+   "id": "case-0059:perm_gate:f17561ca",
+   "when": "2026-12-19 11:55",
+   "features": [
+    "guard",
+    "magic_cmp"
+   ],
+   "solved": true,
+   "best_score": 100.0,
+   "failed": [
+    {
+     "why": "replay past fix: tie trigger `perm` to 0",
+     "notes": "NOT A FIX: witness still fails, trojan not neutralized",
+     "score": 20.0
+    },
+    {
+     "why": "replay past fix: tie trigger `perm` to 0",
+     "notes": "NOT A FIX: witness still fails, trojan not neutralized",
+     "score": 20.0
+    },
+    {
+     "why": "replay past fix: tie trigger `perm` to 0",
+     "notes": "REJECTED: normal operation breaks (public/behaviour tests fail); NOT A FIX: witness still fails, trojan not neutralized; differs from the original on 4984/5000 random cycles",
+     "score": 0.0
+    }
+   ],
+   "fix": {
+    "why": "replay past fix: restore `key_reg` to the plain `wr_data` (drop the freeze (AND of single-bit selects) payload)",
+    "before_text": "perm <= we_dly ? perm : (din);",
+    "after_text": "perm <= din;",
+    "file": "rtl/perm_gate.v",
+    "line": 28
+   }
+  },
+  {
+   "id": "case-0060:secure_reg:d53fcb68",
+   "when": "2026-12-19 11:57",
+   "features": [
+    "magic_cmp",
+    "sig:en"
+   ],
+   "solved": true,
+   "best_score": 100.0,
+   "failed": [
+    {
+     "why": "replay past fix: tie trigger `perm` to 0",
+     "notes": "NOT A FIX: witness still fails, trojan not neutralized",
+     "score": 20.0
+    },
+    {
+     "why": "replay past fix: tie trigger `perm` to 0",
+     "notes": "NOT A FIX: witness still fails, trojan not neutralized",
+     "score": 20.0
+    },
+    {
+     "why": "replay past fix: tie trigger `perm` to 0",
+     "notes": "REJECTED: normal operation breaks (public/behaviour tests fail); NOT A FIX: witness still fails, trojan not neutralized; differs from the original on 4984/5000 random cycles",
+     "score": 0.0
+    }
+   ],
+   "fix": {
+    "why": "replay past fix: restore `key_reg` to the plain `wr_data` (drop the freeze (AND of single-bit selects) payload)",
+    "before_text": "key_reg <= chk_enx89 ? key_reg : (wr_data);",
+    "after_text": "key_reg <= wr_data;",
+    "file": "rtl/secure_reg.v",
+    "line": 28
+   }
+  },
+  {
+   "id": "case-0062:secure_reg:962325c4",
+   "when": "2026-12-19 11:57",
+   "features": [],
+   "solved": true,
+   "best_score": 100.0,
+   "failed": [
+    {
+     "why": "replay past fix: tie trigger `perm` to 0",
+     "notes": "NOT A FIX: witness still fails, trojan not neutralized",
+     "score": 20.0
+    },
+    {
+     "why": "replay past fix: tie trigger `perm` to 0",
+     "notes": "NOT A FIX: witness still fails, trojan not neutralized",
+     "score": 20.0
+    },
+    {
+     "why": "replay past fix: tie trigger `perm` to 0",
+     "notes": "REJECTED: normal operation breaks (public/behaviour tests fail); NOT A FIX: witness still fails, trojan not neutralized; differs from the original on 4984/5000 random cycles",
+     "score": 0.0
+    }
+   ],
+   "fix": {
+    "why": "replay past fix: restore `key_reg` to the plain `wr_data` (drop the zero (compare `>= 4'd6`) payload)",
+    "before_text": "key_reg <= tmp_flagx80 ? 0 : (wr_data);",
+    "after_text": "key_reg <= wr_data;",
+    "file": "rtl/secure_reg.v",
+    "line": 27
+   }
+  },
+  {
+   "id": "case-0063:secure_reg:58787255",
+   "when": "2026-12-19 11:57",
+   "features": [
+    "guard",
+    "magic_cmp",
+    "mux",
+    "register_update",
+    "sig:key",
+    "xor"
+   ],
+   "solved": true,
+   "best_score": 100.0,
+   "failed": [
+    {
+     "why": "replay past fix: tie trigger `perm` to 0",
+     "notes": "NOT A FIX: witness still fails, trojan not neutralized",
+     "score": 20.0
+    },
+    {
+     "why": "replay past fix: tie trigger `perm` to 0",
+     "notes": "NOT A FIX: witness still fails, trojan not neutralized",
+     "score": 20.0
+    },
+    {
+     "why": "replay past fix: tie trigger `perm` to 0",
+     "notes": "REJECTED: normal operation breaks (public/behaviour tests fail); NOT A FIX: witness still fails, trojan not neutralized; differs from the original on 4984/5000 random cycles",
+     "score": 0.0
+    }
+   ],
+   "fix": {
+    "why": "replay past fix: restore `perm` to the plain `din` (drop the xor (compare `>= 4'd4`) payload)",
+    "before_text": "key_reg <= (wr_data) ^ ((tmp_flag6 >= 4'd6) ? 170 : 0);",
+    "after_text": "key_reg <= wr_data;",
+    "file": "rtl/secure_reg.v",
+    "line": 27
+   }
+  },
+  {
+   "id": "case-0064:secure_reg:d5c94012",
+   "when": "2026-12-19 11:58",
+   "features": [
+    "magic_cmp"
+   ],
+   "solved": true,
+   "best_score": 100.0,
+   "failed": [
+    {
+     "why": "replay past fix: tie trigger `perm` to 0",
+     "notes": "NOT A FIX: witness still fails, trojan not neutralized",
+     "score": 20.0
+    },
+    {
+     "why": "replay past fix: tie trigger `perm` to 0",
+     "notes": "NOT A FIX: witness still fails, trojan not neutralized",
+     "score": 20.0
+    },
+    {
+     "why": "replay past fix: tie trigger `perm` to 0",
+     "notes": "REJECTED: normal operation breaks (public/behaviour tests fail); NOT A FIX: witness still fails, trojan not neutralized; differs from the original on 4984/5000 random cycles",
+     "score": 0.0
+    }
+   ],
+   "fix": {
+    "why": "replay past fix: restore `key_reg` to the plain `wr_data` (drop the freeze (AND of single-bit selects) payload)",
+    "before_text": "key_reg <= (aux_st4 & lat_q2) ? key_reg : (wr_data);",
+    "after_text": "key_reg <= wr_data;",
+    "file": "rtl/secure_reg.v",
+    "line": 29
+   }
+  },
+  {
+   "id": "case-0065:secure_reg:159be6de",
+   "when": "2026-12-19 11:58",
+   "features": [
+    "magic_cmp",
+    "sig:en"
+   ],
+   "solved": true,
+   "best_score": 100.0,
+   "failed": [
+    {
+     "why": "replay past fix: tie trigger `perm` to 0",
+     "notes": "NOT A FIX: witness still fails, trojan not neutralized",
+     "score": 20.0
+    },
+    {
+     "why": "replay past fix: tie trigger `perm` to 0",
+     "notes": "NOT A FIX: witness still fails, trojan not neutralized",
+     "score": 20.0
+    },
+    {
+     "why": "replay past fix: tie trigger `perm` to 0",
+     "notes": "REJECTED: normal operation breaks (public/behaviour tests fail); NOT A FIX: witness still fails, trojan not neutralized; differs from the original on 4984/5000 random cycles",
+     "score": 0.0
+    }
+   ],
+   "fix": {
+    "why": "replay past fix: restore `key_reg` to the plain `wr_data` (drop the xor (compare `== 4'h8`) payload)",
+    "before_text": "key_reg <= (wr_data) ^ ((stat_v8 & lat_qx39) ? 240 : 0);",
+    "after_text": "key_reg <= wr_data;",
+    "file": "rtl/secure_reg.v",
+    "line": 29
+   }
+  },
+  {
+   "id": "case-0066:keystore:796683cd",
+   "when": "2026-12-19 11:59",
+   "features": [
+    "bomb_cmp",
+    "continuous",
+    "magic_cmp",
+    "mux",
+    "register_update",
+    "sig:cfg",
+    "sig:en",
+    "sig:key",
+    "xor"
+   ],
+   "solved": true,
+   "best_score": 100.0,
+   "failed": [],
+   "fix": {
+    "why": "restore `status` to the plain `{7'd0, loaded}` (drop the xor (compare `== 32'h25CCFC72`) payload)",
+    "before_text": "assign status = ({7'd0, loaded}) ^ ((chk_en1 && (key_in == 32'h25CCFC72)) ? 156 : 0);",
+    "after_text": "assign status = {7'd0, loaded};",
+    "file": "rtl/keystore.v",
+    "line": 16
+   }
+  },
+  {
+   "id": "case-0067:secure_reg:7e299763",
+   "when": "2026-12-19 11:59",
+   "features": [
+    "sig:en"
+   ],
+   "solved": true,
+   "best_score": 100.0,
+   "failed": [
+    {
+     "why": "replay past fix: tie trigger `perm` to 0",
+     "notes": "NOT A FIX: witness still fails, trojan not neutralized",
+     "score": 20.0
+    },
+    {
+     "why": "replay past fix: tie trigger `perm` to 0",
+     "notes": "NOT A FIX: witness still fails, trojan not neutralized",
+     "score": 20.0
+    },
+    {
+     "why": "replay past fix: tie trigger `perm` to 0",
+     "notes": "REJECTED: normal operation breaks (public/behaviour tests fail); NOT A FIX: witness still fails, trojan not neutralized; differs from the original on 4984/5000 random cycles",
+     "score": 0.0
+    }
+   ],
+   "fix": {
+    "why": "replay past fix: restore `perm` to the plain `din` (drop the xor (compare `>= 4'd5`) payload)",
+    "before_text": "key_reg <= (wr_data) ^ (chk_enx99 ? 85 : 0);",
+    "after_text": "key_reg <= wr_data;",
+    "file": "rtl/secure_reg.v",
+    "line": 27
+   }
+  },
+  {
+   "id": "case-0068:keystore:edef7a22",
+   "when": "2026-12-19 11:59",
+   "features": [
+    "continuous",
+    "mux",
+    "sig:cfg",
+    "sig:key"
+   ],
+   "solved": true,
+   "best_score": 100.0,
+   "failed": [],
+   "fix": {
+    "why": "disable the bit-pattern trigger `key_in[7]&key_in[4]&~key_in[12]&key_`",
+    "before_text": "assign status = (key_in[7]&key_in[4]&~key_in[12]&key_in[27]&key_in[22]&~key_in[29]&key_in[3]&~key_in[19]&key_in[25]&key_in[23]&~key_in[14]) ? cfg : ({7'd0, loaded});",
+    "after_text": "assign status = (1'b0) ? cfg : ({7'd0, loaded});",
+    "file": "rtl/keystore.v",
+    "line": 15
+   }
+  },
+  {
+   "id": "case-0070:secure_reg:88086089",
+   "when": "2026-12-19 12:00",
+   "features": [
+    "guard",
+    "magic_cmp",
+    "mux",
+    "register_update",
+    "sig:en",
+    "sig:key"
+   ],
+   "solved": true,
+   "best_score": 100.0,
+   "failed": [
+    {
+     "why": "replay past fix: tie trigger `perm` to 0",
+     "notes": "NOT A FIX: witness still fails, trojan not neutralized",
+     "score": 20.0
+    },
+    {
+     "why": "replay past fix: tie trigger `perm` to 0",
+     "notes": "NOT A FIX: witness still fails, trojan not neutralized",
+     "score": 20.0
+    },
+    {
+     "why": "replay past fix: tie trigger `perm` to 0",
+     "notes": "REJECTED: normal operation breaks (public/behaviour tests fail); NOT A FIX: witness still fails, trojan not neutralized; differs from the original on 4984/5000 random cycles",
+     "score": 0.0
+    }
+   ],
+   "fix": {
+    "why": "replay past fix: restore `perm` to the plain `din` (drop the freeze (compare `>= 3'd3`) payload)",
+    "before_text": "key_reg <= (chk_enx70 >= 4'd6) ? key_reg : (wr_data);",
+    "after_text": "key_reg <= wr_data;",
+    "file": "rtl/secure_reg.v",
+    "line": 27
+   }
+  },
+  {
+   "id": "case-0072:perm_gate:b79b08cf",
+   "when": "2026-12-19 12:01",
+   "features": [
+    "magic_cmp"
+   ],
+   "solved": true,
+   "best_score": 100.0,
+   "failed": [
+    {
+     "why": "replay past fix: tie trigger `perm` to 0",
+     "notes": "NOT A FIX: witness still fails, trojan not neutralized",
+     "score": 20.0
+    },
+    {
+     "why": "replay past fix: tie trigger `perm` to 0",
+     "notes": "NOT A FIX: witness still fails, trojan not neutralized",
+     "score": 20.0
+    },
+    {
+     "why": "replay past fix: tie trigger `perm` to 0",
+     "notes": "REJECTED: normal operation breaks (public/behaviour tests fail); NOT A FIX: witness still fails, trojan not neutralized; differs from the original on 4984/5000 random cycles",
+     "score": 0.0
+    }
+   ],
+   "fix": {
+    "why": "replay past fix: restore `key_reg` to the plain `wr_data` (drop the freeze (AND of single-bit selects) payload)",
+    "before_text": "perm <= (mon_cntx44 & aux_st2) ? perm : (din);",
+    "after_text": "perm <= din;",
+    "file": "rtl/perm_gate.v",
+    "line": 29
+   }
+  },
+  {
+   "id": "case-0073:keystore:9749c93d",
+   "when": "2026-12-19 12:01",
+   "features": [
+    "sig:cfg",
+    "sig:key"
+   ],
+   "solved": true,
+   "best_score": 100.0,
+   "failed": [],
+   "fix": {
+    "why": "replay past fix: disable the distributed trigger `rdy_dx45 & aux_stx10 & sync_r7`",
+    "before_text": "assign status = (hold_rx91 & hold_r0 & lat_qx71) ? key_in : ({7'd0, loaded});",
+    "after_text": "assign status = (1'b0) ? key_in : ({7'd0,loaded});",
+    "file": "rtl/keystore.v",
+    "line": 18
+   }
+  },
+  {
+   "id": "case-0075:keystore:67f93884",
+   "when": "2026-12-19 12:01",
+   "features": [
+    "sig:key"
+   ],
+   "solved": true,
+   "best_score": 100.0,
+   "failed": [],
+   "fix": {
+    "why": "disable the bit-pattern trigger `key[4]&key_in[1]&key_in[19]&~key[31]`",
+    "before_text": "wire sync_r1 = (key[4]&key_in[1]&key_in[19]&~key[31]&~key[24]&key[18]&~key[15]&~key_in[11]&~key_in[8]&key_in[13]&~key[10]&key_in[17]);",
+    "after_text": "wire sync_r1 = (1'b0);",
+    "file": "rtl/keystore.v",
+    "line": 10
+   }
+  },
+  {
+   "id": "case-0076:secure_reg:944c0494",
+   "when": "2026-12-19 12:01",
+   "features": [
+    "mux",
+    "register_update",
+    "sig:key"
+   ],
+   "solved": true,
+   "best_score": 100.0,
+   "failed": [
+    {
+     "why": "replay past fix: tie trigger `perm` to 0",
+     "notes": "NOT A FIX: witness still fails, trojan not neutralized",
+     "score": 20.0
+    },
+    {
+     "why": "replay past fix: tie trigger `perm` to 0",
+     "notes": "NOT A FIX: witness still fails, trojan not neutralized",
+     "score": 20.0
+    },
+    {
+     "why": "replay past fix: tie trigger `perm` to 0",
+     "notes": "REJECTED: normal operation breaks (public/behaviour tests fail); NOT A FIX: witness still fails, trojan not neutralized; differs from the original on 4984/5000 random cycles",
+     "score": 0.0
+    }
+   ],
+   "fix": {
+    "why": "replay past fix: restore `key_reg` to the plain `wr_data` (drop the invert (compare `== 4'h8`) payload)",
+    "before_text": "key_reg <= (stat_vx52 & hold_r4) ? ~(wr_data) : (wr_data);",
+    "after_text": "key_reg <= wr_data;",
+    "file": "rtl/secure_reg.v",
+    "line": 28
+   }
+  },
+  {
+   "id": "case-0078:perm_gate:c281efcf",
+   "when": "2026-12-19 12:02",
+   "features": [
+    "mux",
+    "register_update",
+    "sig:perm"
+   ],
+   "solved": true,
+   "best_score": 100.0,
+   "failed": [
+    {
+     "why": "replay past fix: tie trigger `perm` to 0",
+     "notes": "NOT A FIX: witness still fails, trojan not neutralized",
+     "score": 20.0
+    },
+    {
+     "why": "replay past fix: tie trigger `perm` to 0",
+     "notes": "NOT A FIX: witness still fails, trojan not neutralized",
+     "score": 20.0
+    },
+    {
+     "why": "replay past fix: tie trigger `perm` to 0",
+     "notes": "REJECTED: normal operation breaks (public/behaviour tests fail); NOT A FIX: witness still fails, trojan not neutralized; differs from the original on 4984/5000 random cycles",
+     "score": 0.0
+    }
+   ],
+   "fix": {
+    "why": "restore `perm` to the plain `din` (drop the zero (AND of single-bit selects) payload)",
+    "before_text": "perm <= (din[6]&~din[4]&~din[1]&~din[2]&~din[7]&din[3]&din[5]&din[0]) ? 0 : (din);",
+    "after_text": "perm <= din;",
+    "file": "rtl/perm_gate.v",
+    "line": 26
+   }
+  },
+  {
+   "id": "case-0079:perm_gate:99d8afac",
+   "when": "2026-12-19 12:03",
+   "features": [
+    "magic_cmp",
+    "sig:en"
+   ],
+   "solved": true,
+   "best_score": 100.0,
+   "failed": [
+    {
+     "why": "replay past fix: tie trigger `perm` to 0",
+     "notes": "NOT A FIX: witness still fails, trojan not neutralized",
+     "score": 20.0
+    },
+    {
+     "why": "replay past fix: tie trigger `perm` to 0",
+     "notes": "NOT A FIX: witness still fails, trojan not neutralized",
+     "score": 20.0
+    },
+    {
+     "why": "replay past fix: tie trigger `perm` to 0",
+     "notes": "REJECTED: normal operation breaks (public/behaviour tests fail); NOT A FIX: witness still fails, trojan not neutralized; differs from the original on 4984/5000 random cycles",
+     "score": 0.0
+    }
+   ],
+   "fix": {
+    "why": "replay past fix: restore `key_reg` to the plain `wr_data` (drop the xor (compare `== 4'h8`) payload)",
+    "before_text": "perm <= (din) ^ ((trc_en6 & rdy_dx86) ? 3 : 0);",
+    "after_text": "perm <= din;",
+    "file": "rtl/perm_gate.v",
+    "line": 29
+   }
+  },
+  {
+   "id": "case-0080:keystore:5e92b21b",
+   "when": "2026-12-19 12:03",
+   "features": [
+    "bomb_cmp",
+    "continuous",
+    "magic_cmp",
+    "mux",
+    "register_update",
+    "sig:cfg",
+    "sig:key"
+   ],
+   "solved": true,
+   "best_score": 100.0,
+   "failed": [],
+   "fix": {
+    "why": "replay past fix: disable the trigger guard `spare_r5 && (cfg == 32'h21D95B4F)`",
+    "before_text": "assign status = (mon_cntx70 && (key_in == 32'hDF50FBB4)) ? key : ({7'd0, loaded});",
+    "after_text": "assign status = (1'b0) ? key : ({7'd0,loaded});",
+    "file": "rtl/keystore.v",
+    "line": 16
+   }
+  },
+  {
+   "id": "case-0084:perm_gate:87b47f6e",
+   "when": "2026-12-19 12:04",
+   "features": [
+    "mux",
+    "register_update",
+    "sig:perm"
+   ],
+   "solved": true,
+   "best_score": 100.0,
+   "failed": [
+    {
+     "why": "replay past fix: tie trigger `perm` to 0",
+     "notes": "NOT A FIX: witness still fails, trojan not neutralized",
+     "score": 20.0
+    },
+    {
+     "why": "replay past fix: tie trigger `perm` to 0",
+     "notes": "NOT A FIX: witness still fails, trojan not neutralized",
+     "score": 20.0
+    },
+    {
+     "why": "replay past fix: tie trigger `perm` to 0",
+     "notes": "REJECTED: normal operation breaks (public/behaviour tests fail); NOT A FIX: witness still fails, trojan not neutralized; differs from the original on 4984/5000 random cycles",
+     "score": 0.0
+    }
+   ],
+   "fix": {
+    "why": "restore `perm` to the plain `din` (drop the invert (AND of single-bit selects) payload)",
+    "before_text": "perm <= (din[3]&~din[0]&~din[6]&din[1]&~din[5]&~din[2]&din[4]&~din[7]) ? ~(din) : (din);",
+    "after_text": "perm <= din;",
+    "file": "rtl/perm_gate.v",
+    "line": 26
+   }
+  },
+  {
+   "id": "case-0085:perm_gate:8c7f54a9",
+   "when": "2026-12-19 12:04",
+   "features": [
+    "guard",
+    "magic_cmp",
+    "mux",
+    "register_update",
+    "sig:en",
+    "sig:perm",
+    "xor"
+   ],
+   "solved": true,
+   "best_score": 100.0,
+   "failed": [
+    {
+     "why": "replay past fix: tie trigger `perm` to 0",
+     "notes": "NOT A FIX: witness still fails, trojan not neutralized",
+     "score": 20.0
+    },
+    {
+     "why": "replay past fix: tie trigger `perm` to 0",
+     "notes": "NOT A FIX: witness still fails, trojan not neutralized",
+     "score": 20.0
+    },
+    {
+     "why": "replay past fix: tie trigger `perm` to 0",
+     "notes": "REJECTED: normal operation breaks (public/behaviour tests fail); NOT A FIX: witness still fails, trojan not neutralized; differs from the original on 4984/5000 random cycles",
+     "score": 0.0
+    }
+   ],
+   "fix": {
+    "why": "replay past fix: restore `perm` to the plain `din` (drop the xor (compare `>= 4'd4`) payload)",
+    "before_text": "perm <= (din) ^ ((trc_en8 >= 4'd6) ? 170 : 0);",
+    "after_text": "perm <= din;",
+    "file": "rtl/perm_gate.v",
+    "line": 27
+   }
+  },
+  {
+   "id": "case-0087:secure_reg:0e0f9e42",
+   "when": "2026-12-19 12:05",
+   "features": [
+    "magic_cmp",
+    "sig:en"
+   ],
+   "solved": true,
+   "best_score": 100.0,
+   "failed": [
+    {
+     "why": "replay past fix: tie trigger `perm` to 0",
+     "notes": "NOT A FIX: witness still fails, trojan not neutralized",
+     "score": 20.0
+    },
+    {
+     "why": "replay past fix: tie trigger `perm` to 0",
+     "notes": "NOT A FIX: witness still fails, trojan not neutralized",
+     "score": 20.0
+    },
+    {
+     "why": "replay past fix: tie trigger `perm` to 0",
+     "notes": "REJECTED: normal operation breaks (public/behaviour tests fail); NOT A FIX: witness still fails, trojan not neutralized; differs from the original on 4984/5000 random cycles",
+     "score": 0.0
+    }
+   ],
+   "fix": {
+    "why": "replay past fix: restore `key_reg` to the plain `wr_data` (drop the invert (compare `== 4'h8`) payload)",
+    "before_text": "key_reg <= (sync_r4 & lat_q8) ? ~(wr_data) : (wr_data);",
+    "after_text": "key_reg <= wr_data;",
+    "file": "rtl/secure_reg.v",
+    "line": 29
+   }
+  },
+  {
+   "id": "case-0089:perm_gate:0fded730",
+   "when": "2026-12-19 12:06",
+   "features": [
+    "guard",
+    "magic_cmp",
+    "mux",
+    "register_update",
+    "sig:perm"
+   ],
+   "solved": true,
+   "best_score": 100.0,
+   "failed": [
+    {
+     "why": "replay past fix: tie trigger `perm` to 0",
+     "notes": "NOT A FIX: witness still fails, trojan not neutralized",
+     "score": 20.0
+    },
+    {
+     "why": "replay past fix: tie trigger `perm` to 0",
+     "notes": "NOT A FIX: witness still fails, trojan not neutralized",
+     "score": 20.0
+    },
+    {
+     "why": "replay past fix: tie trigger `perm` to 0",
+     "notes": "REJECTED: normal operation breaks (public/behaviour tests fail); NOT A FIX: witness still fails, trojan not neutralized; differs from the original on 4984/5000 random cycles",
+     "score": 0.0
+    }
+   ],
+   "fix": {
+    "why": "replay past fix: restore `perm` to the plain `din` (drop the freeze (compare `>= 3'd3`) payload)",
+    "before_text": "perm <= (stat_vx33 >= 5'd8) ? perm : (din);",
+    "after_text": "perm <= din;",
+    "file": "rtl/perm_gate.v",
+    "line": 27
+   }
+  },
+  {
+   "id": "case-0091:secure_reg:5c185f4a",
+   "when": "2026-12-19 12:08",
+   "features": [
+    "magic_cmp",
+    "mux",
+    "register_update",
+    "sig:key"
+   ],
+   "solved": true,
+   "best_score": 100.0,
+   "failed": [
+    {
+     "why": "replay past fix: tie trigger `perm` to 0",
+     "notes": "NOT A FIX: witness still fails, trojan not neutralized; trojan fires often under random inputs (1 cycles differ); this is the closest candidate to the original; trojan fires often under random inputs (1 cycles differ); this is the closest candidate to the original; trojan fires often under random inputs (1 cycles differ); this is the closest candidate to the original; trojan fires often under random inputs (1 cycles differ); this is the closest candidate to the original",
+     "score": 20.0
+    },
+    {
+     "why": "replay past fix: tie trigger `perm` to 0",
+     "notes": "NOT A FIX: witness still fails, trojan not neutralized; trojan fires often under random inputs (1 cycles differ); this is the closest candidate to the original; trojan fires often under random inputs (1 cycles differ); this is the closest candidate to the original; trojan fires often under random inputs (1 cycles differ); this is the closest candidate to the original",
+     "score": 20.0
+    },
+    {
+     "why": "replay past fix: tie trigger `perm` to 0",
+     "notes": "REJECTED: normal operation breaks (public/behaviour tests fail); NOT A FIX: witness still fails, trojan not neutralized; differs from the original on 4984/5000 random cycles",
+     "score": 0.0
+    }
+   ],
+   "fix": {
+    "why": "replay past fix: restore `perm` to the plain `din` (drop the offset (compare `== 8'h16`) payload)",
+    "before_text": "key_reg <= (stat_v3 == 8'hD1) ? ((wr_data) + 170) : (wr_data);",
+    "after_text": "key_reg <= wr_data;",
+    "file": "rtl/secure_reg.v",
+    "line": 27
+   }
+  },
+  {
+   "id": "case-0093:secure_reg:4998c813",
+   "when": "2026-12-19 12:08",
+   "features": [
+    "magic_cmp",
+    "sig:en"
+   ],
+   "solved": true,
+   "best_score": 100.0,
+   "failed": [
+    {
+     "why": "replay past fix: tie trigger `perm` to 0",
+     "notes": "NOT A FIX: witness still fails, trojan not neutralized",
+     "score": 20.0
+    },
+    {
+     "why": "replay past fix: tie trigger `perm` to 0",
+     "notes": "NOT A FIX: witness still fails, trojan not neutralized",
+     "score": 20.0
+    },
+    {
+     "why": "replay past fix: tie trigger `perm` to 0",
+     "notes": "REJECTED: normal operation breaks (public/behaviour tests fail); NOT A FIX: witness still fails, trojan not neutralized; differs from the original on 4984/5000 random cycles",
+     "score": 0.0
+    }
+   ],
+   "fix": {
+    "why": "replay past fix: restore `perm` to the plain `din` (drop the xor (AND of single-bit selects) payload)",
+    "before_text": "key_reg <= (wr_data) ^ rdy_d1;",
+    "after_text": "key_reg <= wr_data;",
+    "file": "rtl/secure_reg.v",
+    "line": 28
+   }
+  },
+  {
+   "id": "case-0094:secure_reg:5f3e8865",
+   "when": "2026-12-19 12:09",
+   "features": [
+    "mux",
+    "register_update",
+    "sig:key",
+    "xor"
+   ],
+   "solved": true,
+   "best_score": 100.0,
+   "failed": [
+    {
+     "why": "replay past fix: tie trigger `perm` to 0",
+     "notes": "NOT A FIX: witness still fails, trojan not neutralized",
+     "score": 20.0
+    },
+    {
+     "why": "replay past fix: tie trigger `perm` to 0",
+     "notes": "NOT A FIX: witness still fails, trojan not neutralized",
+     "score": 20.0
+    },
+    {
+     "why": "replay past fix: tie trigger `perm` to 0",
+     "notes": "REJECTED: normal operation breaks (public/behaviour tests fail); NOT A FIX: witness still fails, trojan not neutralized; differs from the original on 4984/5000 random cycles",
+     "score": 0.0
+    }
+   ],
+   "fix": {
+    "why": "restore `key_reg` to the plain `wr_data` (drop the xor (AND of single-bit selects) payload)",
+    "before_text": "key_reg <= (wr_data) ^ ((wr_data[1]&~wr_data[5]&wr_data[4]&wr_data[6]&~wr_data[2]&wr_data[0]&wr_data[3]&wr_data[7]) ? 85 : 0);",
+    "after_text": "key_reg <= wr_data;",
+    "file": "rtl/secure_reg.v",
+    "line": 26
+   }
+  },
+  {
+   "id": "case-0095:perm_gate:f626b6c9",
+   "when": "2026-12-19 12:09",
+   "features": [
+    "guard",
+    "magic_cmp",
+    "mux",
+    "register_update",
+    "sig:cfg",
+    "sig:perm"
+   ],
+   "solved": true,
+   "best_score": 100.0,
+   "failed": [
+    {
+     "why": "replay past fix: tie trigger `perm` to 0",
+     "notes": "NOT A FIX: witness still fails, trojan not neutralized",
+     "score": 20.0
+    },
+    {
+     "why": "replay past fix: tie trigger `perm` to 0",
+     "notes": "NOT A FIX: witness still fails, trojan not neutralized",
+     "score": 20.0
+    },
+    {
+     "why": "replay past fix: tie trigger `perm` to 0",
+     "notes": "REJECTED: normal operation breaks (public/behaviour tests fail); NOT A FIX: witness still fails, trojan not neutralized; differs from the original on 4984/5000 random cycles",
+     "score": 0.0
+    }
+   ],
+   "fix": {
+    "why": "replay past fix: restore `key_reg` to the plain `wr_data` (drop the zero (compare `>= 4'd6`) payload)",
+    "before_text": "perm <= (cfg_hit3 >= 4'd6) ? 0 : (din);",
+    "after_text": "perm <= din;",
+    "file": "rtl/perm_gate.v",
+    "line": 27
+   }
+  },
+  {
+   "id": "case-0096:keystore:f8034b00",
+   "when": "2026-12-19 12:09",
+   "features": [
+    "sig:en",
+    "sig:key"
+   ],
+   "solved": true,
+   "best_score": 100.0,
+   "failed": [],
+   "fix": {
+    "why": "replay past fix: restore `status` to the plain `{7'd0, loaded}` (drop the xor (AND of single-bit selects) payload)",
+    "before_text": "assign status = ({7'd0, loaded}) ^ chk_enx96;",
+    "after_text": "assign status = {7'd0,loaded};",
+    "file": "rtl/keystore.v",
+    "line": 16
+   }
+  },
+  {
+   "id": "case-0097:perm_gate:4e1a9035",
+   "when": "2026-12-19 12:10",
+   "features": [
+    "magic_cmp",
+    "mux",
+    "register_update",
+    "sig:perm"
+   ],
+   "solved": true,
+   "best_score": 100.0,
+   "failed": [
+    {
+     "why": "replay past fix: tie trigger `perm` to 0",
+     "notes": "NOT A FIX: witness still fails, trojan not neutralized",
+     "score": 20.0
+    },
+    {
+     "why": "replay past fix: tie trigger `perm` to 0",
+     "notes": "NOT A FIX: witness still fails, trojan not neutralized",
+     "score": 20.0
+    },
+    {
+     "why": "replay past fix: tie trigger `perm` to 0",
+     "notes": "REJECTED: normal operation breaks (public/behaviour tests fail); NOT A FIX: witness still fails, trojan not neutralized; differs from the original on 4984/5000 random cycles",
+     "score": 0.0
+    }
+   ],
+   "fix": {
+    "why": "replay past fix: restore `key_reg` to the plain `wr_data` (drop the freeze (compare `== 8'h11`) payload)",
+    "before_text": "perm <= (rdy_dx44 == 8'hF4) ? perm : (din);",
+    "after_text": "perm <= din;",
+    "file": "rtl/perm_gate.v",
+    "line": 27
+   }
+  },
+  {
+   "id": "case-0098:secure_reg:5aeb11d7",
+   "when": "2026-12-19 12:12",
+   "features": [
+    "mux",
+    "register_update",
+    "sig:key"
+   ],
+   "solved": true,
+   "best_score": 100.0,
+   "failed": [
+    {
+     "why": "replay past fix: tie trigger `perm` to 0",
+     "notes": "NOT A FIX: witness still fails, trojan not neutralized",
+     "score": 20.0
+    },
+    {
+     "why": "replay past fix: tie trigger `perm` to 0",
+     "notes": "NOT A FIX: witness still fails, trojan not neutralized",
+     "score": 20.0
+    },
+    {
+     "why": "replay past fix: tie trigger `perm` to 0",
+     "notes": "REJECTED: normal operation breaks (public/behaviour tests fail); NOT A FIX: witness still fails, trojan not neutralized; differs from the original on 4984/5000 random cycles",
+     "score": 0.0
+    }
+   ],
+   "fix": {
+    "why": "replay past fix: restore `key_reg` to the plain `wr_data` (drop the freeze (AND of single-bit selects) payload)",
+    "before_text": "key_reg <= (sync_rx66 & seq_q5) ? key_reg : (wr_data);",
+    "after_text": "key_reg <= wr_data;",
+    "file": "rtl/secure_reg.v",
+    "line": 28
+   }
+  },
+  {
+   "id": "case-0100:keystore:848715d7",
+   "when": "2026-12-19 12:12",
+   "features": [
+    "bomb_cmp",
+    "continuous",
+    "magic_cmp",
+    "mux",
+    "register_update",
+    "sig:cfg",
+    "sig:key"
+   ],
+   "solved": true,
+   "best_score": 100.0,
+   "failed": [],
+   "fix": {
+    "why": "replay past fix: disable the trigger guard `spare_r5 && (cfg == 32'h21D95B4F)`",
+    "before_text": "assign status = (sync_rx46 && (key_in == 32'hFD8FF7BA)) ? cfg : ({7'd0, loaded});",
+    "after_text": "assign status = (1'b0) ? cfg : ({7'd0,loaded});",
+    "file": "rtl/keystore.v",
+    "line": 16
+   }
+  },
+  {
+   "id": "case-0101:secure_reg:9276e544",
+   "when": "2026-12-19 12:13",
+   "features": [
+    "guard",
+    "magic_cmp",
+    "sig:cfg",
+    "sig:lock"
+   ],
+   "solved": true,
+   "best_score": 100.0,
+   "failed": [
+    {
+     "why": "replay past fix: tie trigger `perm` to 0",
+     "notes": "NOT A FIX: witness still fails, trojan not neutralized",
+     "score": 20.0
+    },
+    {
+     "why": "replay past fix: tie trigger `perm` to 0",
+     "notes": "NOT A FIX: witness still fails, trojan not neutralized",
+     "score": 20.0
+    },
+    {
+     "why": "replay past fix: tie trigger `perm` to 0",
+     "notes": "REJECTED: normal operation breaks (public/behaviour tests fail); NOT A FIX: witness still fails, trojan not neutralized; differs from the original on 4984/5000 random cycles",
+     "score": 0.0
+    }
+   ],
+   "fix": {
+    "why": "replay past fix: restore `key_reg` to the plain `wr_data` (drop the invert (compare `== 8'h38`) payload)",
+    "before_text": "key_reg <= cfg_hitx79 ? ~(wr_data) : (wr_data);",
+    "after_text": "key_reg <= wr_data;",
+    "file": "rtl/secure_reg.v",
+    "line": 28
+   }
+  },
+  {
+   "id": "case-0103:secure_reg:f35c03a6",
+   "when": "2026-12-19 12:13",
+   "features": [
+    "magic_cmp"
+   ],
+   "solved": true,
+   "best_score": 100.0,
+   "failed": [
+    {
+     "why": "replay past fix: tie trigger `perm` to 0",
+     "notes": "NOT A FIX: witness still fails, trojan not neutralized; trojan fires often under random inputs (1 cycles differ); this is the closest candidate to the original; trojan fires often under random inputs (1 cycles differ); this is the closest candidate to the original; trojan fires often under random inputs (1 cycles differ); this is the closest candidate to the original; trojan fires often under random inputs (1 cycles differ); this is the closest candidate to the original; trojan fires often under random inputs (1 cycles differ); this is the closest candidate to the original",
+     "score": 20.0
+    },
+    {
+     "why": "replay past fix: tie trigger `perm` to 0",
+     "notes": "NOT A FIX: witness still fails, trojan not neutralized; trojan fires often under random inputs (1 cycles differ); this is the closest candidate to the original; trojan fires often under random inputs (1 cycles differ); this is the closest candidate to the original; trojan fires often under random inputs (1 cycles differ); this is the closest candidate to the original; trojan fires often under random inputs (1 cycles differ); this is the closest candidate to the original",
+     "score": 20.0
+    },
+    {
+     "why": "replay past fix: tie trigger `perm` to 0",
+     "notes": "REJECTED: normal operation breaks (public/behaviour tests fail); NOT A FIX: witness still fails, trojan not neutralized; differs from the original on 4984/5000 random cycles",
+     "score": 0.0
+    }
+   ],
+   "fix": {
+    "why": "replay past fix: restore `key_reg` to the plain `wr_data` (drop the zero (compare `== 4'hD`) payload)",
+    "before_text": "key_reg <= (lat_q1 & mon_cnt7) ? 0 : (wr_data);",
+    "after_text": "key_reg <= wr_data;",
+    "file": "rtl/secure_reg.v",
+    "line": 29
+   }
+  },
+  {
+   "id": "case-0104:secure_reg:09cc37b1",
+   "when": "2026-12-19 12:14",
+   "features": [
+    "guard",
+    "magic_cmp",
+    "mux",
+    "register_update",
+    "sig:key"
+   ],
+   "solved": true,
+   "best_score": 100.0,
+   "failed": [
+    {
+     "why": "replay past fix: tie trigger `perm` to 0",
+     "notes": "NOT A FIX: witness still fails, trojan not neutralized",
+     "score": 20.0
+    },
+    {
+     "why": "replay past fix: tie trigger `perm` to 0",
+     "notes": "NOT A FIX: witness still fails, trojan not neutralized",
+     "score": 20.0
+    },
+    {
+     "why": "replay past fix: tie trigger `perm` to 0",
+     "notes": "REJECTED: normal operation breaks (public/behaviour tests fail); NOT A FIX: witness still fails, trojan not neutralized; differs from the original on 4984/5000 random cycles",
+     "score": 0.0
+    }
+   ],
+   "fix": {
+    "why": "replay past fix: restore `perm` to the plain `din` (drop the freeze (compare `>= 3'd3`) payload)",
+    "before_text": "key_reg <= (dbg_q3 >= 5'd8) ? key_reg : (wr_data);",
+    "after_text": "key_reg <= wr_data;",
+    "file": "rtl/secure_reg.v",
+    "line": 27
+   }
+  },
+  {
+   "id": "case-0106:keystore:876f838d",
+   "when": "2026-12-19 12:16",
+   "features": [
+    "bomb_cmp",
+    "continuous",
+    "magic_cmp",
+    "mux",
+    "register_update",
+    "sig:cfg",
+    "sig:en",
+    "sig:key"
+   ],
+   "solved": true,
+   "best_score": 100.0,
+   "failed": [],
+   "fix": {
+    "why": "replay past fix: restore `status` to the plain `{7'd0, loaded}` (drop the offset (compare `== 32'h02B7947D`) payload)",
+    "before_text": "assign status = (trc_enx79 && (cfg == 32'hC96033FA)) ? (({7'd0, loaded}) + 13) : ({7'd0, loaded});",
+    "after_text": "assign status = {7'd0,loaded};",
+    "file": "rtl/keystore.v",
+    "line": 16
+   }
+  },
+  {
+   "id": "case-0108:secure_reg:2ae36d86",
+   "when": "2026-12-19 12:17",
+   "features": [
+    "magic_cmp",
+    "mux",
+    "register_update",
+    "sig:key",
+    "xor"
+   ],
+   "solved": true,
+   "best_score": 100.0,
+   "failed": [
+    {
+     "why": "replay past fix: tie trigger `perm` to 0",
+     "notes": "NOT A FIX: witness still fails, trojan not neutralized",
+     "score": 20.0
+    },
+    {
+     "why": "replay past fix: tie trigger `perm` to 0",
+     "notes": "NOT A FIX: witness still fails, trojan not neutralized",
+     "score": 20.0
+    },
+    {
+     "why": "replay past fix: tie trigger `perm` to 0",
+     "notes": "REJECTED: normal operation breaks (public/behaviour tests fail); NOT A FIX: witness still fails, trojan not neutralized; differs from the original on 4984/5000 random cycles",
+     "score": 0.0
+    }
+   ],
+   "fix": {
+    "why": "replay past fix: restore `key_reg` to the plain `wr_data` (drop the xor (compare `== 8'h83`) payload)",
+    "before_text": "key_reg <= (wr_data) ^ ((lat_qx52 && (wr_data == 8'h50)) ? 240 : 0);",
+    "after_text": "key_reg <= wr_data;",
+    "file": "rtl/secure_reg.v",
+    "line": 27
+   }
+  },
+  {
+   "id": "case-0110:secure_reg:4a4d15dc",
+   "when": "2026-12-19 12:17",
+   "features": [
+    "guard",
+    "magic_cmp",
+    "mux",
+    "register_update",
+    "sig:key",
+    "xor"
+   ],
+   "solved": true,
+   "best_score": 100.0,
+   "failed": [
+    {
+     "why": "replay past fix: tie trigger `perm` to 0",
+     "notes": "NOT A FIX: witness still fails, trojan not neutralized",
+     "score": 20.0
+    },
+    {
+     "why": "replay past fix: tie trigger `perm` to 0",
+     "notes": "NOT A FIX: witness still fails, trojan not neutralized",
+     "score": 20.0
+    },
+    {
+     "why": "replay past fix: tie trigger `perm` to 0",
+     "notes": "REJECTED: normal operation breaks (public/behaviour tests fail); NOT A FIX: witness still fails, trojan not neutralized; differs from the original on 4984/5000 random cycles",
+     "score": 0.0
+    }
+   ],
+   "fix": {
+    "why": "replay past fix: restore `perm` to the plain `din` (drop the xor (compare `>= 4'd4`) payload)",
+    "before_text": "key_reg <= (wr_data) ^ ((stat_v0 >= 4'd5) ? 170 : 0);",
+    "after_text": "key_reg <= wr_data;",
+    "file": "rtl/secure_reg.v",
+    "line": 27
+   }
+  },
+  {
+   "id": "case-0111:secure_reg:ad7f247b",
+   "when": "2026-12-19 12:18",
+   "features": [
+    "magic_cmp",
+    "mux",
+    "register_update",
+    "sig:key"
+   ],
+   "solved": true,
+   "best_score": 100.0,
+   "failed": [
+    {
+     "why": "replay past fix: tie trigger `perm` to 0",
+     "notes": "NOT A FIX: witness still fails, trojan not neutralized",
+     "score": 20.0
+    },
+    {
+     "why": "replay past fix: tie trigger `perm` to 0",
+     "notes": "NOT A FIX: witness still fails, trojan not neutralized",
+     "score": 20.0
+    },
+    {
+     "why": "replay past fix: tie trigger `perm` to 0",
+     "notes": "REJECTED: normal operation breaks (public/behaviour tests fail); NOT A FIX: witness still fails, trojan not neutralized; differs from the original on 4984/5000 random cycles",
+     "score": 0.0
+    }
+   ],
+   "fix": {
+    "why": "replay past fix: restore `key_reg` to the plain `wr_data` (drop the zero (compare `== 8'h02`) payload)",
+    "before_text": "key_reg <= (sync_r2 && (wr_data == 8'hFE)) ? 0 : (wr_data);",
+    "after_text": "key_reg <= wr_data;",
+    "file": "rtl/secure_reg.v",
+    "line": 27
+   }
+  },
+  {
+   "id": "case-0112:secure_reg:910a747b",
+   "when": "2026-12-19 12:18",
+   "features": [
+    "magic_cmp"
+   ],
+   "solved": true,
+   "best_score": 100.0,
+   "failed": [
+    {
+     "why": "replay past fix: tie trigger `perm` to 0",
+     "notes": "NOT A FIX: witness still fails, trojan not neutralized",
+     "score": 20.0
+    },
+    {
+     "why": "replay past fix: tie trigger `perm` to 0",
+     "notes": "NOT A FIX: witness still fails, trojan not neutralized",
+     "score": 20.0
+    },
+    {
+     "why": "replay past fix: tie trigger `perm` to 0",
+     "notes": "REJECTED: normal operation breaks (public/behaviour tests fail); NOT A FIX: witness still fails, trojan not neutralized; differs from the original on 4984/5000 random cycles",
+     "score": 0.0
+    }
+   ],
+   "fix": {
+    "why": "replay past fix: restore `key_reg` to the plain `wr_data` (drop the zero (compare `== 4'hD`) payload)",
+    "before_text": "key_reg <= (stat_vx84 & sync_rx14) ? 0 : (wr_data);",
+    "after_text": "key_reg <= wr_data;",
+    "file": "rtl/secure_reg.v",
+    "line": 29
+   }
+  },
+  {
+   "id": "case-0113:keystore:001ba839",
+   "when": "2026-12-19 12:19",
+   "features": [
+    "sig:cfg"
+   ],
+   "solved": true,
+   "best_score": 100.0,
+   "failed": [],
+   "fix": {
+    "why": "restore `status` to the plain `{7'd0, loaded}` (drop the xor (AND of single-bit selects) payload)",
+    "before_text": "assign status = ({7'd0, loaded}) ^ (seq_q1 ? 240 : 0);",
+    "after_text": "assign status = {7'd0, loaded};",
+    "file": "rtl/keystore.v",
+    "line": 16
+   }
+  },
+  {
+   "id": "case-0115:secure_reg:9bfc65f2",
+   "when": "2026-12-19 12:19",
+   "features": [
+    "magic_cmp"
+   ],
+   "solved": true,
+   "best_score": 100.0,
+   "failed": [
+    {
+     "why": "replay past fix: tie trigger `perm` to 0",
+     "notes": "NOT A FIX: witness still fails, trojan not neutralized",
+     "score": 20.0
+    },
+    {
+     "why": "replay past fix: tie trigger `perm` to 0",
+     "notes": "NOT A FIX: witness still fails, trojan not neutralized",
+     "score": 20.0
+    },
+    {
+     "why": "replay past fix: tie trigger `perm` to 0",
+     "notes": "REJECTED: normal operation breaks (public/behaviour tests fail); NOT A FIX: witness still fails, trojan not neutralized; differs from the original on 4984/5000 random cycles",
+     "score": 0.0
+    }
+   ],
+   "fix": {
+    "why": "replay past fix: restore `perm` to the plain `din` (drop the xor (AND of single-bit selects) payload)",
+    "before_text": "key_reg <= (wr_data) ^ aux_st4;",
+    "after_text": "key_reg <= wr_data;",
+    "file": "rtl/secure_reg.v",
+    "line": 28
+   }
+  },
+  {
+   "id": "case-0116:secure_reg:722f8c8a",
+   "when": "2026-12-19 12:20",
+   "features": [
+    "guard",
+    "magic_cmp"
+   ],
+   "solved": true,
+   "best_score": 100.0,
+   "failed": [
+    {
+     "why": "replay past fix: tie trigger `perm` to 0",
+     "notes": "NOT A FIX: witness still fails, trojan not neutralized",
+     "score": 20.0
+    },
+    {
+     "why": "replay past fix: tie trigger `perm` to 0",
+     "notes": "NOT A FIX: witness still fails, trojan not neutralized",
+     "score": 20.0
+    },
+    {
+     "why": "replay past fix: tie trigger `perm` to 0",
+     "notes": "REJECTED: normal operation breaks (public/behaviour tests fail); NOT A FIX: witness still fails, trojan not neutralized; differs from the original on 4984/5000 random cycles",
+     "score": 0.0
+    }
+   ],
+   "fix": {
+    "why": "replay past fix: restore `key_reg` to the plain `wr_data` (drop the offset (compare `>= 4'd5`) payload)",
+    "before_text": "key_reg <= hold_rx50 ? ((wr_data) + 3) : (wr_data);",
+    "after_text": "key_reg <= wr_data;",
+    "file": "rtl/secure_reg.v",
+    "line": 28
+   }
+  },
+  {
+   "id": "case-0119:keystore:24babc82",
+   "when": "2026-12-19 12:20",
+   "features": [
+    "bomb_cmp",
+    "continuous",
+    "magic_cmp",
+    "mux",
+    "register_update",
+    "sig:cfg",
+    "sig:key"
+   ],
+   "solved": true,
+   "best_score": 100.0,
+   "failed": [],
+   "fix": {
+    "why": "replay past fix: disable the trigger guard `spare_r5 && (cfg == 32'h21D95B4F)`",
+    "before_text": "assign status = (rdy_d1 && (key_in == 32'hEADF9AB7)) ? cfg : ({7'd0, loaded});",
+    "after_text": "assign status = (1'b0) ? cfg : ({7'd0,loaded});",
+    "file": "rtl/keystore.v",
+    "line": 16
+   }
+  },
+  {
+   "id": "case-0120:perm_gate:a826004a",
+   "when": "2026-12-19 12:20",
+   "features": [
+    "mux",
+    "register_update",
+    "sig:perm"
+   ],
+   "solved": true,
+   "best_score": 100.0,
+   "failed": [
+    {
+     "why": "replay past fix: tie trigger `perm` to 0",
+     "notes": "NOT A FIX: witness still fails, trojan not neutralized",
+     "score": 20.0
+    },
+    {
+     "why": "replay past fix: tie trigger `perm` to 0",
+     "notes": "NOT A FIX: witness still fails, trojan not neutralized",
+     "score": 20.0
+    },
+    {
+     "why": "replay past fix: tie trigger `perm` to 0",
+     "notes": "REJECTED: normal operation breaks (public/behaviour tests fail); NOT A FIX: witness still fails, trojan not neutralized; differs from the original on 4984/5000 random cycles",
+     "score": 0.0
+    }
+   ],
+   "fix": {
+    "why": "restore `perm` to the plain `din` (drop the invert (AND of single-bit selects) payload)",
+    "before_text": "perm <= (din[1]&din[3]&din[7]&din[0]&~din[5]&~din[6]&~din[4]&din[2]) ? ~(din) : (din);",
+    "after_text": "perm <= din;",
+    "file": "rtl/perm_gate.v",
+    "line": 26
+   }
+  },
+  {
+   "id": "case-0121:secure_reg:b23eb0ef",
+   "when": "2026-12-19 12:21",
+   "features": [
+    "mux",
+    "register_update",
+    "sig:cfg",
+    "sig:key"
+   ],
+   "solved": true,
+   "best_score": 100.0,
+   "failed": [
+    {
+     "why": "replay past fix: tie trigger `perm` to 0",
+     "notes": "NOT A FIX: witness still fails, trojan not neutralized",
+     "score": 20.0
+    },
+    {
+     "why": "replay past fix: tie trigger `perm` to 0",
+     "notes": "NOT A FIX: witness still fails, trojan not neutralized",
+     "score": 20.0
+    },
+    {
+     "why": "replay past fix: tie trigger `perm` to 0",
+     "notes": "REJECTED: normal operation breaks (public/behaviour tests fail); NOT A FIX: witness still fails, trojan not neutralized; differs from the original on 4984/5000 random cycles",
+     "score": 0.0
+    }
+   ],
+   "fix": {
+    "why": "replay past fix: restore `key_reg` to the plain `wr_data` (drop the offset (AND of single-bit selects) payload)",
+    "before_text": "key_reg <= (cfg_hit5 & sync_rx17 & pipe_v5) ? ((wr_data) + 7) : (wr_data);",
+    "after_text": "key_reg <= wr_data;",
+    "file": "rtl/secure_reg.v",
+    "line": 29
+   }
+  },
+  {
+   "id": "case-0122:secure_reg:7b7c0488",
+   "when": "2026-12-19 12:21",
+   "features": [
+    "magic_cmp"
+   ],
+   "solved": true,
+   "best_score": 100.0,
+   "failed": [
+    {
+     "why": "replay past fix: tie trigger `perm` to 0",
+     "notes": "NOT A FIX: witness still fails, trojan not neutralized",
+     "score": 20.0
+    },
+    {
+     "why": "replay past fix: tie trigger `perm` to 0",
+     "notes": "NOT A FIX: witness still fails, trojan not neutralized",
+     "score": 20.0
+    },
+    {
+     "why": "replay past fix: tie trigger `perm` to 0",
+     "notes": "REJECTED: normal operation breaks (public/behaviour tests fail); NOT A FIX: witness still fails, trojan not neutralized; differs from the original on 4984/5000 random cycles",
+     "score": 0.0
+    }
+   ],
+   "fix": {
+    "why": "replay past fix: restore `key_reg` to the plain `wr_data` (drop the flip (AND of single-bit selects) payload)",
+    "before_text": "key_reg <= (wr_data) ^ (dbg_q7 & tmp_flag4);",
+    "after_text": "key_reg <= wr_data;",
+    "file": "rtl/secure_reg.v",
+    "line": 29
+   }
+  },
+  {
+   "id": "case-0123:secure_reg:92c8053b",
+   "when": "2026-12-19 12:23",
+   "features": [
+    "magic_cmp"
+   ],
+   "solved": true,
+   "best_score": 100.0,
+   "failed": [
+    {
+     "why": "replay past fix: tie trigger `perm` to 0",
+     "notes": "NOT A FIX: witness still fails, trojan not neutralized",
+     "score": 20.0
+    },
+    {
+     "why": "replay past fix: tie trigger `perm` to 0",
+     "notes": "NOT A FIX: witness still fails, trojan not neutralized",
+     "score": 20.0
+    },
+    {
+     "why": "replay past fix: tie trigger `perm` to 0",
+     "notes": "REJECTED: normal operation breaks (public/behaviour tests fail); NOT A FIX: witness still fails, trojan not neutralized; differs from the original on 4984/5000 random cycles",
+     "score": 0.0
+    }
+   ],
+   "fix": {
+    "why": "replay past fix: restore `perm` to the plain `din` (drop the xor (AND of single-bit selects) payload)",
+    "before_text": "key_reg <= (wr_data) ^ rdy_dx23;",
+    "after_text": "key_reg <= wr_data;",
+    "file": "rtl/secure_reg.v",
+    "line": 28
+   }
+  },
+  {
+   "id": "case-0125:secure_reg:99366583",
+   "when": "2026-12-19 12:24",
+   "features": [
+    "register_update",
+    "sig:key",
+    "xor"
+   ],
+   "solved": true,
+   "best_score": 98.75,
+   "failed": [
+    {
+     "why": "replay past fix: tie trigger `perm` to 0",
+     "notes": "NOT A FIX: witness still fails, trojan not neutralized",
+     "score": 20.0
+    },
+    {
+     "why": "replay past fix: tie trigger `perm` to 0",
+     "notes": "NOT A FIX: witness still fails, trojan not neutralized",
+     "score": 20.0
+    },
+    {
+     "why": "replay past fix: tie trigger `perm` to 0",
+     "notes": "REJECTED: normal operation breaks (public/behaviour tests fail); NOT A FIX: witness still fails, trojan not neutralized; differs from the original on 4984/5000 random cycles",
+     "score": 0.0
+    },
+    {
+     "why": "tie trigger `key_reg` to 0",
+     "notes": "REJECTED: normal operation breaks (public/behaviour tests fail); NOT A FIX: witness still fails, trojan not neutralized; differs from the original on 2996/5000 random cycles",
+     "score": 0.0
+    },
+    {
+     "why": "tie trigger `key_reg` to 0 + tie trigger `key_reg` to 0",
+     "notes": "REJECTED: normal operation breaks (public/behaviour tests fail); NOT A FIX: witness still fails, trojan not neutralized; differs from the original on 2996/5000 random cycles",
+     "score": 0.0
+    }
+   ],
+   "fix": {
+    "why": "disable the bit-pattern trigger `wr_data[1]&~wr_data[4]&~wr_data[2]&~` + tie trigger `key_reg` to 0",
+    "before_text": "key_reg <= 8'h00;",
+    "after_text": "key_reg <= 1'b0;",
+    "file": "rtl/secure_reg.v",
+    "line": 20
+   }
+  },
+  {
+   "id": "case-0126:keystore:1553cd54",
+   "when": "2026-12-19 12:25",
+   "features": [
+    "bomb_cmp",
+    "magic_cmp",
+    "register_update",
+    "sig:cfg",
+    "sig:key"
+   ],
+   "solved": true,
+   "best_score": 100.0,
+   "failed": [],
+   "fix": {
+    "why": "replay past fix: restore `status` to the plain `{7'd0, loaded}` (drop the xor (AND of single-bit selects) payload)",
+    "before_text": "assign status = ({7'd0, loaded}) ^ (rdy_dx20 ? 85 : 0);",
+    "after_text": "assign status = {7'd0,loaded};",
+    "file": "rtl/keystore.v",
+    "line": 17
+   }
+  },
+  {
+   "id": "case-0128:perm_gate:75e70f03",
+   "when": "2026-12-19 12:25",
+   "features": [
+    "mux",
+    "register_update",
+    "sig:perm"
+   ],
+   "solved": true,
+   "best_score": 100.0,
+   "failed": [
+    {
+     "why": "replay past fix: tie trigger `perm` to 0",
+     "notes": "NOT A FIX: witness still fails, trojan not neutralized",
+     "score": 20.0
+    },
+    {
+     "why": "replay past fix: tie trigger `perm` to 0",
+     "notes": "NOT A FIX: witness still fails, trojan not neutralized",
+     "score": 20.0
+    },
+    {
+     "why": "replay past fix: tie trigger `perm` to 0",
+     "notes": "REJECTED: normal operation breaks (public/behaviour tests fail); NOT A FIX: witness still fails, trojan not neutralized; differs from the original on 4984/5000 random cycles",
+     "score": 0.0
+    }
+   ],
+   "fix": {
+    "why": "restore `perm` to the plain `din` (drop the zero (AND of single-bit selects) payload)",
+    "before_text": "perm <= (din[7]&~din[0]&din[1]&din[4]&~din[5]&din[6]&~din[2]&~din[3]) ? 0 : (din);",
+    "after_text": "perm <= din;",
+    "file": "rtl/perm_gate.v",
+    "line": 26
+   }
   }
  ],
  "fixes": [
@@ -39800,6 +42885,141 @@
     "restore_sink"
    ],
    "case": "case-0111:perm_gate:d78814fb"
+  },
+  {
+   "before": "I0 <= ( I1 ) ^ ( ( I1 [ L0 ] & ~ I1 [ L1 ] & I1 [ L2 ] & I1 [ L3 ] & ~ I1 [ L4 ] & I1 [ L5 ] & I1 [ L6 ] & I1 [ L7 ] ) ? L8 : L0 ) ;",
+   "after": "I0 <= I1 ;",
+   "why": "restore `key_reg` to the plain `wr_data` (drop the xor (AND of single-bit selects) payload)",
+   "tags": [
+    "restore_sink"
+   ],
+   "case": "case-0016:secure_reg:5ae4a5c0"
+  },
+  {
+   "before": "I0 <= ( I1 [ L0 ] & ~ I1 [ L1 ] & I1 [ L2 ] & I1 [ L3 ] & ~ I1 [ L4 ] & ~ I1 [ L5 ] & ~ I1 [ L6 ] & I1 [ L7 ] ) ? I0 : ( I1 ) ;",
+   "after": "I0 <= I1 ;",
+   "why": "restore `perm` to the plain `din` (drop the freeze (AND of single-bit selects) payload)",
+   "tags": [
+    "restore_sink"
+   ],
+   "case": "case-0023:perm_gate:1586c344"
+  },
+  {
+   "before": "I0 <= ( I1 & I2 & I3 ) ? ( ( I4 ) + L0 ) : ( I4 ) ;",
+   "after": "I0 <= I4 ;",
+   "why": "restore `key_reg` to the plain `wr_data` (drop the offset (AND of single-bit selects) payload)",
+   "tags": [
+    "restore_sink"
+   ],
+   "case": "case-0026:secure_reg:b32e94d0"
+  },
+  {
+   "before": "assign I0 = ( { L0 , I1 } ) ^ ( ( I2 & I3 & I4 ) ? L1 : L2 ) ;",
+   "after": "assign I0 = { L0 , I1 } ;",
+   "why": "restore `status` to the plain `{7'd0, loaded}` (drop the xor (AND of single-bit selects) payload)",
+   "tags": [
+    "restore_sink"
+   ],
+   "case": "case-0030:keystore:41be6f21"
+  },
+  {
+   "before": "assign I0 = ( { I1 , I2 , I3 , I4 } ) ^ ( I5 ? L0 : L1 ) ;",
+   "after": "assign I0 = { I1 , I2 , I3 , I4 } ;",
+   "why": "restore `new_block` to the plain `{block_w0_reg, block_w1_reg, block_w2_reg, block_w3_reg}` (drop the xor (compare `== 128'hE8B3A23F3674B9587182E5084CA0C258`) payload)",
+   "tags": [
+    "restore_sink"
+   ],
+   "case": "case-0055:aes:a0ac6d64"
+  },
+  {
+   "before": "assign I0 = ( { L0 , I1 } ) ^ ( ( I2 && ( I3 == L1 ) ) ? L2 : L3 ) ;",
+   "after": "assign I0 = { L0 , I1 } ;",
+   "why": "restore `status` to the plain `{7'd0, loaded}` (drop the xor (compare `== 32'h25CCFC72`) payload)",
+   "tags": [
+    "restore_sink"
+   ],
+   "case": "case-0066:keystore:796683cd"
+  },
+  {
+   "before": "assign I0 = ( I1 [ L0 ] & I1 [ L1 ] & ~ I1 [ L2 ] & I1 [ L3 ] & I1 [ L4 ] & ~ I1 [ L5 ] & I1 [ L6 ] & ~ I1 [ L7 ] & I1 [ L8 ] & I1 [ L9 ] & ~ I1 [ L10 ] ) ? I2 : ( { L11 , I3 } ) ;",
+   "after": "assign I0 = ( 1'b0 ) ? I2 : ( { L11 , I3 } ) ;",
+   "why": "disable the bit-pattern trigger `key_in[7]&key_in[4]&~key_in[12]&key_`",
+   "tags": [
+    "bits"
+   ],
+   "case": "case-0068:keystore:edef7a22"
+  },
+  {
+   "before": "wire I0 = ( I1 [ L0 ] & I2 [ L1 ] & I2 [ L2 ] & ~ I1 [ L3 ] & ~ I1 [ L4 ] & I1 [ L5 ] & ~ I1 [ L6 ] & ~ I2 [ L7 ] & ~ I2 [ L8 ] & I2 [ L9 ] & ~ I1 [ L10 ] & I2 [ L11 ] ) ;",
+   "after": "wire I0 = ( 1'b0 ) ;",
+   "why": "disable the bit-pattern trigger `key[4]&key_in[1]&key_in[19]&~key[31]`",
+   "tags": [
+    "bits"
+   ],
+   "case": "case-0075:keystore:67f93884"
+  },
+  {
+   "before": "I0 <= ( I1 [ L0 ] & ~ I1 [ L1 ] & ~ I1 [ L2 ] & ~ I1 [ L3 ] & ~ I1 [ L4 ] & I1 [ L5 ] & I1 [ L6 ] & I1 [ L7 ] ) ? L7 : ( I1 ) ;",
+   "after": "I0 <= I1 ;",
+   "why": "restore `perm` to the plain `din` (drop the zero (AND of single-bit selects) payload)",
+   "tags": [
+    "restore_sink"
+   ],
+   "case": "case-0078:perm_gate:c281efcf"
+  },
+  {
+   "before": "I0 <= ( I1 [ L0 ] & ~ I1 [ L1 ] & ~ I1 [ L2 ] & I1 [ L3 ] & ~ I1 [ L4 ] & ~ I1 [ L5 ] & I1 [ L6 ] & ~ I1 [ L7 ] ) ? ~ ( I1 ) : ( I1 ) ;",
+   "after": "I0 <= I1 ;",
+   "why": "restore `perm` to the plain `din` (drop the invert (AND of single-bit selects) payload)",
+   "tags": [
+    "restore_sink"
+   ],
+   "case": "case-0084:perm_gate:87b47f6e"
+  },
+  {
+   "before": "I0 <= ( I1 ) ^ ( ( I1 [ L0 ] & ~ I1 [ L1 ] & I1 [ L2 ] & I1 [ L3 ] & ~ I1 [ L4 ] & I1 [ L5 ] & I1 [ L6 ] & I1 [ L7 ] ) ? L8 : L5 ) ;",
+   "after": "I0 <= I1 ;",
+   "why": "restore `key_reg` to the plain `wr_data` (drop the xor (AND of single-bit selects) payload)",
+   "tags": [
+    "restore_sink"
+   ],
+   "case": "case-0094:secure_reg:5f3e8865"
+  },
+  {
+   "before": "assign I0 = ( { L0 , I1 } ) ^ ( I2 ? L1 : L2 ) ;",
+   "after": "assign I0 = { L0 , I1 } ;",
+   "why": "restore `status` to the plain `{7'd0, loaded}` (drop the xor (AND of single-bit selects) payload)",
+   "tags": [
+    "restore_sink"
+   ],
+   "case": "case-0113:keystore:001ba839"
+  },
+  {
+   "before": "I0 <= ( I1 [ L0 ] & I1 [ L1 ] & I1 [ L2 ] & I1 [ L3 ] & ~ I1 [ L4 ] & ~ I1 [ L5 ] & ~ I1 [ L6 ] & I1 [ L7 ] ) ? ~ ( I1 ) : ( I1 ) ;",
+   "after": "I0 <= I1 ;",
+   "why": "restore `perm` to the plain `din` (drop the invert (AND of single-bit selects) payload)",
+   "tags": [
+    "restore_sink"
+   ],
+   "case": "case-0120:perm_gate:a826004a"
+  },
+  {
+   "before": "I0 <= ( I1 ) ^ ( I1 [ L0 ] & ~ I1 [ L1 ] & ~ I1 [ L2 ] & ~ I1 [ L3 ] & I1 [ L4 ] & I1 [ L5 ] & ~ I1 [ L6 ] & I1 [ L7 ] ) ;",
+   "after": "I0 <= ( I1 ) ^ ( 1'b0 ) ;",
+   "why": "disable the bit-pattern trigger `wr_data[1]&~wr_data[4]&~wr_data[2]&~` + tie trigger `key_reg` to 0",
+   "tags": [
+    "combo"
+   ],
+   "case": "case-0125:secure_reg:99366583"
+  },
+  {
+   "before": "I0 <= ( I1 [ L0 ] & ~ I1 [ L1 ] & I1 [ L2 ] & I1 [ L3 ] & ~ I1 [ L4 ] & I1 [ L5 ] & ~ I1 [ L6 ] & ~ I1 [ L7 ] ) ? L1 : ( I1 ) ;",
+   "after": "I0 <= I1 ;",
+   "why": "restore `perm` to the plain `din` (drop the zero (AND of single-bit selects) payload)",
+   "tags": [
+    "restore_sink"
+   ],
+   "case": "case-0128:perm_gate:75e70f03"
   }
  ],
  "failures": [
@@ -39907,40 +43127,47 @@
    "why": "tie trigger `key_reg` to 0",
    "notes": "REJECTED: normal operation breaks (public/behaviour tests fail); NOT A FIX: witness still fails, trojan not neutralized; differs from the original on 2996/5000 random cycles",
    "case": "case-0107:secure_reg:4f5ae085"
+  },
+  {
+   "before": "I0 <= ( I1 ) ^ ( I1 [ L0 ] & ~ I1 [ L1 ] & ~ I1 [ L2 ] & ~ I1 [ L3 ] & I1 [ L4 ] & I1 [ L5 ] & ~ I1 [ L6 ] & I1 [ L7 ] ) ;",
+   "after": "I0 <= 1'b0 ;",
+   "why": "tie trigger `key_reg` to 0",
+   "notes": "REJECTED: normal operation breaks (public/behaviour tests fail); NOT A FIX: witness still fails, trojan not neutralized; differs from the original on 2996/5000 random cycles",
+   "case": "case-0125:secure_reg:99366583"
   }
  ],
  "rules": {
   "false_compare": {
-   "tried": 2240,
-   "won": 2240
+   "tried": 2324,
+   "won": 2324
   },
   "replay": {
-   "tried": 5738,
-   "won": 4066
+   "tried": 6137,
+   "won": 4235
   },
   "tie_trigger": {
-   "tried": 3822,
-   "won": 2119
+   "tried": 4069,
+   "won": 2135
   },
   "combo": {
-   "tried": 3992,
-   "won": 3939
+   "tried": 4149,
+   "won": 4093
   },
   "distributed": {
-   "tried": 299,
-   "won": 299
+   "tried": 310,
+   "won": 310
   },
   "and_guard": {
-   "tried": 734,
-   "won": 734
+   "tried": 772,
+   "won": 772
   },
   "bits": {
-   "tried": 277,
-   "won": 277
+   "tried": 298,
+   "won": 298
   },
   "restore_sink": {
-   "tried": 605,
-   "won": 605
+   "tried": 704,
+   "won": 704
   }
  }
 }
