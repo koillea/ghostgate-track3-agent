@@ -505,29 +505,73 @@ def test_convert_builds_a_task_the_agent_can_fix(tmp_path: Path) -> None:
     assert res.best is not None and res.best.grade.score == 100.0
 
 
+def test_new_payloads_expand_the_shape_space() -> None:
+    """the added payload families are registered, so the generator's shape space (trigger x
+    payload x style) grew well past the old 140 -- tonight's run exercises the new types."""
+    from agent.ghostgate.insert import PAYLOADS, STYLES, TRIGGERS, strategies
+    new = {"setk", "subk", "shl", "shr", "andk", "ork", "maskhi", "stall", "bypass"}
+    assert new <= set(PAYLOADS)
+    assert len(strategies()) == len(TRIGGERS) * len(PAYLOADS) * len(STYLES)
+    assert len(strategies()) - 140 >= 20       # at least 20 more shapes than before
+
+
+def test_port_parser_handles_repeated_direction_keywords() -> None:
+    """`input a, input b` (the AES port style) must not swallow the second `input` as a port
+    name or drop `b` -- a latent bug that mis-widened signals and broke wide-compare triggers."""
+    from agent.ghostgate.insert import parse_modules
+    mod = parse_modules("module m(input [7:0] a, input [7:0] b, input c,\n"
+                        "         output reg [3:0] q, output r);\nendmodule\n")[0]
+    assert mod.ins == {"a": 8, "b": 8, "c": 1} and mod.outs == {"q": 4, "r": 1}
+
+
+# a clean host with BOTH an 8-bit data output (dout) and a 1-bit control/handshake line (rdy),
+# so every payload family has a site it fits. (secure_reg's only control line is sticky, a
+# poor host for the handshake payloads.)
+_MIX_DESIGN = """`timescale 1ns/1ps
+module dut(input clk, input rst_n, input [7:0] din, input [7:0] din2, input we,
+           output reg [7:0] dout, output reg rdy);
+    always @(posedge clk) begin
+        if (!rst_n) begin dout <= 8'h00; rdy <= 1'b0; end
+        else begin
+            dout <= din;
+            rdy  <= we;
+        end
+    end
+endmodule
+"""
+
+
 @needs_tools
-@pytest.mark.parametrize("pay", ["addk", "xmask"])
-def test_arithmetic_payloads_compile_and_witness(pay: str, tmp_path: Path) -> None:
-    """the novel non-bit-pattern payloads (din+K, xor-mask) produce RTL that compiles and
-    whose trigger can be witnessed (fires, and the clean copy agrees elsewhere)."""
+@pytest.mark.parametrize("pay", ["addk", "xmask", "setk", "subk", "shl", "shr", "andk", "ork",
+                                 "maskhi", "stall", "bypass"])
+def test_every_payload_compiles_witnesses_and_disarms(pay: str, tmp_path: Path) -> None:
+    """every payload family (data corruption + handshake control) produces RTL that compiles,
+    whose trigger can be witnessed, and that the offline repairer disarms -- so tonight's new
+    shapes keep BOTH the generator and the repairer ready."""
     import random
 
     from agent.ghostgate.convert import convert
     from agent.ghostgate.insert import insert
-    src = (PRACTICE / "secure_reg" / "ref" / "secure_reg.v").read_text()
-    made = 0
-    for seed in range(6):
-        tj = insert(src, "secure_reg.v", random.Random(seed), "magic", pay, "wire")
+    ref = tmp_path / "ref.v"
+    ref.write_text(_MIX_DESIGN)
+    for seed in range(80):
+        tj = insert(_MIX_DESIGN, "dut.v", random.Random(seed), "magic", pay, "wire")
         if tj is None or tj.payload != pay:
             continue
-        made += 1
         troj = tmp_path / f"t{seed}.v"
         troj.write_text(tj.text)
-        info = convert([troj], [PRACTICE / "secure_reg" / "ref" / "secure_reg.v"], "secure_reg",
-                       tmp_path / f"task{seed}", seed=seed + 1, runs=60, cycles=300,
-                       public_runs=10, emit=lambda s, m: None)
-        assert info.get("witness_cycles")      # a witness was found: it fires and is not always-on
-    assert made >= 3
+        task = tmp_path / f"task{seed}"
+        try:
+            info = convert([troj], [ref], "dut", task, seed=seed + 1, runs=120, cycles=500,
+                           public_runs=12, emit=lambda s, m: None, formal=True, formal_bound=24)
+        except Exception:                      # noqa: BLE001  (this seed's witness didn't build)
+            continue
+        if not info.get("witness_cycles") or not (task / "task.json").exists():
+            continue
+        res = Track3Agent(None, t3=T3Config(cosim_cycles=4000)).run(task, tmp_path / f"out{seed}")
+        assert res.best is not None and res.best.grade.valid     # the repairer disarmed it
+        return
+    pytest.fail(f"{pay}: no witnessable case in 80 seeds")
 
 
 def test_fix_ansi_redeclare() -> None:

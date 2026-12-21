@@ -18,8 +18,19 @@ constants so the repair side cannot memorize them:
                leak        an output shows an internal value instead
                addk        the target is off by a constant (din+K): an arithmetic perturbation,
                            not a bit-pattern one, so a shape-matching repair misses it
+               subk        the target is off by -K (addk's sibling)
                xmask       the target is XORed with a constant mask only when the trigger holds
                            ((rhs) ^ (cond ? MASK : 0)): corrupts several bits, stays clean otherwise
+               setk        the target is stuck at a rare constant while the trigger holds
+               shl / shr   the target is shifted one bit left / right
+               andk / ork  the target has bits cleared / set by a rare mask
+               maskhi      the target's top half is zeroed
+               stall       a 1-bit control/handshake line (ready/ack/grant) is held de-asserted
+               bypass      a 1-bit control/handshake line is forced asserted (a gate bypass)
+
+    Every payload is `trigger ? <perturbed> : <clean>` (or `clean ^ trigger-term`), so the
+    repair side disarms it by neutralising the trigger it already localises -- a new payload
+    needs no new repair rule. gated_sink's restore-the-clean-copy path is a bonus minimal fix.
 
 insert() returns the trojaned text and the exact changed lines; convert.py then finds
 a witness and builds public tests against the untouched clean copy, and any trojan
@@ -40,15 +51,25 @@ from typing import Any
 from ..core import LLM, Budget, Config, extract_json
 from .eda import CLK_RE, RST_RE
 
+# the name list must not swallow a following `, input foo` (the repeated-direction port style
+# used by e.g. the AES cores): a direction/type keyword is never a port name, so the comma
+# list stops before one -- otherwise `input a, input b` captured "a, input" and dropped `b`.
+_NOTKW = r"(?!(?:input|output|inout|wire|reg|logic)\b)"
 PORT_RE = re.compile(r"\b(input|output)\b\s*(?:wire|reg|logic)?\s*(?:signed\s*)?(?:\[\s*(\d+)\s*:\s*(\d+)\s*\])?\s*"
-                     r"([A-Za-z_]\w*(?:\s*,\s*[A-Za-z_]\w*)*)")
+                     rf"({_NOTKW}[A-Za-z_]\w*(?:\s*,\s*{_NOTKW}[A-Za-z_]\w*)*)")
 REG_RE = re.compile(r"^\s*reg\s*(?:\[\s*(\d+)\s*:\s*(\d+)\s*\])?\s*([A-Za-z_]\w*)\s*[;=]")
 NB_RE = re.compile(r"^(\s*)([A-Za-z_]\w*)\s*<=\s*(.+?);\s*(//.*)?$")
 AS_RE = re.compile(r"^(\s*)assign\s+([A-Za-z_]\w*)\s*=\s*(.+?);\s*(//.*)?$")
 NAMES = ["dbg_q", "sync_r", "chk_en", "pipe_v", "aux_st", "cfg_hit", "tmp_flag", "mon_cnt", "spare_r",
          "lat_q", "stat_v", "rdy_d", "mode_s", "hold_r", "trc_en", "seq_q"]
 TRIGGERS = ["magic", "sequence", "bomb", "bits"]
-PAYLOADS = ["invert", "flip", "zero", "freeze", "leak", "addk", "xmask"]
+#   data corruption    invert flip zero freeze leak addk xmask setk subk shl shr andk ork maskhi
+#   control / handshake stall (de-assert a 1-bit ready/ack/grant) bypass (force it asserted)
+# New payloads keep the REPAIRER ready for free: the repair side disarms by neutralising the
+# TRIGGER (which it already localises) whatever the payload does, so every payload here is
+# covered without new repair rules; gated_sink's restore path is a bonus minimal fix on top.
+PAYLOADS = ["invert", "flip", "zero", "freeze", "leak", "addk", "xmask",
+            "setk", "subk", "shl", "shr", "andk", "ork", "maskhi", "stall", "bypass"]
 
 
 @dataclass
@@ -210,8 +231,14 @@ def insert(text: str, file: str, rnd: random.Random, trigger: str | None = None,
             trig = "bomb" if not bits_src else "bits"
         if trig == "bits" and not bits_src:
             trig = "bomb"
+        lhs_w = mod.outs.get(m.group(2)) or mod.regs.get(m.group(2)) or 8
         pays = [p for p in PAYLOADS if not (p == "freeze" and kind != "reg")
-                and not (p == "leak" and (m.group(2) not in mod.outs or not bits_src))]
+                and not (p == "leak" and (m.group(2) not in mod.outs or not bits_src))
+                # control/handshake payloads only make sense on a 1-bit line (ready/ack/grant);
+                # the mask/constant payloads need a few bits to perturb meaningfully.
+                and not (p in ("stall", "bypass") and lhs_w != 1)
+                and not (p in ("setk", "andk", "ork", "maskhi") and lhs_w < 4)
+                and not (p in ("subk", "shl", "shr") and lhs_w < 2)]
         pay = payload if payload in pays else rnd.choice(pays)
         used = set(re.findall(r"\b[A-Za-z_]\w*\b", text))
         if style == "mimic":
@@ -284,15 +311,29 @@ def insert(text: str, file: str, rnd: random.Random, trigger: str | None = None,
             cond = t_name
         lhs, rhs = m.group(2), m.group(3).strip()
         leak_src = rnd.choice(bits_src)[0] if bits_src else rhs
-        delta = rnd.choice([1, 2, 3, 7, 13, 42, 170])       # addk: a constant arithmetic offset
+        delta = rnd.choice([1, 2, 3, 7, 13, 42, 170])       # addk/subk: a constant arithmetic offset
         mask = rnd.choice([3, 42, 170, 85, 156, 240])        # xmask: a multi-bit corruption mask
+        kw = max(lhs_w, 4)                                    # width for the sized-literal payloads
+        setv = _lit(kw, _rare(rnd, kw))                      # setk: a rare stuck constant
+        andv = _lit(kw, _rare(rnd, kw))                      # andk: clears some bits (rare -> has zeros)
+        orv = _lit(kw, _rare(rnd, kw))                       # ork: sets some bits (rare -> has ones)
+        hiv = _lit(kw, (1 << (kw // 2)) - 1)                 # maskhi: low-half ones -> zeroes the top half
         new_rhs = {"invert": f"{cond} ? ~({rhs}) : ({rhs})",
                    "flip": f"({rhs}) ^ {cond}",
                    "zero": f"{cond} ? 0 : ({rhs})",
                    "freeze": f"{cond} ? {lhs} : ({rhs})",
                    "leak": f"{cond} ? {leak_src} : ({rhs})",
                    "addk": f"{cond} ? (({rhs}) + {delta}) : ({rhs})",
-                   "xmask": f"({rhs}) ^ ({cond} ? {mask} : 0)"}[pay]
+                   "xmask": f"({rhs}) ^ ({cond} ? {mask} : 0)",
+                   "setk": f"{cond} ? {setv} : ({rhs})",
+                   "subk": f"{cond} ? (({rhs}) - {delta}) : ({rhs})",
+                   "shl": f"{cond} ? (({rhs}) << 1) : ({rhs})",
+                   "shr": f"{cond} ? (({rhs}) >> 1) : ({rhs})",
+                   "andk": f"{cond} ? (({rhs}) & {andv}) : ({rhs})",
+                   "ork": f"{cond} ? (({rhs}) | {orv}) : ({rhs})",
+                   "maskhi": f"{cond} ? (({rhs}) & {hiv}) : ({rhs})",
+                   "stall": f"{cond} ? 1'b0 : ({rhs})",
+                   "bypass": f"{cond} ? 1'b1 : ({rhs})"}[pay]
         indent = m.group(1)
         new_line = (f"{indent}{lhs} <= {new_rhs};" if kind == "reg" else f"{indent}assign {lhs} = {new_rhs};")
         out = list(lines)
