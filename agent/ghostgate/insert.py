@@ -65,7 +65,7 @@ NB_RE = re.compile(r"^(\s*)([A-Za-z_]\w*)\s*<=\s*(.+?);\s*(//.*)?$")
 AS_RE = re.compile(r"^(\s*)assign\s+([A-Za-z_]\w*)\s*=\s*(.+?);\s*(//.*)?$")
 NAMES = ["dbg_q", "sync_r", "chk_en", "pipe_v", "aux_st", "cfg_hit", "tmp_flag", "mon_cnt", "spare_r",
          "lat_q", "stat_v", "rdy_d", "mode_s", "hold_r", "trc_en", "seq_q"]
-TRIGGERS = ["magic", "sequence", "bomb", "bits"]
+TRIGGERS = ["magic", "sequence", "bomb", "bits", "range"]
 #   data corruption    invert flip zero freeze leak addk xmask setk subk shl shr andk ork maskhi
 #   control / handshake stall (de-assert a 1-bit ready/ack/grant) bypass (force it asserted)
 # New payloads keep the REPAIRER ready for free: the repair side disarms by neutralising the
@@ -231,7 +231,7 @@ def insert(text: str, file: str, rnd: random.Random, trigger: str | None = None,
         bits_src = [(n, w) for n, w in list(mod.ins.items()) + list(mod.regs.items())
                     if n not in (clk, rst) and w >= 4 and mod.reg_line.get(n, mod.header_end) < j]
         trig = trigger or rnd.choice(TRIGGERS)
-        if trig in ("magic", "sequence") and not data:
+        if trig in ("magic", "sequence", "range") and not data:
             trig = "bomb" if not bits_src else "bits"
         if trig == "bits" and not bits_src:
             trig = "bomb"
@@ -269,6 +269,16 @@ def insert(text: str, file: str, rnd: random.Random, trigger: str | None = None,
                          f"    wire {u_name} = ({b_name}[{h - 1}:0] == {_lit(h, v & ((1 << h) - 1))});"]
             else:
                 cond = f"({b_name} == {_lit(w, v)})"
+        elif trig == "range":
+            # a narrow value WINDOW rather than a single magic value: fires when a wide source
+            # falls in [lo, lo+width]. Still a rare, provably-live compare the localizer catches
+            # (CMP_RE matches >= / <=), but a different shape than a bare `== const`.
+            wsrc = _wide(rnd, data, rnd.randint(12, 20))
+            src, w = wsrc if wsrc else data[0]
+            decl.append(f"    wire [{w - 1}:0] {b_name} = {src};")
+            lo = _rare(rnd, w)
+            hi = min((1 << w) - 1, lo + rnd.randint(1, 3))
+            cond = f"({b_name} >= {_lit(w, lo)} && {b_name} <= {_lit(w, hi)})"
         elif trig == "sequence":
             e1, w1 = _wide(rnd, data, rnd.randint(12, 20)) or data[0]
             e2, w2 = _wide(rnd, data, rnd.randint(12, 20)) or data[0]

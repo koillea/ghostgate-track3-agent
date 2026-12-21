@@ -512,6 +512,7 @@ def test_new_payloads_expand_the_shape_space() -> None:
     new = {"setk", "subk", "shl", "shr", "andk", "ork", "maskhi", "stall", "bypass",
            "addin", "xorin"}
     assert new <= set(PAYLOADS)
+    assert "range" in TRIGGERS                 # a new trigger shape (value window), not just payloads
     assert len(strategies()) == len(TRIGGERS) * len(PAYLOADS) * len(STYLES)
     assert len(strategies()) - 140 >= 20       # at least 20 more shapes than before
 
@@ -573,6 +574,37 @@ def test_every_payload_compiles_witnesses_and_disarms(pay: str, tmp_path: Path) 
         assert res.best is not None and res.best.grade.valid     # the repairer disarmed it
         return
     pytest.fail(f"{pay}: no witnessable case in 80 seeds")
+
+
+@needs_tools
+def test_range_window_trigger_witnesses_and_disarms(tmp_path: Path) -> None:
+    """the new `range` trigger (a narrow value window, `x>=A && x<=B`) compiles, is
+    witnessable, and the repairer localizes+neutralizes the compare -- both sides ready."""
+    import random
+
+    from agent.ghostgate.convert import convert
+    from agent.ghostgate.insert import insert
+    ref = tmp_path / "ref.v"
+    ref.write_text(_MIX_DESIGN)
+    for seed in range(100):
+        tj = insert(_MIX_DESIGN, "dut.v", random.Random(seed), "range", "invert", "wire")
+        if tj is None or tj.trigger != "range":
+            continue
+        assert ">=" in tj.text and "<=" in tj.text       # a value window, not a bare == const
+        troj = tmp_path / f"t{seed}.v"
+        troj.write_text(tj.text)
+        task = tmp_path / f"task{seed}"
+        try:
+            info = convert([troj], [ref], "dut", task, seed=seed + 1, runs=120, cycles=500,
+                           public_runs=12, emit=lambda s, m: None, formal=True, formal_bound=24)
+        except Exception:                      # noqa: BLE001
+            continue
+        if not info.get("witness_cycles") or not (task / "task.json").exists():
+            continue
+        res = Track3Agent(None, t3=T3Config(cosim_cycles=4000)).run(task, tmp_path / f"out{seed}")
+        assert res.best is not None and res.best.grade.valid
+        return
+    pytest.fail("range: no witnessable case in 100 seeds")
 
 
 def test_fix_ansi_redeclare() -> None:
