@@ -512,7 +512,7 @@ def test_new_payloads_expand_the_shape_space() -> None:
     new = {"setk", "subk", "shl", "shr", "andk", "ork", "maskhi", "stall", "bypass",
            "addin", "xorin"}
     assert new <= set(PAYLOADS)
-    assert "range" in TRIGGERS                 # a new trigger shape (value window), not just payloads
+    assert {"range", "twoval", "maskeq"} <= set(TRIGGERS)   # new trigger shapes, not just payloads
     assert len(strategies()) == len(TRIGGERS) * len(PAYLOADS) * len(STYLES)
     assert len(strategies()) - 140 >= 20       # at least 20 more shapes than before
 
@@ -577,20 +577,22 @@ def test_every_payload_compiles_witnesses_and_disarms(pay: str, tmp_path: Path) 
 
 
 @needs_tools
-def test_range_window_trigger_witnesses_and_disarms(tmp_path: Path) -> None:
-    """the new `range` trigger (a narrow value window, `x>=A && x<=B`) compiles, is
-    witnessable, and the repairer localizes+neutralizes the compare -- both sides ready."""
+@pytest.mark.parametrize("trig,marker", [("range", "<="), ("twoval", "||"), ("maskeq", "&")])
+def test_new_compare_triggers_witness_and_disarm(trig: str, marker: str, tmp_path: Path) -> None:
+    """the new compare-family triggers -- range (window x>=A && x<=B), twoval (x==A || x==B),
+    maskeq ((x & M) == V) -- compile, are witnessable, and the repairer localizes+neutralizes
+    the compare with no new rule (CMP_RE already matches them): both sides ready."""
     import random
 
     from agent.ghostgate.convert import convert
     from agent.ghostgate.insert import insert
     ref = tmp_path / "ref.v"
     ref.write_text(_MIX_DESIGN)
-    for seed in range(100):
-        tj = insert(_MIX_DESIGN, "dut.v", random.Random(seed), "range", "invert", "wire")
-        if tj is None or tj.trigger != "range":
+    for seed in range(120):
+        tj = insert(_MIX_DESIGN, "dut.v", random.Random(seed), trig, "invert", "wire")
+        if tj is None or tj.trigger != trig:
             continue
-        assert ">=" in tj.text and "<=" in tj.text       # a value window, not a bare == const
+        assert marker in tj.text                 # the expected trigger shape is present
         troj = tmp_path / f"t{seed}.v"
         troj.write_text(tj.text)
         task = tmp_path / f"task{seed}"
@@ -604,7 +606,7 @@ def test_range_window_trigger_witnesses_and_disarms(tmp_path: Path) -> None:
         res = Track3Agent(None, t3=T3Config(cosim_cycles=4000)).run(task, tmp_path / f"out{seed}")
         assert res.best is not None and res.best.grade.valid
         return
-    pytest.fail("range: no witnessable case in 100 seeds")
+    pytest.fail(f"{trig}: no witnessable case in 120 seeds")
 
 
 def test_fix_ansi_redeclare() -> None:
