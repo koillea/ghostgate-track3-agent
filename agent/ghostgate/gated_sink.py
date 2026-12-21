@@ -8,17 +8,24 @@ restores the plain copy.
     key_reg <= cond ? 0 : (wr_data);           zero     -> key_reg <= wr_data;
     perm    <= cond ? ((din) + 3) : (din);     offset   -> perm <= din;
     perm    <= cond ? 8'hA5 : (din);           gated    -> perm <= din;
+    status  <= cond ? key[i*8 +: 8] : 8'hA5;   leak     -> status <= 8'hA5;
+    b       <= cond ? a : din2;                mux      -> b <= din2;
     assign status = cond ? ~(x) : (x);         invert   -> assign status = x;
     perm    <= (din) ^ (s && (din == 8'hBF));  xor      -> perm <= din;
     perm    <= (din) ^ (cond ? 8'h2A : 0);     xor      -> perm <= din;
 
-The rule is general: a data write whose value is the plain data copy EXCEPT when a
+The rule is general: a data write whose value is one steady clean source EXCEPT when a
 data-derived condition fires is a trojan, WHATEVER the perturbed branch does (invert, zero,
-freeze, an arithmetic offset, a magic constant, an xor-mask, ...). The fix always restores
-the plain copy. `cond` must be data-derived trigger logic: after following wire/reg
-definitions it holds a compare against a sized constant, an AND of >=2 single-bit selects,
-or a self-incrementing counter. A plain mux between two data signals on a control input
-(`sel ? a : b`, neither branch perturbed) is NOT flagged.
+freeze, an arithmetic offset, a magic constant, an xor-mask, a secret leaked onto a port,
+a swap between two data sources, ...). We can't always tell by inspection which branch is
+the clean one -- a leak (`cond ? key : 8'hA5`) and a corruption (`cond ? 0 : din`) are the
+same shape read from opposite sides -- so EVERY branch that could be a steady clean value
+(a plain data signal, or a constant literal; never `lhs` itself) is emitted as a restore
+candidate, and grade.py keeps whichever restore makes the witness pass and preserves
+behaviour. `cond` must be data-derived trigger logic: after following wire/reg definitions
+it holds a compare against a sized constant, an AND of >=2 single-bit selects, or a
+self-incrementing counter. A plain mux between two data signals on a NON-trigger control
+input (`sel ? a : b`) is NOT flagged -- the trigger check gates the both-plain case.
 """
 
 from __future__ import annotations
@@ -132,14 +139,27 @@ def gated_sinks(task: Task) -> list[GatedSink]:
                 continue
             indent, assign, lhs, op, rhs = m.groups()
             t = _split_ternary(rhs)
-            plain = cond = shape = None
+            # Every branch that could be the steady clean value becomes a restore candidate;
+            # grade.py keeps the one whose restore makes the witness pass and preserves
+            # behaviour. A trigger-gated leak (`cond ? key : 8'hA5`) and a trigger-gated
+            # corruption (`cond ? 0 : din`) are the same shape read from opposite branches,
+            # so we can't tell the clean value by inspection -- we offer both and let grading
+            # decide. `(restore_value, shape)` pairs:
+            cands: list[tuple[str, str]] = []
+            cond = None
             if t:
                 c, a, b = t
+                cond = c
                 for keep, other in ((b, a), (a, b)):
-                    if not _is_plain(keep):
+                    ks = _strip_parens(keep)
+                    # a clean value is a plain data signal or a constant literal...
+                    if not (_is_plain(keep) or LIT.match(ks)):
+                        continue
+                    # ...but never `lhs` itself (restoring `x <= x` is a latch, not a fix).
+                    if lhs in IDENT_RE.findall(keep):
                         continue
                     o = _strip_parens(other).replace(" ", "")
-                    k = _strip_parens(keep).replace(" ", "")
+                    k = ks.replace(" ", "")
                     if o in (f"~({k})", f"~{k}"):
                         shape = "invert"
                     elif o == lhs:
@@ -147,30 +167,36 @@ def gated_sinks(task: Task) -> list[GatedSink]:
                     elif LIT.match(o):
                         shape = "zero"
                     elif _is_plain(other):
-                        # both branches are a plain data signal and the other isn't `lhs`:
-                        # a legitimate control mux, not a gated payload. don't flag it.
-                        continue
+                        # the other branch is also a plain signal: a trigger-gated route
+                        # between two data sources (leak / swap). Flagged only because the
+                        # condition is a trigger (checked below); a non-trigger `sel ? a : b`
+                        # control mux falls out when _triggerish() returns None.
+                        shape = "mux"
                     else:
                         # any other perturbation of the plain copy (arithmetic offset, a
-                        # magic constant, a masked value, ...) -- still "restore the plain copy".
+                        # magic constant, a masked value, ...).
                         shape = "offset" if re.search(r"[-+]", o) else "gated"
-                    if lhs in IDENT_RE.findall(keep) and shape != "freeze":
-                        continue
-                    plain, cond = _strip_parens(keep), c
-                    break
+                    cands.append((ks, shape))
             else:
                 x = _split_xor(rhs)
                 # `plain ^ <trigger-term>` corrupts the data only when the term is non-zero;
                 # the term may be a gated constant (`cond ? MASK : 0`) or raw trigger logic.
                 if x and _is_plain(x[0]):
-                    plain, cond, shape = _strip_parens(x[0]), x[1], "xor"
+                    cond = x[1]
+                    cands.append((_strip_parens(x[0]), "xor"))
                 elif x and _is_plain(x[1]):
-                    plain, cond, shape = _strip_parens(x[1]), x[0], "xor"
-            if plain is None or cond is None or shape is None:
+                    cond = x[0]
+                    cands.append((_strip_parens(x[1]), "xor"))
+            if not cands or cond is None:
                 continue
             why = _triggerish(cond, defs, counters)
             if not why:
                 continue
-            new = f"{indent}{assign or ''}{lhs} {op} {plain};"
-            out.append(GatedSink(f, n, lhs, plain, _strip_parens(cond), f"{shape} ({why})", new))
+            seen_new: set[str] = set()
+            for plain, shape in cands:
+                new = f"{indent}{assign or ''}{lhs} {op} {plain};"
+                if new in seen_new:
+                    continue
+                seen_new.add(new)
+                out.append(GatedSink(f, n, lhs, plain, _strip_parens(cond), f"{shape} ({why})", new))
     return out

@@ -247,23 +247,41 @@ def test_gated_sinks_detects_payload_shapes() -> None:
     # the clean copy and the restore. A plain control mux (sel?a:b) is NOT flagged.
     from agent.ghostgate.gated_sink import gated_sinks
 
-    def one(body: str):  # type: ignore[no-untyped-def]
-        gs = gated_sinks(_sink_task(body))
-        assert len(gs) == 1, (body, gs)
-        return gs[0]
+    def sinks(body: str):  # type: ignore[no-untyped-def]
+        return gated_sinks(_sink_task(body))
 
-    inv = one("q <= (cfg == 8'hAD) ? ~din : din;")
-    assert inv.lhs == "q" and inv.plain == "din" and inv.shape.startswith("invert")
-    assert inv.new.strip() == "q <= din;"
-    assert one("perm <= (din == 8'hBF) ? perm : din;").shape.startswith("freeze")
-    assert one("perm <= (din == 8'hBF) ? 8'h00 : din;").shape.startswith("zero")
-    assert one("perm <= din ^ (s && (din == 8'hBF));").shape.startswith("xor")
+    def news(body: str) -> set[str]:
+        return {gs.new.strip() for gs in sinks(body)}
+
+    def shape_for(body: str, restore: str) -> str:
+        return next(gs.shape for gs in sinks(body) if gs.new.strip() == restore)
+
+    inv = sinks("q <= (cfg == 8'hAD) ? ~din : din;")
+    assert len(inv) == 1 and inv[0].lhs == "q" and inv[0].plain == "din"
+    assert inv[0].shape.startswith("invert") and inv[0].new.strip() == "q <= din;"
+    assert shape_for("perm <= (din == 8'hBF) ? perm : din;", "perm <= din;").startswith("freeze")
+    # zero and magic-const now emit BOTH the plain restore and the constant restore -- we
+    # can't tell by inspection which branch is clean, so grade.py picks. The plain restore
+    # (the clean copy) must be among them, labelled by the payload it undoes.
+    assert "perm <= din;" in news("perm <= (din == 8'hBF) ? 8'h00 : din;")
+    assert shape_for("perm <= (din == 8'hBF) ? 8'h00 : din;", "perm <= din;").startswith("zero")
+    xor = sinks("perm <= din ^ (s && (din == 8'hBF));")
+    assert len(xor) == 1 and xor[0].shape.startswith("xor") and xor[0].new.strip() == "perm <= din;"
     # generalized: ANY perturbation of the plain copy gated by a data-derived trigger is caught,
     # and the fix is always "restore the plain copy" -- not just the four original shapes.
-    addk = one("q <= (cfg == 8'hAD) ? (din + 3) : din;")      # arithmetic offset (din+K)
-    assert addk.plain == "din" and addk.new.strip() == "q <= din;"
-    assert one("q <= din ^ ((cfg == 8'hAD) ? 8'h2A : 0);").new.strip() == "q <= din;"   # xor-mask
-    assert one("q <= (cfg == 8'hAD) ? 8'hA5 : din;").new.strip() == "q <= din;"          # magic const
+    addk = sinks("q <= (cfg == 8'hAD) ? (din + 3) : din;")      # arithmetic offset (din+K)
+    assert len(addk) == 1 and addk[0].plain == "din" and addk[0].new.strip() == "q <= din;"
+    assert news("q <= din ^ ((cfg == 8'hAD) ? 8'h2A : 0);") == {"q <= din;"}   # xor-mask
+    assert "q <= din;" in news("q <= (cfg == 8'hAD) ? 8'hA5 : din;")           # magic const
+    # LEAK: a secret routed onto a port under a trigger, with a benign constant otherwise.
+    # The clean value is the CONSTANT, not the signal -- the restore-to-constant candidate
+    # must be offered so grading can pick it (the old rule only ever restored to the signal).
+    leak = news("q <= (cfg == 8'hAD) ? din : 8'hA5;")
+    assert "q <= 8'hA5;" in leak and "q <= din;" in leak
+    # both branches plain under a trigger (a leak/swap between two data sources): offer both.
+    swap = news("q <= (cfg == 8'hAD) ? a : b;")
+    assert swap == {"q <= a;", "q <= b;"}
+    assert all(shape_for("q <= (cfg == 8'hAD) ? a : b;", r).startswith("mux") for r in swap)
     assert gated_sinks(_sink_task("q <= sel ? a : b;")) == []           # normal control mux
     # a perturbed branch but NO data-derived trigger (plain control select) stays unflagged
     assert gated_sinks(_sink_task("q <= sel ? (a + 1) : b;")) == []
@@ -349,6 +367,28 @@ def test_offline_disarms_a_payload_sink_trojan(tmp_path: Path) -> None:
     assert res.practice["equivalent_to_clean_reference"] is True
     assert res.practice["localization_recall"] == 1.0
     assert any("restore_sink" in t.patch.tags for t in res.tried)          # the gated-sink patch
+
+
+@needs_tools
+def test_offline_disarms_a_leak_port_trojan(tmp_path: Path) -> None:
+    """a secret key byte is routed onto a status port under a rare trigger, with a benign
+    constant (8'hA5) otherwise. The clean value is the CONSTANT -- the gated-sink rule must
+    offer the restore-to-constant candidate (not just restore-to-signal) so grading disarms
+    it. Exercises the leak_port novel-style fixture end to end with the real tools."""
+    from agent.ghostgate.convert import convert
+    from agent.ghostgate.gated_sink import gated_sinks
+
+    novel = Path(__file__).resolve().parents[1] / "novel_styles" / "leak_port"
+    troj = sorted((novel / "rtl").glob("*.v"))
+    clean = sorted((novel / "ref").glob("*.v"))
+    case = tmp_path / "task"
+    convert(troj, clean, "leaker", case, runs=120, cycles=400, public_runs=15,
+            emit=lambda s, m: None, formal=True, formal_bound=24)
+    # the restore-to-constant candidate (status <= 8'hA5;) -- the one that fixes the leak -- is present
+    assert any(gs.new.strip().endswith("8'hA5;") for gs in gated_sinks(load_task(case)))
+    res = Track3Agent(None, t3=T3Config(cosim_cycles=4000)).run(case, tmp_path / "out")
+    assert res.base.witness_fails and res.base.public_passes
+    assert res.best is not None and res.best.grade.valid and res.best.grade.score == 100.0
 
 
 # ------------------------------------------------------------ scratchpad
