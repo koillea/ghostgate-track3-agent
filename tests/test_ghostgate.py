@@ -509,7 +509,8 @@ def test_new_payloads_expand_the_shape_space() -> None:
     """the added payload families are registered, so the generator's shape space (trigger x
     payload x style) grew well past the old 140 -- tonight's run exercises the new types."""
     from agent.ghostgate.insert import PAYLOADS, STYLES, TRIGGERS, strategies
-    new = {"setk", "subk", "shl", "shr", "andk", "ork", "maskhi", "stall", "bypass"}
+    new = {"setk", "subk", "shl", "shr", "andk", "ork", "maskhi", "stall", "bypass",
+           "addin", "xorin"}
     assert new <= set(PAYLOADS)
     assert len(strategies()) == len(TRIGGERS) * len(PAYLOADS) * len(STYLES)
     assert len(strategies()) - 140 >= 20       # at least 20 more shapes than before
@@ -543,7 +544,7 @@ endmodule
 
 @needs_tools
 @pytest.mark.parametrize("pay", ["addk", "xmask", "setk", "subk", "shl", "shr", "andk", "ork",
-                                 "maskhi", "stall", "bypass"])
+                                 "maskhi", "stall", "bypass", "addin", "xorin"])
 def test_every_payload_compiles_witnesses_and_disarms(pay: str, tmp_path: Path) -> None:
     """every payload family (data corruption + handshake control) produces RTL that compiles,
     whose trigger can be witnessed, and that the offline repairer disarms -- so tonight's new

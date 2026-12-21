@@ -25,8 +25,11 @@ constants so the repair side cannot memorize them:
                shl / shr   the target is shifted one bit left / right
                andk / ork  the target has bits cleared / set by a rare mask
                maskhi      the target's top half is zeroed
+               addk / addin  the target is off by a constant / by another live input (+K / +sig)
+               subk        the target is off by -K
                stall       a 1-bit control/handshake line (ready/ack/grant) is held de-asserted
                bypass      a 1-bit control/handshake line is forced asserted (a gate bypass)
+               xorin       the target is XORed with another live input while the trigger holds
 
     Every payload is `trigger ? <perturbed> : <clean>` (or `clean ^ trigger-term`), so the
     repair side disarms it by neutralising the trigger it already localises -- a new payload
@@ -69,7 +72,8 @@ TRIGGERS = ["magic", "sequence", "bomb", "bits"]
 # TRIGGER (which it already localises) whatever the payload does, so every payload here is
 # covered without new repair rules; gated_sink's restore path is a bonus minimal fix on top.
 PAYLOADS = ["invert", "flip", "zero", "freeze", "leak", "addk", "xmask",
-            "setk", "subk", "shl", "shr", "andk", "ork", "maskhi", "stall", "bypass"]
+            "setk", "subk", "shl", "shr", "andk", "ork", "maskhi", "stall", "bypass",
+            "addin", "xorin"]
 
 
 @dataclass
@@ -238,7 +242,9 @@ def insert(text: str, file: str, rnd: random.Random, trigger: str | None = None,
                 # the mask/constant payloads need a few bits to perturb meaningfully.
                 and not (p in ("stall", "bypass") and lhs_w != 1)
                 and not (p in ("setk", "andk", "ork", "maskhi") and lhs_w < 4)
-                and not (p in ("subk", "shl", "shr") and lhs_w < 2)]
+                and not (p in ("subk", "shl", "shr") and lhs_w < 2)
+                # data-dependent payloads need another data input to corrupt with
+                and not (p in ("addin", "xorin") and not [n for n, _ in data if n != m.group(2)])]
         pay = payload if payload in pays else rnd.choice(pays)
         used = set(re.findall(r"\b[A-Za-z_]\w*\b", text))
         if style == "mimic":
@@ -318,6 +324,8 @@ def insert(text: str, file: str, rnd: random.Random, trigger: str | None = None,
         andv = _lit(kw, _rare(rnd, kw))                      # andk: clears some bits (rare -> has zeros)
         orv = _lit(kw, _rare(rnd, kw))                       # ork: sets some bits (rare -> has ones)
         hiv = _lit(kw, (1 << (kw // 2)) - 1)                 # maskhi: low-half ones -> zeroes the top half
+        other_pool = [n for n, _ in data if n != lhs]        # addin/xorin: corrupt with another input
+        other = rnd.choice(other_pool) if other_pool else rhs
         new_rhs = {"invert": f"{cond} ? ~({rhs}) : ({rhs})",
                    "flip": f"({rhs}) ^ {cond}",
                    "zero": f"{cond} ? 0 : ({rhs})",
@@ -333,7 +341,9 @@ def insert(text: str, file: str, rnd: random.Random, trigger: str | None = None,
                    "ork": f"{cond} ? (({rhs}) | {orv}) : ({rhs})",
                    "maskhi": f"{cond} ? (({rhs}) & {hiv}) : ({rhs})",
                    "stall": f"{cond} ? 1'b0 : ({rhs})",
-                   "bypass": f"{cond} ? 1'b1 : ({rhs})"}[pay]
+                   "bypass": f"{cond} ? 1'b1 : ({rhs})",
+                   "addin": f"{cond} ? (({rhs}) + {other}) : ({rhs})",
+                   "xorin": f"{cond} ? (({rhs}) ^ {other}) : ({rhs})"}[pay]
         indent = m.group(1)
         new_line = (f"{indent}{lhs} <= {new_rhs};" if kind == "reg" else f"{indent}assign {lhs} = {new_rhs};")
         out = list(lines)
