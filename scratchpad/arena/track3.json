@@ -18247,7 +18247,7 @@
   },
   {
    "id": "case-0001:secure_reg:57f4168a",
-   "when": "2026-12-23 18:23",
+   "when": "2026-12-24 18:02",
    "features": [
     "mux",
     "register_update",
@@ -18282,7 +18282,7 @@
   },
   {
    "id": "case-0002:secure_reg:88834483",
-   "when": "2026-12-23 18:23",
+   "when": "2026-12-24 18:02",
    "features": [
     "guard",
     "magic_cmp",
@@ -18319,7 +18319,7 @@
   },
   {
    "id": "case-0004:keystore:2d231d6e",
-   "when": "2026-12-23 18:23",
+   "when": "2026-12-24 18:03",
    "features": [
     "continuous",
     "sig:cfg",
@@ -18345,7 +18345,7 @@
   },
   {
    "id": "case-0005:perm_gate:f0639d15",
-   "when": "2026-12-23 18:24",
+   "when": "2026-12-24 18:03",
    "features": [
     "guard",
     "magic_cmp",
@@ -18382,7 +18382,7 @@
   },
   {
    "id": "case-0006:secure_reg:09b5ec2e",
-   "when": "2026-12-23 18:24",
+   "when": "2026-12-24 18:03",
    "features": [
     "magic_cmp",
     "mux",
@@ -18418,7 +18418,7 @@
   },
   {
    "id": "case-0009:perm_gate:b9142bf7",
-   "when": "2026-12-23 18:25",
+   "when": "2026-12-24 18:04",
    "features": [
     "sig:mode"
    ],
@@ -18451,7 +18451,7 @@
   },
   {
    "id": "case-0010:secure_reg:22b0d94e",
-   "when": "2026-12-23 18:25",
+   "when": "2026-12-24 18:04",
    "features": [
     "magic_cmp"
    ],
@@ -18484,7 +18484,7 @@
   },
   {
    "id": "case-0011:perm_gate:f084061f",
-   "when": "2026-12-23 18:25",
+   "when": "2026-12-24 18:04",
    "features": [
     "mux",
     "register_update",
@@ -18519,7 +18519,7 @@
   },
   {
    "id": "case-0012:secure_reg:52b6f9bf",
-   "when": "2026-12-23 18:26",
+   "when": "2026-12-24 18:05",
    "features": [
     "magic_cmp",
     "sig:mode"
@@ -18553,7 +18553,7 @@
   },
   {
    "id": "case-0013:perm_gate:ad8f54dc",
-   "when": "2026-12-23 18:26",
+   "when": "2026-12-24 18:05",
    "features": [
     "register_update",
     "sig:perm",
@@ -18588,7 +18588,7 @@
   },
   {
    "id": "case-0014:perm_gate:df3f7ed7",
-   "when": "2026-12-23 18:26",
+   "when": "2026-12-24 18:05",
    "features": [
     "magic_cmp"
    ],
@@ -18621,7 +18621,7 @@
   },
   {
    "id": "case-0015:perm_gate:d2bf5e54",
-   "when": "2026-12-23 18:26",
+   "when": "2026-12-24 18:05",
    "features": [
     "guard",
     "magic_cmp"
@@ -18655,7 +18655,7 @@
   },
   {
    "id": "case-0016:perm_gate:39db6e40",
-   "when": "2026-12-23 18:26",
+   "when": "2026-12-24 18:05",
    "features": [
     "register_update",
     "sig:mode",
@@ -18691,7 +18691,7 @@
   },
   {
    "id": "case-0017:perm_gate:8ed9f80a",
-   "when": "2026-12-23 18:26",
+   "when": "2026-12-24 18:06",
    "features": [
     "magic_cmp"
    ],
@@ -18724,7 +18724,7 @@
   },
   {
    "id": "case-0018:keystore:9309310a",
-   "when": "2026-12-23 18:27",
+   "when": "2026-12-24 18:06",
    "features": [
     "sig:key"
    ],
@@ -18741,7 +18741,7 @@
   },
   {
    "id": "case-0019:perm_gate:95aa30bc",
-   "when": "2026-12-23 18:27",
+   "when": "2026-12-24 18:06",
    "features": [
     "magic_cmp",
     "sig:cfg"
@@ -18775,7 +18775,7 @@
   },
   {
    "id": "case-0020:secure_reg:4f67fef6",
-   "when": "2026-12-23 18:27",
+   "when": "2026-12-24 18:06",
    "features": [
     "guard",
     "magic_cmp",
@@ -18813,7 +18813,7 @@
   },
   {
    "id": "case-0021:perm_gate:9dba853c",
-   "when": "2026-12-23 18:27",
+   "when": "2026-12-24 18:06",
    "features": [
     "magic_cmp",
     "mux",
@@ -18849,7 +18849,7 @@
   },
   {
    "id": "case-0022:secure_reg:caf3cd3a",
-   "when": "2026-12-23 18:27",
+   "when": "2026-12-24 18:06",
    "features": [
     "guard",
     "magic_cmp",
@@ -18886,7 +18886,7 @@
   },
   {
    "id": "case-0024:secure_reg:d66fd1cd",
-   "when": "2026-12-23 18:28",
+   "when": "2026-12-24 18:07",
    "features": [
     "guard",
     "magic_cmp"
@@ -18920,7 +18920,7 @@
   },
   {
    "id": "case-0025:keystore:733fefc6",
-   "when": "2026-12-23 18:28",
+   "when": "2026-12-24 18:07",
    "features": [
     "sig:cfg",
     "sig:key"
@@ -18938,7 +18938,7 @@
   },
   {
    "id": "case-0027:perm_gate:e8474980",
-   "when": "2026-12-23 18:29",
+   "when": "2026-12-24 18:08",
    "features": [
     "magic_cmp",
     "mux",
@@ -18974,7 +18974,7 @@
   },
   {
    "id": "case-0028:secure_reg:073db1eb",
-   "when": "2026-12-23 18:29",
+   "when": "2026-12-24 18:08",
    "features": [
     "magic_cmp",
     "sig:en"
@@ -19008,7 +19008,7 @@
   },
   {
    "id": "case-0029:perm_gate:90d10925",
-   "when": "2026-12-23 18:29",
+   "when": "2026-12-24 18:08",
    "features": [],
    "solved": true,
    "best_score": 100.0,
@@ -19039,7 +19039,7 @@
   },
   {
    "id": "case-0031:perm_gate:716371f1",
-   "when": "2026-12-23 18:30",
+   "when": "2026-12-24 18:09",
    "features": [
     "magic_cmp"
    ],
@@ -19072,7 +19072,7 @@
   },
   {
    "id": "case-0032:secure_reg:82eb5fb8",
-   "when": "2026-12-23 18:30",
+   "when": "2026-12-24 18:09",
    "features": [],
    "solved": true,
    "best_score": 100.0,
@@ -19103,7 +19103,7 @@
   },
   {
    "id": "case-0034:secure_reg:27944f44",
-   "when": "2026-12-23 18:30",
+   "when": "2026-12-24 18:09",
    "features": [
     "magic_cmp",
     "register_update",
@@ -19155,7 +19155,7 @@
   },
   {
    "id": "case-0036:secure_reg:f389e269",
-   "when": "2026-12-23 18:30",
+   "when": "2026-12-24 18:10",
    "features": [
     "guard",
     "magic_cmp"
@@ -19189,7 +19189,7 @@
   },
   {
    "id": "case-0037:secure_reg:b4558d64",
-   "when": "2026-12-23 18:31",
+   "when": "2026-12-24 18:10",
    "features": [
     "magic_cmp",
     "sig:mode"
@@ -19223,7 +19223,7 @@
   },
   {
    "id": "case-0038:keystore:c4464d81",
-   "when": "2026-12-23 18:31",
+   "when": "2026-12-24 18:10",
    "features": [
     "bomb_cmp",
     "continuous",
@@ -19246,7 +19246,7 @@
   },
   {
    "id": "case-0039:perm_gate:0eab386a",
-   "when": "2026-12-23 18:31",
+   "when": "2026-12-24 18:10",
    "features": [
     "magic_cmp"
    ],
@@ -19279,7 +19279,7 @@
   },
   {
    "id": "case-0041:secure_reg:e58620fa",
-   "when": "2026-12-23 18:31",
+   "when": "2026-12-24 18:10",
    "features": [
     "guard",
     "magic_cmp",
@@ -19316,7 +19316,7 @@
   },
   {
    "id": "case-0042:secure_reg:04f6d11a",
-   "when": "2026-12-23 18:31",
+   "when": "2026-12-24 18:11",
    "features": [
     "magic_cmp",
     "register_update",
@@ -19351,7 +19351,7 @@
   },
   {
    "id": "case-0043:perm_gate:38bd2440",
-   "when": "2026-12-23 18:32",
+   "when": "2026-12-24 18:11",
    "features": [
     "magic_cmp",
     "sig:en"
@@ -19385,7 +19385,7 @@
   },
   {
    "id": "case-0044:secure_reg:f06c37f3",
-   "when": "2026-12-23 18:32",
+   "when": "2026-12-24 18:11",
    "features": [
     "magic_cmp",
     "register_update",
@@ -19421,7 +19421,7 @@
   },
   {
    "id": "case-0045:perm_gate:422514d6",
-   "when": "2026-12-23 18:32",
+   "when": "2026-12-24 18:11",
    "features": [
     "mux",
     "register_update",
@@ -19456,7 +19456,7 @@
   },
   {
    "id": "case-0046:secure_reg:4c4c3674",
-   "when": "2026-12-23 18:32",
+   "when": "2026-12-24 18:11",
    "features": [
     "magic_cmp",
     "mux",
@@ -19492,7 +19492,7 @@
   },
   {
    "id": "case-0047:perm_gate:49c54df5",
-   "when": "2026-12-23 18:32",
+   "when": "2026-12-24 18:12",
    "features": [
     "magic_cmp",
     "mux",
@@ -19528,7 +19528,7 @@
   },
   {
    "id": "case-0048:perm_gate:2e74d5b9",
-   "when": "2026-12-23 18:33",
+   "when": "2026-12-24 18:12",
    "features": [
     "magic_cmp",
     "mux",
@@ -19564,7 +19564,7 @@
   },
   {
    "id": "case-0049:secure_reg:2f0bb03e",
-   "when": "2026-12-23 18:33",
+   "when": "2026-12-24 18:12",
    "features": [
     "magic_cmp",
     "register_update",
@@ -19615,7 +19615,7 @@
   },
   {
    "id": "case-0050:secure_reg:e2ef9047",
-   "when": "2026-12-23 18:33",
+   "when": "2026-12-24 18:12",
    "features": [
     "sig:lock"
    ],
@@ -19648,7 +19648,7 @@
   },
   {
    "id": "case-0053:keystore:031e597f",
-   "when": "2026-12-23 18:34",
+   "when": "2026-12-24 18:13",
    "features": [
     "sig:en",
     "sig:key"
@@ -19666,7 +19666,7 @@
   },
   {
    "id": "case-0054:secure_reg:86f38b97",
-   "when": "2026-12-23 18:34",
+   "when": "2026-12-24 18:13",
    "features": [
     "magic_cmp",
     "register_update",
@@ -19717,7 +19717,7 @@
   },
   {
    "id": "case-0055:keystore:0708026b",
-   "when": "2026-12-23 18:35",
+   "when": "2026-12-24 18:14",
    "features": [
     "sig:key"
    ],
@@ -19734,7 +19734,7 @@
   },
   {
    "id": "case-0057:perm_gate:5166ea69",
-   "when": "2026-12-23 18:35",
+   "when": "2026-12-24 18:14",
    "features": [
     "guard",
     "magic_cmp",
@@ -19772,7 +19772,7 @@
   },
   {
    "id": "case-0059:secure_reg:a97699c0",
-   "when": "2026-12-23 18:36",
+   "when": "2026-12-24 18:15",
    "features": [
     "mux",
     "register_update",
@@ -19807,7 +19807,7 @@
   },
   {
    "id": "case-0060:secure_reg:b697d837",
-   "when": "2026-12-23 18:36",
+   "when": "2026-12-24 18:15",
    "features": [
     "magic_cmp",
     "register_update",
@@ -19858,7 +19858,7 @@
   },
   {
    "id": "case-0061:perm_gate:120133d6",
-   "when": "2026-12-23 18:36",
+   "when": "2026-12-24 18:15",
    "features": [
     "sig:mode"
    ],
@@ -19891,7 +19891,7 @@
   },
   {
    "id": "case-0062:secure_reg:fce4a007",
-   "when": "2026-12-23 18:36",
+   "when": "2026-12-24 18:15",
    "features": [
     "magic_cmp",
     "mux",
@@ -19927,7 +19927,7 @@
   },
   {
    "id": "case-0063:secure_reg:1d54014e",
-   "when": "2026-12-23 18:36",
+   "when": "2026-12-24 18:15",
    "features": [
     "magic_cmp",
     "sig:cfg",
@@ -19962,7 +19962,7 @@
   },
   {
    "id": "case-0064:secure_reg:28526428",
-   "when": "2026-12-23 18:37",
+   "when": "2026-12-24 18:16",
    "features": [],
    "solved": true,
    "best_score": 100.0,
@@ -19993,7 +19993,7 @@
   },
   {
    "id": "case-0065:keystore:47d61c62",
-   "when": "2026-12-23 18:37",
+   "when": "2026-12-24 18:16",
    "features": [
     "bomb_cmp",
     "continuous",
@@ -20027,7 +20027,7 @@
   },
   {
    "id": "case-0066:secure_reg:418eedf4",
-   "when": "2026-12-23 18:37",
+   "when": "2026-12-24 18:16",
    "features": [
     "register_update",
     "sig:key",
@@ -20063,7 +20063,7 @@
   },
   {
    "id": "case-0067:secure_reg:463db66a",
-   "when": "2026-12-23 18:37",
+   "when": "2026-12-24 18:16",
    "features": [
     "guard",
     "magic_cmp",
@@ -20100,7 +20100,7 @@
   },
   {
    "id": "case-0072:secure_reg:8adade9f",
-   "when": "2026-12-23 18:38",
+   "when": "2026-12-24 18:17",
    "features": [
     "magic_cmp"
    ],
@@ -20133,7 +20133,7 @@
   },
   {
    "id": "case-0073:secure_reg:a3c7ad09",
-   "when": "2026-12-23 18:38",
+   "when": "2026-12-24 18:18",
    "features": [
     "magic_cmp"
    ],
@@ -20166,7 +20166,7 @@
   },
   {
    "id": "case-0075:secure_reg:60da3b34",
-   "when": "2026-12-23 18:39",
+   "when": "2026-12-24 18:18",
    "features": [
     "magic_cmp",
     "mux",
@@ -20202,7 +20202,7 @@
   },
   {
    "id": "case-0076:secure_reg:b6aa07b9",
-   "when": "2026-12-23 18:39",
+   "when": "2026-12-24 18:18",
    "features": [
     "guard",
     "magic_cmp",
@@ -20239,7 +20239,7 @@
   },
   {
    "id": "case-0077:secure_reg:bc77aa7d",
-   "when": "2026-12-23 18:39",
+   "when": "2026-12-24 18:18",
    "features": [],
    "solved": true,
    "best_score": 100.0,
@@ -20270,7 +20270,7 @@
   },
   {
    "id": "case-0078:secure_reg:a763708d",
-   "when": "2026-12-23 18:39",
+   "when": "2026-12-24 18:19",
    "features": [
     "magic_cmp",
     "sig:cfg"
@@ -20304,7 +20304,7 @@
   },
   {
    "id": "case-0079:perm_gate:928edbb4",
-   "when": "2026-12-23 18:40",
+   "when": "2026-12-24 18:19",
    "features": [
     "sig:en"
    ],
@@ -20337,7 +20337,7 @@
   },
   {
    "id": "case-0080:keystore:db169ed0",
-   "when": "2026-12-23 18:40",
+   "when": "2026-12-24 18:19",
    "features": [
     "bomb_cmp",
     "magic_cmp",
@@ -20358,7 +20358,7 @@
   },
   {
    "id": "case-0081:secure_reg:bbd95938",
-   "when": "2026-12-23 18:40",
+   "when": "2026-12-24 18:19",
    "features": [
     "magic_cmp",
     "register_update",
@@ -20409,7 +20409,7 @@
   },
   {
    "id": "case-0082:perm_gate:9efcdd2a",
-   "when": "2026-12-23 18:40",
+   "when": "2026-12-24 18:19",
    "features": [],
    "solved": true,
    "best_score": 100.0,
@@ -20440,7 +20440,7 @@
   },
   {
    "id": "case-0084:keystore:2dc6aacf",
-   "when": "2026-12-23 18:41",
+   "when": "2026-12-24 18:20",
    "features": [
     "bomb_cmp",
     "continuous",
@@ -20463,7 +20463,7 @@
   },
   {
    "id": "case-0085:perm_gate:3517eab9",
-   "when": "2026-12-23 18:41",
+   "when": "2026-12-24 18:20",
    "features": [
     "magic_cmp"
    ],
@@ -20496,7 +20496,7 @@
   },
   {
    "id": "case-0086:perm_gate:a5b9e094",
-   "when": "2026-12-23 18:41",
+   "when": "2026-12-24 18:21",
    "features": [
     "magic_cmp"
    ],
@@ -20529,7 +20529,7 @@
   },
   {
    "id": "case-0087:keystore:bf300f40",
-   "when": "2026-12-23 18:42",
+   "when": "2026-12-24 18:21",
    "features": [
     "sig:key"
    ],
@@ -20546,7 +20546,7 @@
   },
   {
    "id": "case-0089:perm_gate:8c3cfc95",
-   "when": "2026-12-23 18:42",
+   "when": "2026-12-24 18:21",
    "features": [
     "magic_cmp",
     "mux",
@@ -20582,7 +20582,7 @@
   },
   {
    "id": "case-0091:perm_gate:3cac1fc1",
-   "when": "2026-12-23 18:42",
+   "when": "2026-12-24 18:22",
    "features": [
     "magic_cmp"
    ],
@@ -20615,7 +20615,7 @@
   },
   {
    "id": "case-0092:secure_reg:ddbdb148",
-   "when": "2026-12-23 18:43",
+   "when": "2026-12-24 18:22",
    "features": [
     "mux",
     "register_update",
@@ -20650,7 +20650,7 @@
   },
   {
    "id": "case-0093:secure_reg:4804b183",
-   "when": "2026-12-23 18:43",
+   "when": "2026-12-24 18:22",
    "features": [
     "magic_cmp",
     "sig:lock"
@@ -20684,7 +20684,7 @@
   },
   {
    "id": "case-0094:secure_reg:8fe931e6",
-   "when": "2026-12-23 18:43",
+   "when": "2026-12-24 18:22",
    "features": [
     "magic_cmp"
    ],
@@ -20717,7 +20717,7 @@
   },
   {
    "id": "case-0096:secure_reg:0b174c02",
-   "when": "2026-12-23 18:43",
+   "when": "2026-12-24 18:23",
    "features": [
     "magic_cmp",
     "sig:lock"
@@ -20751,7 +20751,7 @@
   },
   {
    "id": "case-0097:secure_reg:e0cc042f",
-   "when": "2026-12-23 18:44",
+   "when": "2026-12-24 18:23",
    "features": [
     "magic_cmp"
    ],
@@ -20784,7 +20784,7 @@
   },
   {
    "id": "case-0098:secure_reg:81b609fa",
-   "when": "2026-12-23 18:44",
+   "when": "2026-12-24 18:23",
    "features": [
     "guard",
     "magic_cmp",
@@ -20821,7 +20821,7 @@
   },
   {
    "id": "case-0099:perm_gate:fbf3529a",
-   "when": "2026-12-23 18:44",
+   "when": "2026-12-24 18:23",
    "features": [
     "mux",
     "register_update",
@@ -20856,7 +20856,7 @@
   },
   {
    "id": "case-0100:keystore:58992712",
-   "when": "2026-12-23 18:44",
+   "when": "2026-12-24 18:24",
    "features": [
     "continuous",
     "sig:cfg",
@@ -20882,7 +20882,7 @@
   },
   {
    "id": "case-0102:keystore:d559b05d",
-   "when": "2026-12-23 18:45",
+   "when": "2026-12-24 18:24",
    "features": [
     "sig:cfg",
     "sig:key",
@@ -20901,7 +20901,7 @@
   },
   {
    "id": "case-0103:secure_reg:7e9067a7",
-   "when": "2026-12-23 18:45",
+   "when": "2026-12-24 18:24",
    "features": [
     "magic_cmp",
     "sig:mode"
@@ -20935,7 +20935,7 @@
   },
   {
    "id": "case-0104:keystore:bbcf0984",
-   "when": "2026-12-23 18:46",
+   "when": "2026-12-24 18:25",
    "features": [
     "sig:en",
     "sig:key"
@@ -20953,7 +20953,7 @@
   },
   {
    "id": "case-0105:secure_reg:d87a1a10",
-   "when": "2026-12-23 18:46",
+   "when": "2026-12-24 18:25",
    "features": [
     "guard",
     "magic_cmp",
@@ -20988,7 +20988,7 @@
   },
   {
    "id": "case-0107:keystore:7fb6191e",
-   "when": "2026-12-23 18:46",
+   "when": "2026-12-24 18:25",
    "features": [
     "bomb_cmp",
     "continuous",
@@ -21011,7 +21011,7 @@
   },
   {
    "id": "case-0109:secure_reg:3829964c",
-   "when": "2026-12-23 18:46",
+   "when": "2026-12-24 18:26",
    "features": [
     "magic_cmp",
     "sig:cfg"
@@ -21045,7 +21045,7 @@
   },
   {
    "id": "case-0110:keystore:2e673d2f",
-   "when": "2026-12-23 18:47",
+   "when": "2026-12-24 18:26",
    "features": [
     "continuous",
     "mux",
@@ -21066,7 +21066,7 @@
   },
   {
    "id": "case-0111:secure_reg:5a2bcbb4",
-   "when": "2026-12-23 18:47",
+   "when": "2026-12-24 18:26",
    "features": [
     "magic_cmp",
     "register_update",
@@ -21101,7 +21101,7 @@
   },
   {
    "id": "case-0112:secure_reg:d9eb5dd5",
-   "when": "2026-12-23 18:47",
+   "when": "2026-12-24 18:26",
    "features": [
     "register_update",
     "sig:key",
@@ -21137,7 +21137,7 @@
   },
   {
    "id": "case-0113:secure_reg:323377c5",
-   "when": "2026-12-23 18:47",
+   "when": "2026-12-24 18:27",
    "features": [
     "magic_cmp"
    ],
@@ -21170,7 +21170,7 @@
   },
   {
    "id": "case-0115:perm_gate:0e8b2273",
-   "when": "2026-12-23 18:48",
+   "when": "2026-12-24 18:27",
    "features": [
     "magic_cmp"
    ],
@@ -21203,7 +21203,7 @@
   },
   {
    "id": "case-0116:secure_reg:aba5e9eb",
-   "when": "2026-12-23 18:48",
+   "when": "2026-12-24 18:27",
    "features": [
     "guard",
     "magic_cmp",
@@ -21240,7 +21240,7 @@
   },
   {
    "id": "case-0117:perm_gate:ac408cdf",
-   "when": "2026-12-23 18:49",
+   "when": "2026-12-24 18:28",
    "features": [
     "mux",
     "register_update",
@@ -21275,7 +21275,7 @@
   },
   {
    "id": "case-0118:perm_gate:762cd06a",
-   "when": "2026-12-23 18:49",
+   "when": "2026-12-24 18:28",
    "features": [
     "magic_cmp",
     "sig:cfg"
@@ -21309,7 +21309,7 @@
   },
   {
    "id": "case-0119:secure_reg:2a48bc55",
-   "when": "2026-12-23 18:50",
+   "when": "2026-12-24 18:29",
    "features": [
     "magic_cmp",
     "register_update",
@@ -21360,7 +21360,7 @@
   },
   {
    "id": "case-0120:perm_gate:ca770423",
-   "when": "2026-12-23 18:50",
+   "when": "2026-12-24 18:29",
    "features": [],
    "solved": true,
    "best_score": 100.0,
@@ -21391,7 +21391,7 @@
   },
   {
    "id": "case-0121:keystore:a433afef",
-   "when": "2026-12-23 18:50",
+   "when": "2026-12-24 18:29",
    "features": [
     "bomb_cmp",
     "continuous",
@@ -21414,7 +21414,7 @@
   },
   {
    "id": "case-0122:secure_reg:9766d484",
-   "when": "2026-12-23 18:50",
+   "when": "2026-12-24 18:29",
    "features": [
     "magic_cmp",
     "sig:en"
@@ -21448,7 +21448,7 @@
   },
   {
    "id": "case-0123:keystore:201dbab6",
-   "when": "2026-12-23 18:50",
+   "when": "2026-12-24 18:29",
    "features": [
     "sig:cfg",
     "sig:en",
@@ -21467,7 +21467,7 @@
   },
   {
    "id": "case-0124:perm_gate:6c49a353",
-   "when": "2026-12-23 18:50",
+   "when": "2026-12-24 18:30",
    "features": [
     "guard",
     "magic_cmp"
@@ -21501,7 +21501,7 @@
   },
   {
    "id": "case-0126:secure_reg:47ae83cf",
-   "when": "2026-12-23 18:51",
+   "when": "2026-12-24 18:30",
    "features": [
     "guard",
     "magic_cmp",
@@ -21538,7 +21538,7 @@
   },
   {
    "id": "case-0127:secure_reg:bddb873e",
-   "when": "2026-12-23 18:51",
+   "when": "2026-12-24 18:30",
    "features": [
     "magic_cmp"
    ],
@@ -21571,7 +21571,7 @@
   },
   {
    "id": "case-0128:keystore:644ad062",
-   "when": "2026-12-23 18:51",
+   "when": "2026-12-24 18:30",
    "features": [
     "bomb_cmp",
     "continuous",
@@ -21606,7 +21606,7 @@
   },
   {
    "id": "case-0129:secure_reg:83263e68",
-   "when": "2026-12-23 18:52",
+   "when": "2026-12-24 18:31",
    "features": [
     "magic_cmp"
    ],
@@ -21639,7 +21639,7 @@
   },
   {
    "id": "case-0130:keystore:a72a0f1b",
-   "when": "2026-12-23 18:52",
+   "when": "2026-12-24 18:31",
    "features": [
     "sig:cfg",
     "sig:key"
@@ -21657,7 +21657,7 @@
   },
   {
    "id": "case-0131:keystore:6b4b6538",
-   "when": "2026-12-23 18:52",
+   "when": "2026-12-24 18:31",
    "features": [
     "bomb_cmp",
     "magic_cmp",
@@ -21678,7 +21678,7 @@
   },
   {
    "id": "case-0132:perm_gate:44c98267",
-   "when": "2026-12-23 18:52",
+   "when": "2026-12-24 18:32",
    "features": [
     "magic_cmp",
     "sig:en"
@@ -21712,7 +21712,7 @@
   },
   {
    "id": "case-0133:secure_reg:9319c1af",
-   "when": "2026-12-23 18:53",
+   "when": "2026-12-24 18:32",
    "features": [
     "guard",
     "magic_cmp",
@@ -21749,7 +21749,7 @@
   },
   {
    "id": "case-0134:perm_gate:42919ea4",
-   "when": "2026-12-23 18:53",
+   "when": "2026-12-24 18:32",
    "features": [
     "magic_cmp",
     "sig:en"
@@ -21783,7 +21783,7 @@
   },
   {
    "id": "case-0137:secure_reg:45ae6c1d",
-   "when": "2026-12-23 18:53",
+   "when": "2026-12-24 18:32",
    "features": [
     "guard",
     "magic_cmp"
@@ -21817,7 +21817,7 @@
   },
   {
    "id": "case-0138:perm_gate:c3e52dbe",
-   "when": "2026-12-23 18:54",
+   "when": "2026-12-24 18:33",
    "features": [
     "magic_cmp",
     "mux",
@@ -21853,7 +21853,7 @@
   },
   {
    "id": "case-0139:secure_reg:6391966f",
-   "when": "2026-12-23 18:54",
+   "when": "2026-12-24 18:33",
    "features": [
     "register_update",
     "sig:key",
@@ -21888,7 +21888,7 @@
   },
   {
    "id": "case-0141:keystore:37d5d333",
-   "when": "2026-12-23 18:54",
+   "when": "2026-12-24 18:34",
    "features": [
     "bomb_cmp",
     "magic_cmp",
@@ -21909,7 +21909,7 @@
   },
   {
    "id": "case-0142:secure_reg:a2474fac",
-   "when": "2026-12-23 18:55",
+   "when": "2026-12-24 18:34",
    "features": [
     "magic_cmp"
    ],
@@ -21942,7 +21942,7 @@
   },
   {
    "id": "case-0143:keystore:28b88247",
-   "when": "2026-12-23 18:55",
+   "when": "2026-12-24 18:34",
    "features": [
     "sig:cfg"
    ],
@@ -21959,7 +21959,7 @@
   },
   {
    "id": "case-0145:secure_reg:a49e4019",
-   "when": "2026-12-23 18:56",
+   "when": "2026-12-24 18:35",
    "features": [
     "guard",
     "magic_cmp",
@@ -21996,7 +21996,7 @@
   },
   {
    "id": "case-0146:secure_reg:ea984654",
-   "when": "2026-12-23 18:56",
+   "when": "2026-12-24 18:35",
    "features": [
     "magic_cmp",
     "mux",
@@ -22032,7 +22032,7 @@
   },
   {
    "id": "case-0147:perm_gate:5bbcc553",
-   "when": "2026-12-23 18:56",
+   "when": "2026-12-24 18:35",
    "features": [
     "register_update",
     "sig:cfg",
@@ -22068,7 +22068,7 @@
   },
   {
    "id": "case-0148:perm_gate:c9f73f83",
-   "when": "2026-12-23 18:56",
+   "when": "2026-12-24 18:35",
    "features": [
     "magic_cmp",
     "sig:mode"
@@ -22102,7 +22102,7 @@
   },
   {
    "id": "case-0150:secure_reg:abcc4398",
-   "when": "2026-12-23 18:57",
+   "when": "2026-12-24 18:36",
    "features": [],
    "solved": true,
    "best_score": 100.0,
@@ -22133,7 +22133,7 @@
   },
   {
    "id": "case-0152:secure_reg:5c0e9021",
-   "when": "2026-12-23 18:58",
+   "when": "2026-12-24 18:38",
    "features": [
     "guard",
     "magic_cmp",
@@ -22171,7 +22171,7 @@
   },
   {
    "id": "case-0153:perm_gate:db73661d",
-   "when": "2026-12-23 18:59",
+   "when": "2026-12-24 18:38",
    "features": [
     "magic_cmp"
    ],
@@ -22204,7 +22204,7 @@
   },
   {
    "id": "case-0154:secure_reg:1a8eaae6",
-   "when": "2026-12-23 18:59",
+   "when": "2026-12-24 18:38",
    "features": [],
    "solved": true,
    "best_score": 100.0,
@@ -22235,7 +22235,7 @@
   },
   {
    "id": "case-0155:secure_reg:8804af78",
-   "when": "2026-12-23 18:59",
+   "when": "2026-12-24 18:38",
    "features": [
     "magic_cmp",
     "sig:mode"
@@ -22269,7 +22269,7 @@
   },
   {
    "id": "case-0156:secure_reg:162aa6e0",
-   "when": "2026-12-23 19:00",
+   "when": "2026-12-24 18:39",
    "features": [
     "mux",
     "register_update",
@@ -22304,7 +22304,7 @@
   },
   {
    "id": "case-0157:secure_reg:cc76fd6b",
-   "when": "2026-12-23 19:00",
+   "when": "2026-12-24 18:39",
    "features": [
     "magic_cmp",
     "mux",
@@ -22340,7 +22340,7 @@
   },
   {
    "id": "case-0159:perm_gate:67454bb1",
-   "when": "2026-12-23 19:00",
+   "when": "2026-12-24 18:39",
    "features": [
     "magic_cmp",
     "mux",
@@ -22376,7 +22376,7 @@
   },
   {
    "id": "case-0160:secure_reg:3b474f27",
-   "when": "2026-12-23 19:00",
+   "when": "2026-12-24 18:39",
    "features": [
     "guard",
     "magic_cmp"
@@ -22410,7 +22410,7 @@
   },
   {
    "id": "case-0161:perm_gate:7201be2c",
-   "when": "2026-12-23 19:00",
+   "when": "2026-12-24 18:40",
    "features": [
     "magic_cmp",
     "mux",
@@ -22446,7 +22446,7 @@
   },
   {
    "id": "case-0162:perm_gate:ed3f3ba9",
-   "when": "2026-12-23 19:01",
+   "when": "2026-12-24 18:40",
    "features": [
     "magic_cmp"
    ],
@@ -22479,7 +22479,7 @@
   },
   {
    "id": "case-0163:secure_reg:3f81814a",
-   "when": "2026-12-23 19:01",
+   "when": "2026-12-24 18:40",
    "features": [],
    "solved": true,
    "best_score": 100.0,
@@ -22510,7 +22510,7 @@
   },
   {
    "id": "case-0164:secure_reg:381a13fe",
-   "when": "2026-12-23 19:01",
+   "when": "2026-12-24 18:40",
    "features": [
     "magic_cmp",
     "register_update",
@@ -22562,7 +22562,7 @@
   },
   {
    "id": "case-0165:keystore:03fbbcb7",
-   "when": "2026-12-23 19:02",
+   "when": "2026-12-24 18:41",
    "features": [
     "sig:cfg",
     "sig:key"
@@ -22580,7 +22580,7 @@
   },
   {
    "id": "case-0166:keystore:384f3278",
-   "when": "2026-12-23 19:02",
+   "when": "2026-12-24 18:41",
    "features": [
     "bomb_cmp",
     "continuous",
@@ -22604,7 +22604,7 @@
   },
   {
    "id": "case-0167:keystore:b91475b7",
-   "when": "2026-12-23 19:02",
+   "when": "2026-12-24 18:41",
    "features": [
     "sig:cfg",
     "sig:en",
@@ -22623,7 +22623,7 @@
   },
   {
    "id": "case-0168:secure_reg:cd205fa0",
-   "when": "2026-12-23 19:02",
+   "when": "2026-12-24 18:41",
    "features": [
     "magic_cmp",
     "sig:en"
@@ -22657,7 +22657,7 @@
   },
   {
    "id": "case-0169:secure_reg:0309b107",
-   "when": "2026-12-23 19:03",
+   "when": "2026-12-24 18:42",
    "features": [
     "magic_cmp",
     "sig:cfg",
@@ -22692,7 +22692,7 @@
   },
   {
    "id": "case-0170:secure_reg:23630d23",
-   "when": "2026-12-23 19:03",
+   "when": "2026-12-24 18:42",
    "features": [
     "guard",
     "magic_cmp"
@@ -22726,7 +22726,7 @@
   },
   {
    "id": "case-0171:perm_gate:211799db",
-   "when": "2026-12-23 19:04",
+   "when": "2026-12-24 18:43",
    "features": [
     "sig:cfg",
     "sig:mode"
@@ -22760,7 +22760,7 @@
   },
   {
    "id": "case-0172:keystore:06b7e5dc",
-   "when": "2026-12-23 19:04",
+   "when": "2026-12-24 18:43",
    "features": [
     "continuous",
     "mux",
@@ -22780,7 +22780,7 @@
   },
   {
    "id": "case-0173:secure_reg:e17037ab",
-   "when": "2026-12-23 19:04",
+   "when": "2026-12-24 18:43",
    "features": [
     "guard",
     "magic_cmp",
@@ -22815,7 +22815,7 @@
   },
   {
    "id": "case-0174:perm_gate:391c03cd",
-   "when": "2026-12-23 19:04",
+   "when": "2026-12-24 18:44",
    "features": [
     "magic_cmp"
    ],
@@ -22848,7 +22848,7 @@
   },
   {
    "id": "case-0175:secure_reg:e9ee1a3a",
-   "when": "2026-12-23 19:05",
+   "when": "2026-12-24 18:44",
    "features": [
     "guard",
     "magic_cmp",
@@ -22883,7 +22883,7 @@
   },
   {
    "id": "case-0176:secure_reg:c38af545",
-   "when": "2026-12-23 19:05",
+   "when": "2026-12-24 18:44",
    "features": [
     "magic_cmp",
     "sig:en"
@@ -22917,7 +22917,7 @@
   },
   {
    "id": "case-0178:secure_reg:3e3df413",
-   "when": "2026-12-23 19:05",
+   "when": "2026-12-24 18:44",
    "features": [
     "guard",
     "magic_cmp",
@@ -22954,7 +22954,7 @@
   },
   {
    "id": "case-0179:secure_reg:57b08769",
-   "when": "2026-12-23 19:05",
+   "when": "2026-12-24 18:44",
    "features": [
     "mux",
     "register_update",
@@ -22989,7 +22989,7 @@
   },
   {
    "id": "case-0180:secure_reg:7ee33293",
-   "when": "2026-12-23 19:06",
+   "when": "2026-12-24 18:45",
    "features": [
     "magic_cmp",
     "sig:en"
@@ -23023,7 +23023,7 @@
   },
   {
    "id": "case-0181:perm_gate:48cef958",
-   "when": "2026-12-23 19:06",
+   "when": "2026-12-24 18:45",
    "features": [
     "mux",
     "register_update",
@@ -23059,7 +23059,7 @@
   },
   {
    "id": "case-0182:secure_reg:6bd57195",
-   "when": "2026-12-23 19:06",
+   "when": "2026-12-24 18:45",
    "features": [
     "guard",
     "magic_cmp",
@@ -23096,7 +23096,7 @@
   },
   {
    "id": "case-0184:secure_reg:dc0e8ede",
-   "when": "2026-12-23 19:06",
+   "when": "2026-12-24 18:46",
    "features": [
     "guard",
     "magic_cmp",
@@ -23131,7 +23131,7 @@
   },
   {
    "id": "case-0185:perm_gate:117ba6ed",
-   "when": "2026-12-23 19:07",
+   "when": "2026-12-24 18:46",
    "features": [
     "magic_cmp",
     "mux",
@@ -23167,7 +23167,7 @@
   },
   {
    "id": "case-0187:perm_gate:0cb5f979",
-   "when": "2026-12-23 19:07",
+   "when": "2026-12-24 18:46",
    "features": [
     "guard",
     "magic_cmp",
@@ -23204,7 +23204,7 @@
   },
   {
    "id": "case-0188:secure_reg:cea66bbe",
-   "when": "2026-12-23 19:07",
+   "when": "2026-12-24 18:47",
    "features": [
     "magic_cmp"
    ],
@@ -23237,7 +23237,7 @@
   },
   {
    "id": "case-0189:perm_gate:f4ac1e9e",
-   "when": "2026-12-23 19:08",
+   "when": "2026-12-24 18:47",
    "features": [
     "magic_cmp"
    ],
@@ -23270,7 +23270,7 @@
   },
   {
    "id": "case-0190:keystore:78fc6264",
-   "when": "2026-12-23 19:08",
+   "when": "2026-12-24 18:47",
    "features": [
     "continuous",
     "sig:cfg",
@@ -23295,7 +23295,7 @@
   },
   {
    "id": "case-0191:perm_gate:d995c147",
-   "when": "2026-12-23 19:08",
+   "when": "2026-12-24 18:47",
    "features": [
     "guard",
     "magic_cmp"
@@ -23329,7 +23329,7 @@
   },
   {
    "id": "case-0192:keystore:37e6e613",
-   "when": "2026-12-23 19:08",
+   "when": "2026-12-24 18:47",
    "features": [
     "sig:cfg",
     "sig:key"
@@ -23347,7 +23347,7 @@
   },
   {
    "id": "case-0195:secure_reg:5b3fa0e5",
-   "when": "2026-12-23 19:09",
+   "when": "2026-12-24 18:48",
    "features": [
     "register_update",
     "sig:key",
@@ -23392,7 +23392,7 @@
   },
   {
    "id": "case-0198:perm_gate:0afbd573",
-   "when": "2026-12-23 19:10",
+   "when": "2026-12-24 18:49",
    "features": [
     "mux",
     "register_update",
@@ -23427,7 +23427,7 @@
   },
   {
    "id": "case-0200:secure_reg:eafb79d2",
-   "when": "2026-12-23 19:10",
+   "when": "2026-12-24 18:49",
    "features": [
     "magic_cmp",
     "sig:cfg"
@@ -23461,7 +23461,7 @@
   },
   {
    "id": "case-0201:secure_reg:f3a6d534",
-   "when": "2026-12-23 19:11",
+   "when": "2026-12-24 18:50",
    "features": [
     "guard",
     "magic_cmp",
@@ -23499,7 +23499,7 @@
   },
   {
    "id": "case-0202:perm_gate:d1a9bdf0",
-   "when": "2026-12-23 19:11",
+   "when": "2026-12-24 18:50",
    "features": [
     "magic_cmp",
     "mux",
@@ -23535,7 +23535,7 @@
   },
   {
    "id": "case-0205:keystore:2323a76e",
-   "when": "2026-12-23 19:12",
+   "when": "2026-12-24 18:51",
    "features": [
     "continuous",
     "mux",
@@ -23556,7 +23556,7 @@
   },
   {
    "id": "case-0206:secure_reg:da1dbbfb",
-   "when": "2026-12-23 19:12",
+   "when": "2026-12-24 18:52",
    "features": [
     "magic_cmp"
    ],
@@ -23589,7 +23589,7 @@
   },
   {
    "id": "case-0207:keystore:83e2ff6b",
-   "when": "2026-12-23 19:13",
+   "when": "2026-12-24 18:52",
    "features": [
     "bomb_cmp",
     "continuous",
@@ -23612,7 +23612,7 @@
   },
   {
    "id": "case-0208:secure_reg:c260ce52",
-   "when": "2026-12-23 19:13",
+   "when": "2026-12-24 18:52",
    "features": [
     "magic_cmp"
    ],
@@ -23645,7 +23645,7 @@
   },
   {
    "id": "case-0209:perm_gate:ae75dd9f",
-   "when": "2026-12-23 19:13",
+   "when": "2026-12-24 18:52",
    "features": [
     "register_update",
     "sig:perm",
@@ -23680,7 +23680,7 @@
   },
   {
    "id": "case-0210:secure_reg:8d1db1be",
-   "when": "2026-12-23 19:13",
+   "when": "2026-12-24 18:53",
    "features": [
     "magic_cmp",
     "mux",
@@ -23716,7 +23716,7 @@
   },
   {
    "id": "case-0211:perm_gate:52c7b03d",
-   "when": "2026-12-23 19:13",
+   "when": "2026-12-24 18:53",
    "features": [
     "magic_cmp",
     "sig:en",
@@ -23751,7 +23751,7 @@
   },
   {
    "id": "case-0213:secure_reg:10039fe7",
-   "when": "2026-12-23 19:14",
+   "when": "2026-12-24 18:53",
    "features": [
     "magic_cmp",
     "register_update",
@@ -23802,7 +23802,7 @@
   },
   {
    "id": "case-0214:secure_reg:60849e40",
-   "when": "2026-12-23 19:14",
+   "when": "2026-12-24 18:54",
    "features": [
     "magic_cmp"
    ],
@@ -23835,7 +23835,7 @@
   },
   {
    "id": "case-0215:perm_gate:5c79466f",
-   "when": "2026-12-23 19:15",
+   "when": "2026-12-24 18:54",
    "features": [
     "mux",
     "register_update",
@@ -23870,7 +23870,7 @@
   },
   {
    "id": "case-0216:perm_gate:acb7000a",
-   "when": "2026-12-23 19:15",
+   "when": "2026-12-24 18:54",
    "features": [
     "mux",
     "register_update",
@@ -23905,7 +23905,7 @@
   },
   {
    "id": "case-0219:perm_gate:3ca69f73",
-   "when": "2026-12-23 19:16",
+   "when": "2026-12-24 18:55",
    "features": [],
    "solved": true,
    "best_score": 100.0,
@@ -23936,7 +23936,7 @@
   },
   {
    "id": "case-0223:secure_reg:e7e778ce",
-   "when": "2026-12-23 19:16",
+   "when": "2026-12-24 18:55",
    "features": [
     "magic_cmp"
    ],
@@ -23969,7 +23969,7 @@
   },
   {
    "id": "case-0224:secure_reg:555187bc",
-   "when": "2026-12-23 19:16",
+   "when": "2026-12-24 18:56",
    "features": [
     "register_update",
     "sig:key",
@@ -24005,7 +24005,7 @@
   },
   {
    "id": "case-0225:secure_reg:4e78e676",
-   "when": "2026-12-23 19:17",
+   "when": "2026-12-24 18:56",
    "features": [
     "magic_cmp"
    ],
@@ -24038,7 +24038,7 @@
   },
   {
    "id": "case-0227:secure_reg:ef432527",
-   "when": "2026-12-23 19:17",
+   "when": "2026-12-24 18:56",
    "features": [],
    "solved": true,
    "best_score": 100.0,
@@ -24069,7 +24069,7 @@
   },
   {
    "id": "case-0228:secure_reg:21e62700",
-   "when": "2026-12-23 19:17",
+   "when": "2026-12-24 18:57",
    "features": [
     "magic_cmp"
    ],
@@ -24102,7 +24102,7 @@
   },
   {
    "id": "case-0229:secure_reg:e94a788f",
-   "when": "2026-12-23 19:18",
+   "when": "2026-12-24 18:57",
    "features": [
     "magic_cmp",
     "sig:en"
@@ -24136,7 +24136,7 @@
   },
   {
    "id": "case-0230:secure_reg:5bccc9d8",
-   "when": "2026-12-23 19:18",
+   "when": "2026-12-24 18:57",
    "features": [
     "guard",
     "magic_cmp"
@@ -24170,7 +24170,7 @@
   },
   {
    "id": "case-0231:secure_reg:9def9f4b",
-   "when": "2026-12-23 19:18",
+   "when": "2026-12-24 18:58",
    "features": [
     "magic_cmp",
     "register_update",
@@ -24222,7 +24222,7 @@
   },
   {
    "id": "case-0232:secure_reg:a9ba781c",
-   "when": "2026-12-23 19:18",
+   "when": "2026-12-24 18:58",
    "features": [
     "magic_cmp",
     "sig:en"
@@ -24256,7 +24256,7 @@
   },
   {
    "id": "case-0233:secure_reg:1f77f073",
-   "when": "2026-12-23 19:19",
+   "when": "2026-12-24 18:58",
    "features": [
     "magic_cmp"
    ],
@@ -24289,7 +24289,7 @@
   },
   {
    "id": "case-0234:secure_reg:27270cff",
-   "when": "2026-12-23 19:19",
+   "when": "2026-12-24 18:58",
    "features": [
     "sig:cfg"
    ],
@@ -24322,7 +24322,7 @@
   },
   {
    "id": "case-0235:perm_gate:a89018e9",
-   "when": "2026-12-23 19:19",
+   "when": "2026-12-24 18:58",
    "features": [
     "guard",
     "magic_cmp"
@@ -24356,7 +24356,7 @@
   },
   {
    "id": "case-0236:keystore:02ac03de",
-   "when": "2026-12-23 19:19",
+   "when": "2026-12-24 18:59",
    "features": [
     "sig:cfg"
    ],
@@ -24373,7 +24373,7 @@
   },
   {
    "id": "case-0237:secure_reg:19d13ad6",
-   "when": "2026-12-23 19:20",
+   "when": "2026-12-24 18:59",
    "features": [
     "magic_cmp",
     "sig:mode"
@@ -24407,7 +24407,7 @@
   },
   {
    "id": "case-0238:secure_reg:dfc092f4",
-   "when": "2026-12-23 19:20",
+   "when": "2026-12-24 18:59",
    "features": [
     "magic_cmp",
     "sig:en"
@@ -24441,7 +24441,7 @@
   },
   {
    "id": "case-0239:secure_reg:4ccdfd2b",
-   "when": "2026-12-23 19:20",
+   "when": "2026-12-24 19:00",
    "features": [
     "mux",
     "register_update",
@@ -24476,7 +24476,7 @@
   },
   {
    "id": "case-0241:keystore:ab459910",
-   "when": "2026-12-23 19:21",
+   "when": "2026-12-24 19:00",
    "features": [
     "sig:cfg",
     "sig:key",
@@ -24495,7 +24495,7 @@
   },
   {
    "id": "case-0242:secure_reg:ebde05e5",
-   "when": "2026-12-23 19:21",
+   "when": "2026-12-24 19:00",
    "features": [
     "guard",
     "magic_cmp",
@@ -24532,7 +24532,7 @@
   },
   {
    "id": "case-0244:keystore:bb286e71",
-   "when": "2026-12-23 19:22",
+   "when": "2026-12-24 19:01",
    "features": [
     "sig:cfg",
     "sig:key"
@@ -24550,7 +24550,7 @@
   },
   {
    "id": "case-0246:secure_reg:b42f4494",
-   "when": "2026-12-23 19:22",
+   "when": "2026-12-24 19:01",
    "features": [],
    "solved": true,
    "best_score": 100.0,
@@ -24581,7 +24581,7 @@
   },
   {
    "id": "case-0247:keystore:95538703",
-   "when": "2026-12-23 19:22",
+   "when": "2026-12-24 19:02",
    "features": [
     "sig:key"
    ],
@@ -26126,36 +26126,36 @@
  ],
  "rules": {
   "false_compare": {
-   "tried": 719,
-   "won": 719
+   "tried": 792,
+   "won": 792
   },
   "tie_trigger": {
-   "tried": 2967,
-   "won": 584
+   "tried": 3480,
+   "won": 605
   },
   "combo": {
-   "tried": 2352,
-   "won": 2244
+   "tried": 2673,
+   "won": 2544
   },
   "distributed": {
-   "tried": 199,
-   "won": 199
+   "tried": 236,
+   "won": 236
   },
   "replay": {
-   "tried": 4395,
-   "won": 2082
+   "tried": 5203,
+   "won": 2413
   },
   "bits": {
-   "tried": 229,
-   "won": 229
+   "tried": 268,
+   "won": 268
   },
   "and_guard": {
-   "tried": 446,
-   "won": 446
+   "tried": 512,
+   "won": 512
   },
   "restore_sink": {
-   "tried": 794,
-   "won": 794
+   "tried": 966,
+   "won": 966
   }
  }
 }
