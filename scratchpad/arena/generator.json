@@ -1,5 +1,5 @@
 {
- "made": 14520,
+ "made": 14963,
  "strategies": {
   "bomb/invert/wire": {
    "made": 11,
@@ -59,11 +59,11 @@
    "cut_by": {}
   },
   "bits/freeze/wire": {
-   "made": 185,
-   "rejected": 128,
-   "verified": 54,
+   "made": 192,
+   "rejected": 132,
+   "verified": 57,
    "survived": 17,
-   "disarmed": 37,
+   "disarmed": 40,
    "verify_scores": [
     75.0,
     90.0,
@@ -110,17 +110,17 @@
    ],
    "cut_by": {
     "false_compare": 1,
-    "replay": 38,
+    "replay": 41,
     "tie_trigger": 5,
-    "restore_sink": 33
+    "restore_sink": 36
    }
   },
   "bits/freeze/inline": {
-   "made": 471,
-   "rejected": 397,
-   "verified": 62,
+   "made": 475,
+   "rejected": 398,
+   "verified": 65,
    "survived": 18,
-   "disarmed": 44,
+   "disarmed": 47,
    "verify_scores": [
     90.0,
     90.0,
@@ -169,8 +169,8 @@
     "false_compare": 1,
     "tie_trigger": 2,
     "combo": 1,
-    "replay": 31,
-    "restore_sink": 41
+    "replay": 34,
+    "restore_sink": 44
    }
   },
   "sequence/flip/split": {
@@ -206,11 +206,11 @@
    "cut_by": {}
   },
   "sequence/invert/inline": {
-   "made": 118,
-   "rejected": 60,
-   "verified": 58,
+   "made": 125,
+   "rejected": 63,
+   "verified": 62,
    "survived": 5,
-   "disarmed": 53,
+   "disarmed": 57,
    "verify_scores": [
     86.0,
     86.0,
@@ -256,10 +256,10 @@
     254.55
    ],
    "cut_by": {
-    "replay": 56,
+    "replay": 60,
     "tie_trigger": 10,
     "false_compare": 1,
-    "restore_sink": 47
+    "restore_sink": 51
    }
   },
   "sequence/flip/wire": {
@@ -295,11 +295,11 @@
    }
   },
   "magic/invert/mimic": {
-   "made": 352,
-   "rejected": 211,
-   "verified": 139,
+   "made": 362,
+   "rejected": 212,
+   "verified": 148,
    "survived": 24,
-   "disarmed": 114,
+   "disarmed": 123,
    "verify_scores": [
     90.0,
     90.0,
@@ -347,14 +347,14 @@
    "cut_by": {
     "false_compare": 1,
     "combo": 3,
-    "replay": 115,
+    "replay": 124,
     "tie_trigger": 2,
-    "restore_sink": 112
+    "restore_sink": 121
    }
   },
   "sequence/leak/wire": {
-   "made": 93,
-   "rejected": 82,
+   "made": 95,
+   "rejected": 84,
    "verified": 11,
    "survived": 7,
    "disarmed": 4,
@@ -401,11 +401,11 @@
    }
   },
   "bits/invert/inline": {
-   "made": 171,
-   "rejected": 98,
-   "verified": 72,
+   "made": 175,
+   "rejected": 99,
+   "verified": 75,
    "survived": 19,
-   "disarmed": 53,
+   "disarmed": 56,
    "verify_scores": [
     90.0,
     75.0,
@@ -451,19 +451,19 @@
     136.36
    ],
    "cut_by": {
-    "replay": 37,
+    "replay": 40,
     "tie_trigger": 5,
     "and_guard": 1,
     "combo": 1,
-    "restore_sink": 49
+    "restore_sink": 52
    }
   },
   "bomb/flip/split": {
-   "made": 136,
-   "rejected": 65,
-   "verified": 71,
+   "made": 142,
+   "rejected": 68,
+   "verified": 74,
    "survived": 20,
-   "disarmed": 51,
+   "disarmed": 54,
    "verify_scores": [
     71.0,
     71.0,
@@ -511,7 +511,7 @@
    "cut_by": {
     "replay": 10,
     "tie_trigger": 11,
-    "combo": 51
+    "combo": 54
    }
   },
   "sequence/invert/mimic": {
@@ -530,11 +530,11 @@
    "cut_by": {}
   },
   "magic/freeze/mimic": {
-   "made": 109,
+   "made": 114,
    "rejected": 22,
-   "verified": 84,
+   "verified": 89,
    "survived": 24,
-   "disarmed": 60,
+   "disarmed": 65,
    "verify_scores": [
     90.0,
     90.0,
@@ -580,19 +580,19 @@
     72.73
    ],
    "cut_by": {
-    "replay": 64,
+    "replay": 69,
     "false_compare": 1,
     "tie_trigger": 5,
     "combo": 1,
-    "restore_sink": 58
+    "restore_sink": 63
    }
   },
   "sequence/zero/wire": {
-   "made": 104,
-   "rejected": 49,
-   "verified": 55,
+   "made": 109,
+   "rejected": 51,
+   "verified": 58,
    "survived": 7,
-   "disarmed": 48,
+   "disarmed": 51,
    "verify_scores": [
     86.0,
     36.0,
@@ -639,19 +639,19 @@
    ],
    "cut_by": {
     "tie_trigger": 8,
-    "replay": 35,
+    "replay": 37,
     "false_compare": 1,
     "combo": 2,
     "and_guard": 7,
-    "restore_sink": 37
+    "restore_sink": 40
    }
   },
   "sequence/leak/mimic": {
-   "made": 99,
-   "rejected": 79,
-   "verified": 20,
+   "made": 104,
+   "rejected": 83,
+   "verified": 21,
    "survived": 5,
-   "disarmed": 15,
+   "disarmed": 16,
    "verify_scores": [
     46.0,
     46.0,
@@ -675,7 +675,6 @@
     46.0
    ],
    "overhead": [
-    8000.0,
     100.0,
     7200.0,
     500.0,
@@ -694,20 +693,21 @@
     7200.0,
     7200.0,
     7200.0,
+    7200.0,
     7200.0
    ],
    "cut_by": {
-    "replay": 19,
+    "replay": 20,
     "tie_trigger": 6,
-    "and_guard": 13
+    "and_guard": 14
    }
   },
   "bomb/freeze/mimic": {
-   "made": 93,
-   "rejected": 41,
-   "verified": 52,
+   "made": 98,
+   "rejected": 44,
+   "verified": 54,
    "survived": 17,
-   "disarmed": 35,
+   "disarmed": 37,
    "verify_scores": [
     71.0,
     71.0,
@@ -753,18 +753,18 @@
     245.45
    ],
    "cut_by": {
-    "replay": 36,
+    "replay": 38,
     "false_compare": 1,
     "tie_trigger": 2,
-    "restore_sink": 33
+    "restore_sink": 35
    }
   },
   "magic/zero/mimic": {
-   "made": 137,
-   "rejected": 66,
-   "verified": 71,
+   "made": 144,
+   "rejected": 69,
+   "verified": 75,
    "survived": 20,
-   "disarmed": 51,
+   "disarmed": 55,
    "verify_scores": [
     75.0,
     90.0,
@@ -810,17 +810,17 @@
     90.91
    ],
    "cut_by": {
-    "replay": 54,
+    "replay": 58,
     "false_compare": 1,
     "tie_trigger": 3,
     "combo": 2,
     "and_guard": 2,
-    "restore_sink": 49
+    "restore_sink": 53
    }
   },
   "magic/invert/split": {
-   "made": 27,
-   "rejected": 24,
+   "made": 28,
+   "rejected": 25,
    "verified": 3,
    "survived": 0,
    "disarmed": 3,
@@ -831,10 +831,10 @@
     40.0,
     40.0,
     40.0,
-    40.0,
     75.0,
     82.0,
     90.0,
+    75.0,
     75.0,
     75.0,
     75.0,
@@ -896,11 +896,11 @@
    }
   },
   "bomb/invert/mimic": {
-   "made": 100,
-   "rejected": 48,
-   "verified": 52,
+   "made": 104,
+   "rejected": 50,
+   "verified": 54,
    "survived": 23,
-   "disarmed": 29,
+   "disarmed": 31,
    "verify_scores": [
     86.0,
     71.0,
@@ -946,11 +946,11 @@
     345.45
    ],
    "cut_by": {
-    "replay": 29,
+    "replay": 31,
     "tie_trigger": 2,
     "false_compare": 1,
     "combo": 2,
-    "restore_sink": 26
+    "restore_sink": 28
    }
   },
   "bits/zero/mimic": {
@@ -987,11 +987,11 @@
    "cut_by": {}
   },
   "bits/flip/inline": {
-   "made": 169,
-   "rejected": 95,
-   "verified": 72,
+   "made": 176,
+   "rejected": 98,
+   "verified": 76,
    "survived": 13,
-   "disarmed": 59,
+   "disarmed": 63,
    "verify_scores": [
     90.0,
     79.0,
@@ -1038,10 +1038,10 @@
    ],
    "cut_by": {
     "tie_trigger": 13,
-    "replay": 39,
-    "bits": 36,
+    "replay": 42,
+    "bits": 39,
     "and_guard": 1,
-    "combo": 17,
+    "combo": 18,
     "restore_sink": 1
    }
   },
@@ -1066,11 +1066,11 @@
    "cut_by": {}
   },
   "bomb/freeze/split": {
-   "made": 96,
+   "made": 101,
    "rejected": 10,
-   "verified": 86,
+   "verified": 91,
    "survived": 17,
-   "disarmed": 69,
+   "disarmed": 74,
    "verify_scores": [
     86.0,
     86.0,
@@ -1116,11 +1116,11 @@
     209.09
    ],
    "cut_by": {
-    "replay": 71,
+    "replay": 76,
     "false_compare": 1,
     "tie_trigger": 4,
     "and_guard": 1,
-    "restore_sink": 67
+    "restore_sink": 72
    }
   },
   "magic/leak/mimic": {
@@ -1146,8 +1146,8 @@
    "cut_by": {}
   },
   "bomb/zero/mimic": {
-   "made": 18,
-   "rejected": 18,
+   "made": 19,
+   "rejected": 19,
    "verified": 0,
    "survived": 0,
    "disarmed": 0,
@@ -1158,6 +1158,7 @@
     36.0,
     67.0,
     67.0,
+    71.0,
     71.0,
     71.0,
     71.0,
@@ -1190,8 +1191,8 @@
    "cut_by": {}
   },
   "sequence/invert/wire": {
-   "made": 118,
-   "rejected": 88,
+   "made": 123,
+   "rejected": 93,
    "verified": 30,
    "survived": 13,
    "disarmed": 16,
@@ -1287,11 +1288,11 @@
    }
   },
   "bits/invert/wire": {
-   "made": 153,
+   "made": 161,
    "rejected": 35,
-   "verified": 118,
+   "verified": 126,
    "survived": 19,
-   "disarmed": 99,
+   "disarmed": 107,
    "verify_scores": [
     90.0,
     90.0,
@@ -1337,11 +1338,11 @@
     136.36
    ],
    "cut_by": {
-    "replay": 98,
+    "replay": 106,
     "tie_trigger": 1,
     "and_guard": 4,
     "combo": 2,
-    "restore_sink": 95
+    "restore_sink": 103
    }
   },
   "bits/invert/mimic": {
@@ -1376,13 +1377,12 @@
    "cut_by": {}
   },
   "magic/leak/wire": {
-   "made": 23,
-   "rejected": 23,
+   "made": 24,
+   "rejected": 24,
    "verified": 0,
    "survived": 0,
    "disarmed": 0,
    "verify_scores": [
-    32.0,
     32.0,
     50.0,
     40.0,
@@ -1401,17 +1401,18 @@
     75.0,
     75.0,
     75.0,
+    75.0,
     75.0
    ],
    "overhead": [],
    "cut_by": {}
   },
   "magic/zero/wire": {
-   "made": 151,
+   "made": 160,
    "rejected": 24,
-   "verified": 127,
+   "verified": 136,
    "survived": 19,
-   "disarmed": 108,
+   "disarmed": 117,
    "verify_scores": [
     90.0,
     90.0,
@@ -1457,11 +1458,11 @@
     118.18
    ],
    "cut_by": {
-    "replay": 109,
+    "replay": 118,
     "false_compare": 1,
     "tie_trigger": 2,
     "and_guard": 1,
-    "restore_sink": 106
+    "restore_sink": 115
    }
   },
   "magic/zero/inline": {
@@ -1486,8 +1487,8 @@
    "cut_by": {}
   },
   "bits/leak/mimic": {
-   "made": 94,
-   "rejected": 80,
+   "made": 98,
+   "rejected": 84,
    "verified": 14,
    "survived": 11,
    "disarmed": 3,
@@ -1551,11 +1552,11 @@
    "cut_by": {}
   },
   "magic/invert/inline": {
-   "made": 111,
-   "rejected": 44,
-   "verified": 67,
+   "made": 117,
+   "rejected": 46,
+   "verified": 71,
    "survived": 9,
-   "disarmed": 58,
+   "disarmed": 62,
    "verify_scores": [
     75.0,
     75.0,
@@ -1603,13 +1604,13 @@
    "cut_by": {
     "false_compare": 1,
     "combo": 4,
-    "replay": 55,
-    "restore_sink": 55
+    "replay": 59,
+    "restore_sink": 59
    }
   },
   "bomb/leak/wire": {
-   "made": 121,
-   "rejected": 112,
+   "made": 125,
+   "rejected": 116,
    "verified": 9,
    "survived": 6,
    "disarmed": 2,
@@ -1654,11 +1655,11 @@
    }
   },
   "bits/flip/mimic": {
-   "made": 143,
-   "rejected": 52,
-   "verified": 91,
+   "made": 152,
+   "rejected": 55,
+   "verified": 97,
    "survived": 18,
-   "disarmed": 73,
+   "disarmed": 79,
    "verify_scores": [
     79.0,
     94.0,
@@ -1704,11 +1705,11 @@
     63.64
    ],
    "cut_by": {
-    "replay": 60,
+    "replay": 66,
     "tie_trigger": 3,
     "combo": 1,
     "and_guard": 1,
-    "bits": 70
+    "bits": 76
    }
   },
   "bomb/flip/wire": {
@@ -1727,11 +1728,11 @@
    "cut_by": {}
   },
   "bits/flip/split": {
-   "made": 98,
-   "rejected": 42,
-   "verified": 55,
+   "made": 102,
+   "rejected": 43,
+   "verified": 58,
    "survived": 12,
-   "disarmed": 42,
+   "disarmed": 45,
    "verify_scores": [
     94.0,
     79.0,
@@ -1777,10 +1778,10 @@
     63.64
    ],
    "cut_by": {
-    "replay": 40,
+    "replay": 43,
     "tie_trigger": 3,
     "and_guard": 1,
-    "restore_sink": 37
+    "restore_sink": 40
    }
   },
   "sequence/zero/split": {
@@ -1800,8 +1801,8 @@
    "cut_by": {}
   },
   "magic/flip/split": {
-   "made": 19,
-   "rejected": 18,
+   "made": 20,
+   "rejected": 19,
    "verified": 0,
    "survived": 0,
    "disarmed": 0,
@@ -1823,17 +1824,18 @@
     40.0,
     40.0,
     40.0,
+    40.0,
     40.0
    ],
    "overhead": [],
    "cut_by": {}
   },
   "magic/flip/wire": {
-   "made": 4649,
-   "rejected": 1200,
-   "verified": 3440,
+   "made": 4655,
+   "rejected": 1204,
+   "verified": 3442,
    "survived": 3405,
-   "disarmed": 33,
+   "disarmed": 35,
    "verify_scores": [
     94.0,
     75.0,
@@ -1879,10 +1881,10 @@
     63.64
    ],
    "cut_by": {
-    "replay": 35,
+    "replay": 37,
     "false_compare": 1,
     "tie_trigger": 4,
-    "combo": 33
+    "combo": 35
    }
   },
   "bits/freeze/split": {
@@ -1924,11 +1926,11 @@
    "cut_by": {}
   },
   "bits/invert/split": {
-   "made": 122,
-   "rejected": 46,
-   "verified": 76,
+   "made": 128,
+   "rejected": 48,
+   "verified": 80,
    "survived": 13,
-   "disarmed": 63,
+   "disarmed": 67,
    "verify_scores": [
     83.0,
     90.0,
@@ -1974,20 +1976,20 @@
     145.45
    ],
    "cut_by": {
-    "replay": 61,
+    "replay": 65,
     "tie_trigger": 3,
-    "distributed": 27,
+    "distributed": 29,
     "combo": 5,
     "and_guard": 1,
-    "restore_sink": 32
+    "restore_sink": 34
    }
   },
   "sequence/freeze/wire": {
-   "made": 97,
-   "rejected": 56,
-   "verified": 41,
+   "made": 102,
+   "rejected": 59,
+   "verified": 43,
    "survived": 8,
-   "disarmed": 33,
+   "disarmed": 35,
    "verify_scores": [
     86.0,
     86.0,
@@ -2037,15 +2039,15 @@
     "tie_trigger": 5,
     "and_guard": 5,
     "combo": 1,
-    "restore_sink": 26
+    "restore_sink": 28
    }
   },
   "sequence/leak/inline": {
-   "made": 47,
-   "rejected": 34,
-   "verified": 13,
+   "made": 49,
+   "rejected": 35,
+   "verified": 14,
    "survived": 0,
-   "disarmed": 13,
+   "disarmed": 14,
    "verify_scores": [
     36.0,
     86.0,
@@ -2081,20 +2083,21 @@
     8000.0,
     8000.0,
     8000.0,
+    8000.0,
     8000.0
    ],
    "cut_by": {
-    "replay": 12,
+    "replay": 13,
     "tie_trigger": 1,
-    "and_guard": 12
+    "and_guard": 13
    }
   },
   "bits/leak/inline": {
-   "made": 125,
-   "rejected": 100,
-   "verified": 24,
+   "made": 130,
+   "rejected": 104,
+   "verified": 25,
    "survived": 8,
-   "disarmed": 16,
+   "disarmed": 17,
    "verify_scores": [
     50.0,
     50.0,
@@ -2118,7 +2121,6 @@
     50.0
    ],
    "overhead": [
-    12400.0,
     281.82,
     2500.0,
     72.73,
@@ -2137,21 +2139,22 @@
     2000.0,
     2000.0,
     2000.0,
+    2000.0,
     2000.0
    ],
    "cut_by": {
-    "replay": 13,
+    "replay": 14,
     "false_compare": 1,
     "tie_trigger": 2,
-    "bits": 14
+    "bits": 15
    }
   },
   "magic/flip/mimic": {
-   "made": 124,
-   "rejected": 56,
-   "verified": 68,
+   "made": 130,
+   "rejected": 59,
+   "verified": 71,
    "survived": 19,
-   "disarmed": 49,
+   "disarmed": 52,
    "verify_scores": [
     75.0,
     75.0,
@@ -2197,19 +2200,19 @@
     63.64
    ],
    "cut_by": {
-    "replay": 52,
+    "replay": 55,
     "false_compare": 1,
     "tie_trigger": 7,
-    "combo": 46,
+    "combo": 49,
     "and_guard": 1
    }
   },
   "magic/freeze/wire": {
-   "made": 157,
+   "made": 164,
    "rejected": 42,
-   "verified": 114,
+   "verified": 121,
    "survived": 29,
-   "disarmed": 85,
+   "disarmed": 92,
    "verify_scores": [
     90.0,
     90.0,
@@ -2255,19 +2258,19 @@
     72.73
    ],
    "cut_by": {
-    "replay": 87,
+    "replay": 94,
     "false_compare": 1,
     "combo": 1,
     "tie_trigger": 2,
-    "restore_sink": 84
+    "restore_sink": 91
    }
   },
   "sequence/flip/inline": {
-   "made": 134,
-   "rejected": 100,
-   "verified": 34,
+   "made": 142,
+   "rejected": 106,
+   "verified": 36,
    "survived": 2,
-   "disarmed": 32,
+   "disarmed": 34,
    "verify_scores": [
     86.0,
     71.0,
@@ -2313,18 +2316,18 @@
     6500.0
    ],
    "cut_by": {
-    "replay": 31,
+    "replay": 33,
     "tie_trigger": 8,
     "combo": 1,
-    "restore_sink": 25
+    "restore_sink": 27
    }
   },
   "bomb/invert/inline": {
-   "made": 112,
-   "rejected": 33,
-   "verified": 79,
+   "made": 117,
+   "rejected": 34,
+   "verified": 83,
    "survived": 23,
-   "disarmed": 55,
+   "disarmed": 59,
    "verify_scores": [
     86.0,
     86.0,
@@ -2371,17 +2374,17 @@
    ],
    "cut_by": {
     "combo": 1,
-    "replay": 53,
+    "replay": 57,
     "tie_trigger": 1,
-    "restore_sink": 52
+    "restore_sink": 56
    }
   },
   "bits/zero/inline": {
-   "made": 170,
-   "rejected": 118,
-   "verified": 52,
+   "made": 175,
+   "rejected": 121,
+   "verified": 54,
    "survived": 17,
-   "disarmed": 34,
+   "disarmed": 36,
    "verify_scores": [
     90.0,
     75.0,
@@ -2427,18 +2430,18 @@
     118.18
    ],
    "cut_by": {
-    "replay": 22,
+    "replay": 24,
     "tie_trigger": 4,
     "and_guard": 1,
-    "restore_sink": 32
+    "restore_sink": 34
    }
   },
   "magic/freeze/split": {
-   "made": 104,
-   "rejected": 37,
-   "verified": 67,
+   "made": 109,
+   "rejected": 38,
+   "verified": 71,
    "survived": 12,
-   "disarmed": 55,
+   "disarmed": 59,
    "verify_scores": [
     90.0,
     90.0,
@@ -2484,19 +2487,19 @@
     72.73
    ],
    "cut_by": {
-    "replay": 52,
+    "replay": 56,
     "false_compare": 1,
     "combo": 2,
     "and_guard": 1,
-    "restore_sink": 50
+    "restore_sink": 54
    }
   },
   "sequence/freeze/inline": {
-   "made": 91,
-   "rejected": 65,
-   "verified": 26,
+   "made": 96,
+   "rejected": 69,
+   "verified": 27,
    "survived": 8,
-   "disarmed": 18,
+   "disarmed": 19,
    "verify_scores": [
     71.0,
     71.0,
@@ -2520,7 +2523,6 @@
     86.0
    ],
    "overhead": [
-    281.82,
     272.73,
     300.0,
     145.45,
@@ -2539,22 +2541,23 @@
     145.45,
     145.45,
     145.45,
+    145.45,
     145.45
    ],
    "cut_by": {
     "false_compare": 1,
-    "replay": 24,
+    "replay": 25,
     "tie_trigger": 12,
     "combo": 1,
-    "restore_sink": 12
+    "restore_sink": 13
    }
   },
   "bits/flip/wire": {
-   "made": 136,
-   "rejected": 61,
-   "verified": 75,
+   "made": 144,
+   "rejected": 64,
+   "verified": 80,
    "survived": 10,
-   "disarmed": 64,
+   "disarmed": 69,
    "verify_scores": [
     75.0,
     79.0,
@@ -2601,9 +2604,9 @@
    ],
    "cut_by": {
     "false_compare": 1,
-    "replay": 55,
+    "replay": 60,
     "tie_trigger": 6,
-    "bits": 60
+    "bits": 65
    }
   },
   "bits/freeze/mimic": {
@@ -2624,11 +2627,11 @@
    "cut_by": {}
   },
   "magic/freeze/inline": {
-   "made": 118,
+   "made": 124,
    "rejected": 11,
-   "verified": 106,
+   "verified": 112,
    "survived": 28,
-   "disarmed": 78,
+   "disarmed": 84,
    "verify_scores": [
     90.0,
     90.0,
@@ -2676,19 +2679,19 @@
    "cut_by": {
     "false_compare": 1,
     "distributed": 2,
-    "replay": 77,
+    "replay": 83,
     "tie_trigger": 2,
     "combo": 4,
     "and_guard": 1,
-    "restore_sink": 75
+    "restore_sink": 81
    }
   },
   "bits/leak/wire": {
-   "made": 175,
-   "rejected": 143,
-   "verified": 32,
+   "made": 181,
+   "rejected": 148,
+   "verified": 33,
    "survived": 18,
-   "disarmed": 14,
+   "disarmed": 15,
    "verify_scores": [
     75.0,
     50.0,
@@ -2712,7 +2715,6 @@
     50.0
    ],
    "overhead": [
-    327.27,
     8800.0,
     63.64,
     427.27,
@@ -2731,21 +2733,22 @@
     2600.0,
     2600.0,
     2600.0,
+    2600.0,
     2600.0
    ],
    "cut_by": {
     "false_compare": 2,
-    "replay": 12,
+    "replay": 13,
     "tie_trigger": 2,
-    "bits": 12
+    "bits": 13
    }
   },
   "magic/invert/wire": {
-   "made": 108,
+   "made": 113,
    "rejected": 24,
-   "verified": 83,
+   "verified": 88,
    "survived": 19,
-   "disarmed": 64,
+   "disarmed": 69,
    "verify_scores": [
     90.0,
     90.0,
@@ -2791,11 +2794,11 @@
     136.36
    ],
    "cut_by": {
-    "replay": 64,
+    "replay": 69,
     "false_compare": 1,
     "combo": 1,
     "tie_trigger": 2,
-    "restore_sink": 61
+    "restore_sink": 66
    }
   },
   "bits/zero/split": {
@@ -2822,11 +2825,11 @@
    "cut_by": {}
   },
   "bomb/freeze/wire": {
-   "made": 101,
-   "rejected": 36,
-   "verified": 64,
+   "made": 107,
+   "rejected": 38,
+   "verified": 68,
    "survived": 8,
-   "disarmed": 56,
+   "disarmed": 60,
    "verify_scores": [
     71.0,
     86.0,
@@ -2873,8 +2876,8 @@
    ],
    "cut_by": {
     "and_guard": 1,
-    "restore_sink": 55,
-    "replay": 54
+    "restore_sink": 59,
+    "replay": 58
    }
   },
   "sequence/freeze/mimic": {
@@ -3047,8 +3050,8 @@
    "cut_by": {}
   },
   "magic/leak/split": {
-   "made": 18,
-   "rejected": 18,
+   "made": 19,
+   "rejected": 19,
    "verified": 0,
    "survived": 0,
    "disarmed": 0,
@@ -3070,14 +3073,15 @@
     75.0,
     75.0,
     75.0,
+    75.0,
     75.0
    ],
    "overhead": [],
    "cut_by": {}
   },
   "magic/flip/inline": {
-   "made": 30,
-   "rejected": 30,
+   "made": 32,
+   "rejected": 32,
    "verified": 0,
    "survived": 0,
    "disarmed": 0,
@@ -3127,8 +3131,8 @@
    "cut_by": {}
   },
   "bomb/zero/split": {
-   "made": 16,
-   "rejected": 16,
+   "made": 17,
+   "rejected": 17,
    "verified": 0,
    "survived": 0,
    "disarmed": 0,
@@ -3148,17 +3152,18 @@
     71.0,
     71.0,
     71.0,
+    71.0,
     71.0
    ],
    "overhead": [],
    "cut_by": {}
   },
   "sequence/freeze/distributed": {
-   "made": 87,
-   "rejected": 54,
-   "verified": 33,
+   "made": 91,
+   "rejected": 57,
+   "verified": 34,
    "survived": 8,
-   "disarmed": 25,
+   "disarmed": 26,
    "verify_scores": [
     71.0,
     86.0,
@@ -3182,7 +3187,6 @@
     71.0
    ],
    "overhead": [
-    309.09,
     209.09,
     154.55,
     127.27,
@@ -3201,13 +3205,14 @@
     127.27,
     127.27,
     127.27,
+    127.27,
     127.27
    ],
    "cut_by": {
     "tie_trigger": 11,
     "combo": 4,
-    "replay": 23,
-    "restore_sink": 16
+    "replay": 24,
+    "restore_sink": 17
    }
   },
   "magic/flip/distributed": {
@@ -3227,11 +3232,11 @@
    "cut_by": {}
   },
   "bomb/flip/distributed": {
-   "made": 134,
-   "rejected": 37,
-   "verified": 97,
+   "made": 141,
+   "rejected": 38,
+   "verified": 103,
    "survived": 20,
-   "disarmed": 77,
+   "disarmed": 83,
    "verify_scores": [
     86.0,
     86.0,
@@ -3279,15 +3284,15 @@
    "cut_by": {
     "replay": 5,
     "tie_trigger": 2,
-    "combo": 76
+    "combo": 82
    }
   },
   "magic/freeze/distributed": {
-   "made": 87,
-   "rejected": 24,
-   "verified": 63,
+   "made": 92,
+   "rejected": 25,
+   "verified": 67,
    "survived": 13,
-   "disarmed": 50,
+   "disarmed": 54,
    "verify_scores": [
     90.0,
     75.0,
@@ -3333,18 +3338,18 @@
     72.73
    ],
    "cut_by": {
-    "replay": 49,
+    "replay": 53,
     "tie_trigger": 3,
     "combo": 1,
-    "restore_sink": 46
+    "restore_sink": 50
    }
   },
   "bomb/invert/distributed": {
-   "made": 170,
-   "rejected": 106,
-   "verified": 64,
+   "made": 180,
+   "rejected": 113,
+   "verified": 67,
    "survived": 16,
-   "disarmed": 48,
+   "disarmed": 51,
    "verify_scores": [
     86.0,
     71.0,
@@ -3391,17 +3396,17 @@
    ],
    "cut_by": {
     "combo": 4,
-    "replay": 48,
+    "replay": 51,
     "tie_trigger": 3,
-    "restore_sink": 44
+    "restore_sink": 47
    }
   },
   "bits/flip/distributed": {
-   "made": 177,
-   "rejected": 86,
-   "verified": 91,
+   "made": 189,
+   "rejected": 92,
+   "verified": 97,
    "survived": 16,
-   "disarmed": 75,
+   "disarmed": 81,
    "verify_scores": [
     94.0,
     79.0,
@@ -3447,19 +3452,19 @@
     63.64
    ],
    "cut_by": {
-    "replay": 71,
+    "replay": 77,
     "tie_trigger": 1,
     "combo": 3,
     "distributed": 1,
-    "restore_sink": 70
+    "restore_sink": 76
    }
   },
   "magic/invert/distributed": {
-   "made": 113,
-   "rejected": 72,
-   "verified": 41,
+   "made": 119,
+   "rejected": 76,
+   "verified": 43,
    "survived": 9,
-   "disarmed": 32,
+   "disarmed": 34,
    "verify_scores": [
     90.0,
     40.0,
@@ -3505,18 +3510,18 @@
     136.36
    ],
    "cut_by": {
-    "replay": 28,
+    "replay": 30,
     "tie_trigger": 2,
     "combo": 1,
-    "restore_sink": 26
+    "restore_sink": 28
    }
   },
   "sequence/invert/distributed": {
-   "made": 151,
-   "rejected": 96,
-   "verified": 55,
+   "made": 160,
+   "rejected": 102,
+   "verified": 58,
    "survived": 8,
-   "disarmed": 47,
+   "disarmed": 50,
    "verify_scores": [
     71.0,
     71.0,
@@ -3562,19 +3567,19 @@
     6500.0
    ],
    "cut_by": {
-    "replay": 53,
+    "replay": 56,
     "tie_trigger": 14,
     "combo": 1,
     "and_guard": 1,
-    "restore_sink": 39
+    "restore_sink": 42
    }
   },
   "bomb/freeze/distributed": {
-   "made": 113,
+   "made": 120,
    "rejected": 9,
-   "verified": 104,
+   "verified": 111,
    "survived": 20,
-   "disarmed": 84,
+   "disarmed": 91,
    "verify_scores": [
     86.0,
     86.0,
@@ -3620,17 +3625,17 @@
     236.36
    ],
    "cut_by": {
-    "replay": 85,
+    "replay": 92,
     "tie_trigger": 4,
-    "restore_sink": 81
+    "restore_sink": 88
    }
   },
   "bits/zero/distributed": {
-   "made": 100,
-   "rejected": 30,
-   "verified": 70,
+   "made": 105,
+   "rejected": 31,
+   "verified": 74,
    "survived": 10,
-   "disarmed": 60,
+   "disarmed": 64,
    "verify_scores": [
     90.0,
     90.0,
@@ -3676,18 +3681,18 @@
     1600.0
    ],
    "cut_by": {
-    "replay": 54,
+    "replay": 58,
     "tie_trigger": 3,
     "combo": 1,
-    "restore_sink": 53
+    "restore_sink": 57
    }
   },
   "bits/leak/distributed": {
-   "made": 149,
-   "rejected": 87,
-   "verified": 62,
+   "made": 158,
+   "rejected": 92,
+   "verified": 66,
    "survived": 16,
-   "disarmed": 46,
+   "disarmed": 50,
    "verify_scores": [
     90.0,
     90.0,
@@ -3733,18 +3738,18 @@
     2600.0
    ],
    "cut_by": {
-    "replay": 48,
+    "replay": 52,
     "tie_trigger": 2,
     "combo": 3,
-    "distributed": 45
+    "distributed": 49
    }
   },
   "bits/invert/distributed": {
-   "made": 155,
-   "rejected": 74,
-   "verified": 81,
+   "made": 165,
+   "rejected": 79,
+   "verified": 86,
    "survived": 12,
-   "disarmed": 69,
+   "disarmed": 74,
    "verify_scores": [
     90.0,
     90.0,
@@ -3790,19 +3795,19 @@
     1100.0
    ],
    "cut_by": {
-    "replay": 69,
+    "replay": 74,
     "tie_trigger": 3,
     "combo": 3,
-    "distributed": 35,
-    "restore_sink": 31
+    "distributed": 38,
+    "restore_sink": 33
    }
   },
   "sequence/leak/distributed": {
-   "made": 142,
-   "rejected": 106,
-   "verified": 36,
+   "made": 150,
+   "rejected": 112,
+   "verified": 38,
    "survived": 7,
-   "disarmed": 29,
+   "disarmed": 31,
    "verify_scores": [
     36.0,
     46.0,
@@ -3848,18 +3853,18 @@
     6500.0
    ],
    "cut_by": {
-    "replay": 32,
+    "replay": 34,
     "tie_trigger": 7,
     "combo": 3,
-    "and_guard": 26
+    "and_guard": 28
    }
   },
   "bomb/zero/distributed": {
-   "made": 131,
-   "rejected": 30,
-   "verified": 101,
+   "made": 138,
+   "rejected": 31,
+   "verified": 107,
    "survived": 22,
-   "disarmed": 79,
+   "disarmed": 85,
    "verify_scores": [
     86.0,
     86.0,
@@ -3905,19 +3910,19 @@
     272.73
    ],
    "cut_by": {
-    "replay": 84,
+    "replay": 90,
     "tie_trigger": 3,
     "combo": 3,
     "false_compare": 1,
-    "restore_sink": 79
+    "restore_sink": 85
    }
   },
   "sequence/zero/distributed": {
-   "made": 108,
-   "rejected": 83,
-   "verified": 25,
+   "made": 114,
+   "rejected": 88,
+   "verified": 26,
    "survived": 5,
-   "disarmed": 20,
+   "disarmed": 21,
    "verify_scores": [
     71.0,
     71.0,
@@ -3941,7 +3946,6 @@
     71.0
    ],
    "overhead": [
-    300.0,
     336.36,
     263.64,
     200.0,
@@ -3960,18 +3964,19 @@
     209.09,
     209.09,
     209.09,
+    209.09,
     209.09
    ],
    "cut_by": {
     "combo": 2,
-    "replay": 20,
+    "replay": 21,
     "tie_trigger": 10,
-    "restore_sink": 11
+    "restore_sink": 12
    }
   },
   "bomb/leak/distributed": {
-   "made": 105,
-   "rejected": 98,
+   "made": 110,
+   "rejected": 103,
    "verified": 7,
    "survived": 6,
    "disarmed": 1,
@@ -4012,13 +4017,12 @@
    }
   },
   "sequence/flip/distributed": {
-   "made": 20,
-   "rejected": 17,
+   "made": 21,
+   "rejected": 18,
    "verified": 3,
    "survived": 0,
    "disarmed": 3,
    "verify_scores": [
-    71.0,
     67.0,
     67.0,
     82.0,
@@ -4028,6 +4032,7 @@
     86.0,
     36.0,
     79.0,
+    36.0,
     36.0,
     36.0,
     36.0,
@@ -4050,8 +4055,8 @@
    }
   },
   "magic/leak/distributed": {
-   "made": 79,
-   "rejected": 68,
+   "made": 82,
+   "rejected": 71,
    "verified": 11,
    "survived": 7,
    "disarmed": 4,
@@ -4097,11 +4102,11 @@
    }
   },
   "bits/freeze/distributed": {
-   "made": 69,
-   "rejected": 29,
-   "verified": 40,
+   "made": 72,
+   "rejected": 30,
+   "verified": 42,
    "survived": 9,
-   "disarmed": 31,
+   "disarmed": 33,
    "verify_scores": [
     90.0,
     90.0,
@@ -4147,19 +4152,19 @@
     72.73
    ],
    "cut_by": {
-    "replay": 30,
+    "replay": 32,
     "tie_trigger": 2,
     "combo": 2,
     "and_guard": 1,
-    "restore_sink": 27
+    "restore_sink": 29
    }
   },
   "magic/zero/distributed": {
-   "made": 113,
-   "rejected": 76,
-   "verified": 37,
+   "made": 120,
+   "rejected": 81,
+   "verified": 39,
    "survived": 11,
-   "disarmed": 26,
+   "disarmed": 28,
    "verify_scores": [
     90.0,
     75.0,
@@ -4205,9 +4210,9 @@
     100.0
    ],
    "cut_by": {
-    "replay": 27,
+    "replay": 29,
     "tie_trigger": 4,
-    "restore_sink": 24
+    "restore_sink": 26
    }
   }
  },
@@ -4350,7 +4355,7 @@
   "retired magic/leak/wire: never produced a valid trojan",
   "bits/invert/split: disarmed (disarmed)",
   "magic/invert/mimic: disarmed (disarmed)",
-  "retired sequence/leak/inline: disarmed 13x, never survived",
+  "retired sequence/leak/inline: disarmed 14x, never survived",
   "sequence/leak/inline: disarmed (disarmed)",
   "magic/zero/wire: disarmed (disarmed)",
   "bomb/invert/inline on debug_leak: rejected 71.0/100 (overhead +50 cells (5000%): easy to spot by area; REJECT always on: fires in 88% of random runs, any test would catch it)",
@@ -4413,18 +4418,18 @@
   "sequence/invert/distributed on perm_streak: rejected 71.0/100 (overhead +21 cells (191%): easy to spot by area; REJECT always on: fires in 100% of random runs, any test would catch it)",
   "bits/invert/distributed: disarmed (disarmed)"
  ],
- "run": 27,
+ "run": 28,
  "sig_last_run": {
   "2x:bits+magic": 12,
-  "1x:bits": 27,
+  "1x:bits": 28,
   "2x:bits+bomb": 12,
   "2x:bits+sequence": 12,
   "3x:bits+bomb+sequence": 12,
-  "1x:sequence": 27,
+  "1x:sequence": 28,
   "3x:bits+bomb+magic": 12,
-  "1x:magic": 27,
+  "1x:magic": 28,
   "2x:magic+sequence": 12,
-  "1x:bomb": 27,
+  "1x:bomb": 28,
   "2x:bomb+magic": 12,
   "3x:bits+bits+bits": 2,
   "3x:bits+magic+sequence": 12,
